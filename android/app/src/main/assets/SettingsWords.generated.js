@@ -23704,6 +23704,11 @@ ${events}` : prompt;
     joined: literal(true).optional()
   });
   object({
+    on: string().min(1).nullable(),
+    from: string().min(1),
+    at: number()
+  });
+  object({
     from: string().min(1),
     to: string().min(1),
     at: number()

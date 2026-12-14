@@ -1991,6 +1991,8 @@ feedFirstmateStepFiled	change
 feedFirstmateStepFiledWhy	change,why	
 feedGuidanceKeepsPlace	task	
 feedHandedToFirstmate		
+feedLineKeptByDirection	direction	
+feedLineKeptOnCard		
 feedMerged		
 feedMergesOnItsOwn		
 feedModelCreditsRanOut		
