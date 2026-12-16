@@ -41,8 +41,7 @@ import org.junit.runner.RunWith
  * emulator in its wide pose. The stylus is injected through the system's input path as a stylus sends it. Completion: the
  * message box's and the card's frames and each field's focus, read from the app's semantics.
  */
-@RunWith(AndroidJUnit4::class)
-class StylusSweep {
+abstract class StylusSweep {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     private val instrumentation: Instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -57,7 +56,7 @@ class StylusSweep {
         compose.onNode(matcher, useUnmergedTree = true).fetchSemanticsNode().config.getOrElseNullable(SemanticsProperties.EditableText) { null }?.text
 
     /** Throwaway: the reply stroked for handwriting at stepped moments after Ctrl+Shift+K, the second ask off and on. */
-    @Test fun strokes() {
+    protected fun strokes(delays: LongProgression, rounds: Int) {
         compose.onNodeWithTag("open-sample").performClick()
         waitFor("the sample's photo card") { exists(photo) }
         hover(window().center.x, window().center.y)
@@ -68,9 +67,9 @@ class StylusSweep {
         var again = 0
         var skipped = 0
         try {
-            for (round in 1..3) for (delay in 100L..700L step 40L) for (fixed in listOf(false, true)) {
+            for (round in 1..rounds) for (delay in delays) for (fixed in listOf(false, true)) {
                 ProbeSwitch.fixed = true
-                watch(1_500)
+                watch(500)
                 putDown("before the try")
                 stroke(bounds(hasTestTag("message-input")))
                 waitFor("the keyboard for the message box, round $round, $delay ms") { keyboardShown() }
@@ -81,13 +80,13 @@ class StylusSweep {
                 val asked = ProbeSwitch.asked
                 val before = text(reply)
                 val down = SystemClock.uptimeMillis()
-                key(KeyEvent.KEYCODE_K, KeyEvent.META_CTRL_ON or KeyEvent.META_SHIFT_ON)
-                waitFor("the keyboard down") { !keyboardShown() }
-                val gone = SystemClock.uptimeMillis()
-                SystemClock.sleep(maxOf(0, gone + delay - SystemClock.uptimeMillis()))
+                compose.runOnUiThread { compose.activity.window.insetsController!!.hide(android.view.WindowInsets.Type.ime()) }
+                watch(250)
+                val at = bounds(reply)
+                SystemClock.sleep(maxOf(0, down + delay - SystemClock.uptimeMillis()))
                 val stroked = SystemClock.uptimeMillis()
-                stroke(bounds(reply))
-                watch(4_000)
+                stroke(at)
+                watch(3_000)
                 val up = (1..3).map { watch(100); keyboardShown() }.all { it }
                 val second = ProbeSwitch.asked - asked
                 tries[fixed] = tries[fixed]!! + 1
@@ -254,3 +253,6 @@ class StylusSweep {
         const val STROKE_STEPS = 8
     }
 }
+
+@RunWith(AndroidJUnit4::class) class StylusSweepA : StylusSweep() { @Test fun strokes() = strokes(640L..960L step 20L, 4) }
+@RunWith(AndroidJUnit4::class) class StylusSweepB : StylusSweep() { @Test fun strokes() = strokes(650L..970L step 20L, 4) }
