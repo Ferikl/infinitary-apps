@@ -6,6 +6,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { resizeWindow } from "./layout";
 import { heroShot, regionShot } from "./pictures";
+import { projectWithOrigin } from "./projectSeed";
 import { readSavedData } from "./savedData";
 import {
   alwaysFollowsElsewhere,
@@ -16,13 +17,7 @@ import {
 import type { SecretsJourneyGlobal } from "./secretsHarness";
 import { showCard, shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
-import {
-  ask,
-  homeAndComputer,
-  projectWithOrigin,
-  secretsView,
-  stopHomesAndComputers,
-} from "./workComputerSecrets";
+import { ask, homeAndComputer, secretsView, stopHomesAndComputers } from "./workComputerSecrets";
 
 /**
  * Intent: INF-10598's approved plan, part 2, for the outside request #532

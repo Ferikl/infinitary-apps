@@ -247290,6 +247290,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     totalBytes: bytes$1.positive(),
     state: _enum(["unknown", "normal", "low", "filling"]),
     qualifying: object({ state: _enum(["low", "filling"]), freeBytes: bytes$1 }).optional(),
+    /**
+     * False for a volume this sample did not read, listed for a warning the
+     * home has not heard. Absent from an older computer, which does not say.
+     */
+    present: boolean().optional(),
     diagnosing: boolean(),
     growth: array(diskGrowthSchema).max(8)
   }).refine((reading) => reading.freeBytes <= reading.totalBytes);
@@ -247845,9 +247850,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   }
   function panelDisk(disk) {
     if (!disk) return void 0;
-    const read = disk.volumes.filter(
-      ({ state: state2, freeBytes, qualifying }) => state2 !== "unknown" || qualifying?.freeBytes !== freeBytes
-    );
+    const read = disk.volumes.filter((volume2) => volume2.present ?? !mayBeUnread(volume2));
     if (read.length === 0) return void 0;
     return {
       incomplete: disk.incomplete || read.length < disk.volumes.length,
@@ -247858,6 +247861,9 @@ ${FRAME_KEYBOARD_SCRIPT}
         state: state2
       }))
     };
+  }
+  function mayBeUnread({ state: state2, freeBytes, qualifying }) {
+    return state2 === "unknown" && qualifying?.freeBytes === freeBytes;
   }
   const panelSignInNameSchema = object({
     signIn: string().min(1),

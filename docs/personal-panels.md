@@ -121,7 +121,7 @@ Show the figure as RAM used, and installed memory minus the figure as free.
 A missing figure is unknown, never zero and never a panel's own math.
 The same reading carries swap in use and configured swap (`observation.memory`), the space on each disk work uses (`observation.disk`) and each task's processes, resident bytes and processor use (`observation.tasks`).
 All are as old as its `ageMs`, except that a disk which answered late can be from the sample before.
-Each is absent when that reading did not get it: Windows reads no swap, an older computer sends no swap total, and some readings miss the disks.
+Each is absent when that reading did not get it: Windows reads no swap, an older computer sends no swap total, a swap total smaller than the swap in use is dropped, and some readings miss the disks.
 `disk.incomplete` says a work location could not be read, so a disk may be missing from `volumes`; a disk's `low` state means under 20 GiB free.
 An empty `tasks` means the app saw no process of a task on that computer; a program a task left running that the app cannot trace back to it is not listed.
 A task is named by its `tasks.board` id, so a panel that shows its title declares that read too.

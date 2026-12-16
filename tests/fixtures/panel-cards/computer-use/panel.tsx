@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 /**
  * The computer-use fixture (tests/e2e/panel-computer-resources.spec.ts):
  * each computer's swap, disks and tasks as a person's own panel draws them.
- * `data-use-reading` holds the reading as this page was handed it, which is
+ * `data-use-view` holds the whole answer as this page was handed it, which is
  * where a fact a panel must never get would show.
  */
 const gib = (bytes: number | undefined) =>
@@ -58,13 +58,9 @@ export default function Panel({ reads }: PanelProps) {
   useEffect(() => reads.subscribe("computers.resources", setView), [reads]);
   if (!view) return <Empty>Reading</Empty>;
   return (
-    <div>
+    <div data-use-view={JSON.stringify(view)}>
       {view.computers.map(({ computerId, label, reading }) => (
-        <section
-          key={computerId ?? "home"}
-          data-use-computer={computerId ?? "home"}
-          data-use-reading={JSON.stringify(reading)}
-        >
+        <section key={computerId ?? "home"} data-use-computer={computerId ?? "home"}>
           <MicroLabel>{label}</MicroLabel>
           <Use reading={reading} />
         </section>

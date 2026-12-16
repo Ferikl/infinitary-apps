@@ -155,6 +155,7 @@ export class DiskWatch {
         if (episode && !diagnosing) episode.sentAt ??= sequence;
         return {
           ...volume,
+          present,
           ...(episode && !episode.delivered
             ? {
                 location: episode.start.location,

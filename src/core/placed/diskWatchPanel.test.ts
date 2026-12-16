@@ -1,3 +1,4 @@
+import { type DiskResources, diskResourcesSchema } from "@shared/diskResources";
 import { macBookResourcesView } from "@shared/macBookResourceReading";
 import { panelComputerResources } from "@shared/resources";
 import { describe, expect, it } from "vitest";
@@ -27,46 +28,100 @@ describe("a disk watch's readings on a panel", () => {
     freeBytes: 532_282_843_136,
   };
 
-  function watched() {
+  type Space = typeof OTHER;
+
+  /** A watch's answers, one sample every two seconds. */
+  function watching() {
     const watch = new DiskWatch({ roots: [], tasks: () => [] });
     let sequence = 0;
-    /** The panel's disks after one more sample, two seconds on. */
-    return (...volumes: (typeof OTHER)[]) => {
-      const disk = watch.observe({ incomplete: false, volumes }, [], sequence * 2_000, ++sequence, {
-        processes: [],
-        owners: new Map(),
-      });
-      const [home] = macBookResourcesView.computers;
-      if (home?.reading.status !== "fresh") throw new Error("The shared reading is not fresh");
-      const observation = { ...home.reading.observation, disk };
-      const { computers } = panelComputerResources({
-        computers: [{ ...home, reading: { ...home.reading, observation } }],
-      });
-      const reading = computers[0]?.reading;
-      if (reading?.status !== "fresh") throw new Error("The panel's reading is not fresh");
-      return reading.observation.disk;
+    let at = 0;
+    return {
+      pause: (ms: number) => {
+        at += ms;
+      },
+      read: (...volumes: Space[]) => {
+        at += 2_000;
+        return watch.observe({ incomplete: false, volumes }, [], at, ++sequence, {
+          processes: [],
+          owners: new Map(),
+        });
+      },
     };
   }
 
+  function onPanel(disk: DiskResources) {
+    const [home] = macBookResourcesView.computers;
+    if (home?.reading.status !== "fresh") throw new Error("The shared reading is not fresh");
+    const observation = { ...home.reading.observation, disk: diskResourcesSchema.parse(disk) };
+    const { computers } = panelComputerResources({
+      computers: [{ ...home, reading: { ...home.reading, observation } }],
+    });
+    const reading = computers[0]?.reading;
+    if (reading?.status !== "fresh") throw new Error("The panel's reading is not fresh");
+    return reading.observation.disk;
+  }
+
+  /** As an older computer sends it, which does not say which disk it read. */
+  const older = (disk: DiskResources): DiskResources => ({
+    ...disk,
+    volumes: disk.volumes.map(({ present: _unsaid, ...volume }) => volume),
+  });
+
   it("lists a disk with the space just read, also once space is freed under an unheard warning", () => {
-    const next = watched();
-    expect(next({ ...WORK, freeBytes: LOW })).toStrictEqual({
+    const { read } = watching();
+    expect(onPanel(read({ ...WORK, freeBytes: LOW }))).toStrictEqual({
       incomplete: false,
       volumes: [{ id: 1, freeBytes: LOW, totalBytes: TOTAL, state: "low" }],
     });
-    expect(next({ ...WORK, freeBytes: FREED })).toStrictEqual({
+    const freed = read({ ...WORK, freeBytes: FREED });
+    const listed = {
       incomplete: false,
       volumes: [{ id: 1, freeBytes: FREED, totalBytes: TOTAL, state: "unknown" }],
-    });
+    };
+    expect(onPanel(freed)).toStrictEqual(listed);
+    expect(onPanel(older(freed))).toStrictEqual(listed);
   });
 
   it("leaves out a disk that is gone while its warning is unheard, and says one may be missing", () => {
-    const next = watched();
-    next({ ...WORK, freeBytes: LOW }, OTHER);
-    expect(next(OTHER)).toStrictEqual({
+    const { read } = watching();
+    read({ ...WORK, freeBytes: LOW }, OTHER);
+    const gone = read(OTHER);
+    const other = {
       incomplete: true,
       volumes: [{ id: 2, freeBytes: 532_282_843_136, totalBytes: TOTAL, state: "unknown" }],
+    };
+    expect(onPanel(gone)).toStrictEqual(other);
+    expect(onPanel(older(gone))).toStrictEqual(other);
+    expect(onPanel(read())).toBeUndefined();
+  });
+
+  it("tells a disk read after a pause from a gone one, though both show the space its warning began at", () => {
+    const { read, pause } = watching();
+    // Ten gibibytes a minute from 100 GiB: a filling disk with more than 20 GiB left.
+    let freeBytes = 100 * 1024 ** 3;
+    let last = read({ ...WORK, freeBytes });
+    while (last.volumes[0]?.state !== "filling") {
+      freeBytes -= 1024 ** 3 / 3;
+      freeBytes = Math.round(freeBytes);
+      if (freeBytes < 20 * 1024 ** 3) throw new Error("The disk ran low before it read as filling");
+      last = read({ ...WORK, freeBytes });
+    }
+    // Past the fifteen seconds its history lasts, so its state is not known again yet.
+    pause(20_000);
+    const back = read({ ...WORK, freeBytes });
+    const gone = read();
+    expect(back.volumes).toMatchObject([
+      { state: "unknown", freeBytes, qualifying: { freeBytes } },
+    ]);
+    expect(gone.volumes).toMatchObject([
+      { state: "unknown", freeBytes, qualifying: { freeBytes } },
+    ]);
+    expect(onPanel(back)).toStrictEqual({
+      incomplete: false,
+      volumes: [{ id: 1, freeBytes, totalBytes: TOTAL, state: "unknown" }],
     });
-    expect(next()).toBeUndefined();
+    expect(onPanel(gone)).toBeUndefined();
+    // An older computer sends both alike, so neither is drawn as current.
+    expect(onPanel(older(back))).toBeUndefined();
   });
 });

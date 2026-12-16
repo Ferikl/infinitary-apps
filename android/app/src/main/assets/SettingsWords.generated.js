@@ -23821,6 +23821,11 @@ ${events}` : prompt;
     totalBytes: bytes$1.positive(),
     state: _enum(["unknown", "normal", "low", "filling"]),
     qualifying: object({ state: _enum(["low", "filling"]), freeBytes: bytes$1 }).optional(),
+    /**
+     * False for a volume this sample did not read, listed for a warning the
+     * home has not heard. Absent from an older computer, which does not say.
+     */
+    present: boolean().optional(),
     diagnosing: boolean(),
     growth: array(diskGrowthSchema).max(8)
   }).refine((reading) => reading.freeBytes <= reading.totalBytes);

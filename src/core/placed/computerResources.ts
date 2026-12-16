@@ -13,6 +13,7 @@ import {
   type ResourceObservation,
   resourceObservationSchema,
   validResourceMemory,
+  withSwapInBounds,
 } from "@shared/resources";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { memoryUsedBytes } from "./memoryUsed";
@@ -179,7 +180,7 @@ export class ComputerResources {
         this.last.set(deviceId, { epoch: parsed.data.epoch, sequence: parsed.data.sequence });
         this.failures.delete(deviceId);
         // A computer built before the skip still reads it; the home drops it.
-        const observation = watched ? parsed.data : withoutFseventsd(parsed.data);
+        const observation = withSwapInBounds(watched ? parsed.data : withoutFseventsd(parsed.data));
         this.held.set(deviceId, { observation, started });
         finish(this.read(deviceId));
       })

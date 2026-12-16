@@ -69,6 +69,11 @@ const volume = z
     totalBytes: bytes.positive(),
     state: z.enum(["unknown", "normal", "low", "filling"]),
     qualifying: z.object({ state: z.enum(["low", "filling"]), freeBytes: bytes }).optional(),
+    /**
+     * False for a volume this sample did not read, listed for a warning the
+     * home has not heard. Absent from an older computer, which does not say.
+     */
+    present: z.boolean().optional(),
     diagnosing: z.boolean(),
     growth: z.array(diskGrowthSchema).max(8),
   })

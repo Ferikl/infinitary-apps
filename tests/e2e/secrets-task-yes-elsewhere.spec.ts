@@ -7,6 +7,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { resizeWindow } from "./layout";
 import { heroShot, regionShot } from "./pictures";
+import { projectWithOrigin } from "./projectSeed";
 import { readSavedData } from "./savedData";
 import { savedText } from "./savedText";
 import { TASK_YES_GOAL, TASK_YES_REPORT, taskYesElsewhere } from "./scenarios/taskYesElsewhere";
@@ -18,7 +19,6 @@ import {
   ask,
   homeAndComputer,
   MINI,
-  projectWithOrigin,
   secretsView,
   stopHomesAndComputers,
 } from "./workComputerSecrets";

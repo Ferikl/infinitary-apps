@@ -15437,6 +15437,9 @@
                                           "freeBytes"
                                         ]
                                       },
+                                      "present": {
+                                        "type": "boolean"
+                                      },
                                       "diagnosing": {
                                         "type": "boolean"
                                       },
@@ -87136,6 +87139,9 @@
                                               "state",
                                               "freeBytes"
                                             ]
+                                          },
+                                          "present": {
+                                            "type": "boolean"
                                           },
                                           "diagnosing": {
                                             "type": "boolean"
@@ -177310,6 +177316,9 @@
                                           "freeBytes"
                                         ]
                                       },
+                                      "present": {
+                                        "type": "boolean"
+                                      },
                                       "diagnosing": {
                                         "type": "boolean"
                                       },
@@ -200040,6 +200049,9 @@
                               "freeBytes"
                             ]
                           },
+                          "present": {
+                            "type": "boolean"
+                          },
                           "diagnosing": {
                             "type": "boolean"
                           },
@@ -200833,6 +200845,9 @@
                               "state",
                               "freeBytes"
                             ]
+                          },
+                          "present": {
+                            "type": "boolean"
                           },
                           "diagnosing": {
                             "type": "boolean"

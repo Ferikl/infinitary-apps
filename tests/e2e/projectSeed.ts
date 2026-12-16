@@ -3,9 +3,11 @@
  * @journey-area src/core/workspace/
  */
 import { execFileSync } from "node:child_process";
-import { relative, resolve, sep } from "node:path";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { hostEnv } from "../../src/core/hostEnv";
 import type { AppDatabase } from "../../src/core/storage/db";
+import { scratchDir } from "../helpers/scratchDirs";
 
 /**
  * A journey whose tasks name a fixed project id seeds its project through
@@ -47,4 +49,29 @@ export function seedHostedOrigins(db: AppDatabase, userDataDir: string): void {
     } else if (git("config", "--get", "remote.origin.url") !== row.origin)
       throw new Error("The hosted project fixture's saved address and git address disagree.");
   }
+}
+
+/**
+ * A project named website where it lives, a bare repository on this disk, and
+ * the home's clone of it, holding `files` beside its README. Its git reads no
+ * settings of the person running the journey: `commit.gpgSign` there would
+ * start their real signing program.
+ */
+export function projectWithOrigin(files: Record<string, string> = {}): string {
+  const root = scratchDir("infinitary-e2e-project-");
+  const origin = join(root, "origin.git");
+  const env = hostEnv({ GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" });
+  const git = (cwd: string, args: string[]) =>
+    execFileSync("git", ["-c", "commit.gpgSign=false", ...args], { cwd, env });
+  git(root, ["init", "--quiet", "--bare", "--initial-branch=main", origin]);
+  const website = join(root, "website");
+  git(root, ["clone", "--quiet", origin, website]);
+  for (const [name, text] of Object.entries({ "README.md": "# website\n", ...files })) {
+    mkdirSync(dirname(join(website, name)), { recursive: true });
+    writeFileSync(join(website, name), text);
+  }
+  git(website, ["add", "-A"]);
+  git(website, ["-c", "user.name=E2E", "-c", "user.email=e2e@localhost", "commit", "-qm", "start"]);
+  git(website, ["push", "--quiet", "origin", "HEAD:main"]);
+  return website;
 }

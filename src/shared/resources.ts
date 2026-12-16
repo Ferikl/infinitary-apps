@@ -257,6 +257,19 @@ export function validResourceMemory(memory: ResourceMemory): boolean {
   );
 }
 
+/**
+ * More swap in use than configured is a misread. The total goes, so nothing can
+ * draw more than all of it, and the rest of the reading stays, with the use the
+ * pressure notice and an older computer carry alone.
+ */
+export function withSwapInBounds(observation: ResourceObservation): ResourceObservation {
+  if (observation.status !== "sampled") return observation;
+  const { swapTotalBytes, ...memory } = observation.memory;
+  return swapTotalBytes !== undefined && (memory.swapUsedBytes ?? 0) > swapTotalBytes
+    ? { ...observation, memory }
+    : observation;
+}
+
 /** Linux figures are a pair, each within the machine, and the machine is smaller than Windows. */
 function wslMachineInBounds(memory: ResourceMemory): boolean {
   const machine = memory.wslMachine;
@@ -339,18 +352,13 @@ type PanelDisk = Extract<PanelComputerResourceReading, { status: "fresh" }>["obs
 
 /**
  * The disks this sample read. Until the home hears a disk warning, the watch
- * keeps listing its volume after it can no longer read it, as `unknown` with
- * the free space the warning began at (`DiskWatch.observe`). A panel would
- * draw that figure as current, so such a volume is left out and the rest is
- * marked incomplete. Only that volume repeats the warning's own figure: one
- * read again after space was freed is `unknown` too, with the space it has.
+ * keeps listing its volume after it can no longer read it, with the free space
+ * the warning began at (`DiskWatch.observe`). A panel would draw that figure as
+ * current, so such a volume is left out and the rest is marked incomplete.
  */
 function panelDisk(disk: DiskResources | undefined): PanelDisk {
   if (!disk) return undefined;
-  const read = disk.volumes.filter(
-    ({ state, freeBytes, qualifying }) =>
-      state !== "unknown" || qualifying?.freeBytes !== freeBytes,
-  );
+  const read = disk.volumes.filter((volume) => volume.present ?? !mayBeUnread(volume));
   if (read.length === 0) return undefined;
   return {
     incomplete: disk.incomplete || read.length < disk.volumes.length,
@@ -361,6 +369,15 @@ function panelDisk(disk: DiskResources | undefined): PanelDisk {
       state,
     })),
   };
+}
+
+/**
+ * An older computer does not say which volume it read. The one it did not read
+ * is `unknown` with the figure its warning began at, and a disk it did read can
+ * match that, so a match is left out rather than drawn as current.
+ */
+function mayBeUnread({ state, freeBytes, qualifying }: DiskResources["volumes"][number]): boolean {
+  return state === "unknown" && qualifying?.freeBytes === freeBytes;
 }
 
 /** The task record and pressure notice use the same literal, unit-labelled facts. */

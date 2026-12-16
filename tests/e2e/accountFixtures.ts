@@ -54,6 +54,25 @@ export function seedAccountAuth(
   );
 }
 
+/**
+ * A Grok key, the crew's one account, in an app's data folder, the home's or a
+ * computer's: its model answers at the stand-in (`grokModelsJson`).
+ */
+export function seedGrokKey(dataDir: string): void {
+  seedAccountStore(dataDir, "xai", "acct_crew");
+  seedAccountAuth(dataDir, "xai", "acct_crew", { xai: { type: "api_key", key: "disposable-key" } });
+  seedAccountRegistry(dataDir, [
+    {
+      id: "acct_crew",
+      providerId: "xai",
+      kind: "api_key",
+      label: "Crew",
+      enabled: true,
+      createdAt: 1,
+    },
+  ]);
+}
+
 /** The common launcher supplies a local provider catalog, never a signed-in account. */
 export function seedMockModelCatalog(userDataDir: string, modelsJson: string): void {
   mkdirSync(join(userDataDir, "auth"), { recursive: true });

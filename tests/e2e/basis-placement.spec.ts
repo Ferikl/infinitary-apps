@@ -1,5 +1,4 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { userInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
@@ -9,13 +8,13 @@ import { catalogRefreshesSettled } from "../../src/core/pi/modelRuntime";
 import { AUTOMATIC_COMPUTER, placementReason } from "../../src/shared/placement";
 import { scratchDir } from "../helpers/scratchDirs";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
-import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
+import { seedGrokKey } from "./accountFixtures";
 import { waitForFirstmateIdle } from "./crew";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
-import { MOCK_PROVIDER_ID, mockModelsJson } from "./mockModels";
+import { grokModelsJson } from "./mockModels";
 import { regionShot } from "./pictures";
 import {
   computerReading,
@@ -24,6 +23,7 @@ import {
   replayedCpu,
   replayHelperCpuAvailable,
 } from "./placementCpu";
+import { projectWithOrigin } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { served } from "./providerRequest";
 import { seedQuotaFixture } from "./quotaFixtures";
@@ -31,6 +31,7 @@ import { expandDock, expectRecordBody, expectRecordSized, pressRow, recordFrame 
 import { BASIS_EVIDENCE, BASIS_PROBE, basisPlacement } from "./scenarios/basisPlacement";
 import { starterFor } from "./starters";
 import { pressWindowKey, typeInto } from "./windowKeys";
+import { seedWorkModelCatalog } from "./workFixtures";
 
 const BUILDER = { name: "builder", uid: (process.getuid?.() ?? userInfo().uid) + 1000 };
 const MINI = "Mac mini";
@@ -45,49 +46,6 @@ test.afterEach(async () => {
   await catalogRefreshesSettled();
   for (const app of apps.splice(0)) await app.close();
 });
-
-function projectWithOrigin(): string {
-  const root = scratchDir("infinitary-e2e-task-move-");
-  const origin = join(root, "origin.git");
-  const git = (cwd: string, args: string[]) => execFileSync("git", args, { cwd });
-  git(root, ["init", "--quiet", "--bare", "--initial-branch=main", origin]);
-  const website = join(root, "website");
-  git(root, ["clone", "--quiet", origin, website]);
-  writeFileSync(join(website, "README.md"), "# website\n");
-  git(website, ["add", "-A"]);
-  git(website, ["-c", "user.name=E2E", "-c", "user.email=e2e@localhost", "commit", "-qm", "start"]);
-  git(website, ["push", "--quiet", "origin", "HEAD:main"]);
-  return website;
-}
-
-/**
- * A Grok key, the crew's one account (`automatic-placement.spec.ts` seeds
- * the same): its model answers at the stand-in. `dir` is an app's data
- * folder, the home's or the computer's.
- */
-function seedGrokKey(dir: string): void {
-  seedAccountStore(dir, "xai", "acct_crew");
-  seedAccountAuth(dir, "xai", "acct_crew", { xai: { type: "api_key", key: "disposable-key" } });
-  seedAccountRegistry(dir, [
-    {
-      id: "acct_crew",
-      providerId: "xai",
-      kind: "api_key",
-      label: "Crew",
-      enabled: true,
-      createdAt: 1,
-    },
-  ]);
-}
-
-function grokModels(port: number): string {
-  const config = JSON.parse(mockModelsJson(port));
-  config.providers.xai = {
-    ...config.providers[MOCK_PROVIDER_ID],
-    models: [{ id: GROK, name: "Mock Grok", input: ["text", "image"] }],
-  };
-  return JSON.stringify(config);
-}
 
 async function homeAndComputer() {
   process.env.PI_OFFLINE = "1";
@@ -109,7 +67,7 @@ async function homeAndComputer() {
     userDataDir,
     withMockProvider: true,
     scenarios: [basisPlacement],
-    modelsJson: grokModels,
+    modelsJson: grokModelsJson,
     env: { INFINITARY_QUOTA_FIXTURE_DIR: quota },
   });
   apps.push(app);
@@ -127,8 +85,7 @@ async function homeAndComputer() {
   const port = app.mockProvider?.port;
   if (!port) throw new Error("The stand-in provider did not start.");
   seedGrokKey(dataDir);
-  mkdirSync(join(dataDir, "pi-base"), { recursive: true });
-  writeFileSync(join(dataDir, "pi-base", "models.json"), grokModels(port));
+  seedWorkModelCatalog(dataDir, grokModelsJson(port));
   const joined = await joinHome({
     text: invite.link,
     dataDir,

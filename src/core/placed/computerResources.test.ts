@@ -1,5 +1,5 @@
 import { PROTOCOL_VERSION } from "@shared/ipc";
-import type { FseventsdReading, ResourceObservation } from "@shared/resources";
+import type { FseventsdReading, ResourceMemory, ResourceObservation } from "@shared/resources";
 import { RESOURCE_ORDER } from "@shared/resources";
 import { describe, expect, it } from "vitest";
 import { ComputerResources } from "./computerResources";
@@ -91,5 +91,49 @@ describe("the file change service reading follows Computer cleanup", () => {
     expect(daemonOf(await resources.refresh("older-mac"))).toBeUndefined();
     expect(workAsks).toEqual([[]]);
     resources.dispose();
+  });
+});
+
+/**
+ * GitHub issue 490: a panel never shows more swap in use than there is. The
+ * figures are one Linux computer's, its total read as the smaller of the two.
+ */
+describe("a computer's swap figures", () => {
+  const computer = { totalBytes: 50_279_706_624, freeBytes: 15_032_385_536 };
+
+  async function received(swap: Partial<ResourceMemory>) {
+    const reading = { ...sampled(), memory: { ...computer, ...swap } };
+    const work = {
+      ask: async () => reading,
+      inReach: () => true,
+      version: () => ({ contract: PROTOCOL_VERSION, changes: [] }),
+      onWorkDevice: () => () => {},
+    };
+    const resources = new ComputerResources({
+      local: { read: async () => reading as ResourceObservation },
+      work: work as unknown as WorkDevices,
+      now: () => 1_000,
+    });
+    const answers = [await resources.refresh(null), await resources.refresh("work-linux")];
+    resources.dispose();
+    return answers.map((answer) =>
+      answer.status === "fresh" ? answer.observation.memory : answer.reason,
+    );
+  }
+
+  it("drops a total under the swap in use, and keeps the rest of the reading", async () => {
+    const kept = { ...computer, swapUsedBytes: 5_779_742_720 };
+    expect(await received({ ...kept, swapTotalBytes: 3_093_450_752 })).toStrictEqual([kept, kept]);
+  });
+
+  it("keeps a pair that fits, full swap included, and an older computer's use alone", async () => {
+    for (const swap of [
+      { swapUsedBytes: 3_093_450_752, swapTotalBytes: 5_779_742_720 },
+      { swapUsedBytes: 5_779_742_720, swapTotalBytes: 5_779_742_720 },
+      { swapUsedBytes: 5_779_742_720 },
+    ]) {
+      const kept = { ...computer, ...swap };
+      expect(await received(swap)).toStrictEqual([kept, kept]);
+    }
   });
 });

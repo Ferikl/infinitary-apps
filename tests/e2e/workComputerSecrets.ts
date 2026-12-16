@@ -1,7 +1,6 @@
-import { execFileSync } from "node:child_process";
-import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { userInfo } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { type ElectronApplication, expect } from "@playwright/test";
 import { joinHome } from "../../src/core/helper/join";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
@@ -10,12 +9,12 @@ import { forkChildProcess } from "../../src/core/sql/forkChildProcess";
 import { bundleAxiProcess } from "../helpers/axiProcessBundle";
 import { scratchDir } from "../helpers/scratchDirs";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
-import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
+import { seedGrokKey } from "./accountFixtures";
 import { waitForFirstmateIdle } from "./crew";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import type { LaunchedApp } from "./launch";
-import { MOCK_PROVIDER_ID, mockModelsJson } from "./mockModels";
+import { grokModelsJson } from "./mockModels";
 import type { Scenario } from "./mockProvider";
 import { promptInput } from "./prompt";
 import { served } from "./providerRequest";
@@ -23,6 +22,7 @@ import { seedQuotaFixture } from "./quotaFixtures";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
 import { starterFor } from "./starters";
 import { pressWindowKey, typeInto } from "./windowKeys";
+import { seedWorkModelCatalog } from "./workFixtures";
 
 /**
  * A home with Secrets and a computer that runs work joined to it, for the
@@ -51,50 +51,6 @@ export async function stopHomesAndComputers(): Promise<void> {
   for (const app of apps.splice(0)) await app.close();
 }
 
-/** A project named website with a bare origin, holding `files` beside its README. */
-export function projectWithOrigin(files: Record<string, string> = {}): string {
-  const root = scratchDir("infinitary-e2e-work-computer-secrets-");
-  const origin = join(root, "origin.git");
-  const git = (cwd: string, args: string[]) => execFileSync("git", args, { cwd });
-  git(root, ["init", "--quiet", "--bare", "--initial-branch=main", origin]);
-  const website = join(root, "website");
-  git(root, ["clone", "--quiet", origin, website]);
-  writeFileSync(join(website, "README.md"), "# website\n");
-  for (const [name, text] of Object.entries(files)) {
-    mkdirSync(dirname(join(website, name)), { recursive: true });
-    writeFileSync(join(website, name), text);
-  }
-  git(website, ["add", "-A"]);
-  git(website, ["-c", "user.name=E2E", "-c", "user.email=e2e@localhost", "commit", "-qm", "start"]);
-  git(website, ["push", "--quiet", "origin", "HEAD:main"]);
-  return website;
-}
-
-/** A Grok key, the crew's one account, in an app's data folder: its model answers at the stand-in. */
-function seedGrokKey(dir: string): void {
-  seedAccountStore(dir, "xai", "acct_crew");
-  seedAccountAuth(dir, "xai", "acct_crew", { xai: { type: "api_key", key: "disposable-key" } });
-  seedAccountRegistry(dir, [
-    {
-      id: "acct_crew",
-      providerId: "xai",
-      kind: "api_key",
-      label: "Crew",
-      enabled: true,
-      createdAt: 1,
-    },
-  ]);
-}
-
-function grokModels(port: number): string {
-  const config = JSON.parse(mockModelsJson(port));
-  config.providers.xai = {
-    ...config.providers[MOCK_PROVIDER_ID],
-    models: [{ id: GROK, name: "Mock Grok", input: ["text", "image"] }],
-  };
-  return JSON.stringify(config);
-}
-
 /**
  * The home, launched with `scenarios`, and the Mac mini joined to it as a
  * computer that runs work, in reach. The Mac mini's data folder is a real
@@ -118,7 +74,7 @@ export async function homeAndComputer(scenarios: Scenario[]) {
   const app = await launchSecrets({
     userDataDir,
     scenarios,
-    modelsJson: grokModels,
+    modelsJson: grokModelsJson,
     env: { INFINITARY_QUOTA_FIXTURE_DIR: quota },
   });
   apps.push(app);
@@ -127,8 +83,7 @@ export async function homeAndComputer(scenarios: Scenario[]) {
   const invite = await app.page.evaluate(() => window.infinitary.devices.invite({ kind: "work" }));
   const dataDir = realpathSync(scratchDir("infinitary-e2e-work-computer-secrets-computer-"));
   seedGrokKey(dataDir);
-  mkdirSync(join(dataDir, "pi-base"), { recursive: true });
-  writeFileSync(join(dataDir, "pi-base", "models.json"), grokModels(port));
+  seedWorkModelCatalog(dataDir, grokModelsJson(port));
   const joined = await joinHome({
     text: invite.link,
     dataDir,

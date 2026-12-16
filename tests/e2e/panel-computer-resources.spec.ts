@@ -5,17 +5,21 @@ import { expect, test } from "@playwright/test";
 import { joinHome } from "../../src/core/helper/join";
 import { hostEnv } from "../../src/core/hostEnv";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
-import type { PanelComputerResourceReading } from "../../src/shared/personal/contracts";
+import type {
+  PanelComputerResourceReading,
+  PanelComputerResources,
+} from "../../src/shared/personal/contracts";
 import { RUNS_ON_THIS_MAC } from "../../src/shared/repos";
 import { scratchDir } from "../helpers/scratchDirs";
-import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
+import { seedGrokKey } from "./accountFixtures";
 import { waitForFirstmateIdle } from "./crew";
 import { panelBody } from "./frames";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type LaunchedApp, launchApp } from "./launch";
-import { MOCK_PROVIDER_ID, mockModelsJson } from "./mockModels";
+import { grokModelsJson } from "./mockModels";
 import { seedPersonalWorkspace } from "./personalFixtures";
 import { regionShot } from "./pictures";
+import { projectWithOrigin } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { served } from "./providerRequest";
 import { seedQuotaFixture } from "./quotaFixtures";
@@ -54,6 +58,8 @@ const JOB_BYTES = 4 * 1024 * 1024;
 
 /** Every key a panel may be handed, by the object that holds it. */
 const PANEL_KEYS = {
+  view: ["computers"],
+  computer: ["computerId", "label", "reading"],
   reading: ["status", "ageMs", "memoryUsedBytes", "observation"],
   observation: ["status", "epoch", "sequence", "sampleMs", "cpu", "memory", "disk", "tasks"],
   cpu: ["logicalCpus", "idleFraction"],
@@ -75,46 +81,6 @@ test.afterEach(async () => {
   for (const app of apps.splice(0)) await app.close();
 });
 
-/** The crew's one account, in the home's or the work app's data folder: the stand-in answers it. */
-function seedGrokKey(dir: string): void {
-  seedAccountStore(dir, "xai", "acct_crew");
-  seedAccountAuth(dir, "xai", "acct_crew", { xai: { type: "api_key", key: "disposable-key" } });
-  seedAccountRegistry(dir, [
-    {
-      id: "acct_crew",
-      providerId: "xai",
-      kind: "api_key",
-      label: "Crew",
-      enabled: true,
-      createdAt: 1,
-    },
-  ]);
-}
-
-function grokModels(port: number): string {
-  const config = JSON.parse(mockModelsJson(port));
-  config.providers.xai = {
-    ...config.providers[MOCK_PROVIDER_ID],
-    models: [{ id: GROK, name: "Mock Grok", input: ["text", "image"] }],
-  };
-  return JSON.stringify(config);
-}
-
-/** A project where it lives, a bare repository on this disk, and the home's clone of it. */
-function projectWithOrigin(): string {
-  const root = scratchDir("infinitary-e2e-panel-use-project-");
-  const origin = join(root, "origin.git");
-  const git = (cwd: string, args: string[]) => execFileSync("git", args, { cwd, env: hostEnv() });
-  git(root, ["init", "--quiet", "--bare", "--initial-branch=main", origin]);
-  const website = join(root, "website");
-  git(root, ["clone", "--quiet", origin, website]);
-  writeFileSync(join(website, "README.md"), "# website\n");
-  git(website, ["add", "-A"]);
-  git(website, ["-c", "user.name=E2E", "-c", "user.email=e2e@localhost", "commit", "-qm", "start"]);
-  git(website, ["push", "--quiet", "origin", "HEAD:main"]);
-  return website;
-}
-
 async function homeWithPanel(): Promise<LaunchedApp> {
   const userDataDir = scratchDir("infinitary-e2e-panel-use-home-");
   seedGrokKey(userDataDir);
@@ -133,7 +99,7 @@ async function homeWithPanel(): Promise<LaunchedApp> {
     userDataDir,
     withMockProvider: true,
     scenarios: [resourceUse],
-    modelsJson: grokModels,
+    modelsJson: grokModelsJson,
     env: { INFINITARY_QUOTA_FIXTURE_DIR: quota },
   });
   apps.push(app);
@@ -146,7 +112,7 @@ async function workComputer(app: LaunchedApp): Promise<{ deviceId: string; dataD
   if (!port) throw new Error("The stand-in provider did not start.");
   const worker = user();
   seedGrokKey(worker.dataDir);
-  seedWorkModelCatalog(worker.dataDir, grokModels(port));
+  seedWorkModelCatalog(worker.dataDir, grokModelsJson(port));
   const invite = await app.page.evaluate(() => window.infinitary.devices.invite({ kind: "work" }));
   const joined = await joinHome({
     text: invite.link,
@@ -235,43 +201,73 @@ async function startJob(
 
 const panel = (app: LaunchedApp) => app.page.locator(`[data-side-panel="${PANEL}"]`);
 
-/** What the panel's page was handed for one computer, once it is fresh. */
-async function handed(app: LaunchedApp, computer: string): Promise<Fresh | null> {
-  const section = panelBody(app.page, PANEL).locator(`[data-use-computer="${computer}"]`);
-  const text = await section.getAttribute("data-use-reading");
-  const reading = JSON.parse(text ?? "null") as PanelComputerResourceReading | null;
-  return reading?.status === "fresh" ? reading : null;
+/** The whole answer the panel's page was handed last. */
+async function handedView(app: LaunchedApp): Promise<PanelComputerResources> {
+  const body = panelBody(app.page, PANEL).locator("[data-use-view]");
+  return JSON.parse((await body.getAttribute("data-use-view")) ?? "null");
 }
+
+/** One computer's reading in that answer, once it is fresh; `home` is the home's row. */
+function readingOf(view: PanelComputerResources, computer: string): Fresh | null {
+  const row = view.computers.find(({ computerId }) => (computerId ?? "home") === computer);
+  return row?.reading.status === "fresh" ? row.reading : null;
+}
+
+const handed = async (app: LaunchedApp, computer: string) =>
+  readingOf(await handedView(app), computer);
 
 const taskIds = (reading: Fresh | null) => reading?.observation.tasks?.map(({ taskId }) => taskId);
 
-/** The first reading that also has its disks, which the sampler leaves out when it is late. */
-async function wholeReading(app: LaunchedApp, computer: string, taskId: string): Promise<Fresh> {
-  let whole: Fresh | null = null;
+/**
+ * The first answer whose reading of `computer` has its disks, which the sampler
+ * leaves out when it is late, and the task's processor use, which takes two
+ * passes over the same process.
+ */
+async function wholeAnswer(
+  app: LaunchedApp,
+  computer: string,
+  taskId: string,
+): Promise<{ view: PanelComputerResources; reading: Fresh }> {
+  let whole: { view: PanelComputerResources; reading: Fresh } | null = null;
   await expect
     .poll(async () => {
-      const reading = await handed(app, computer);
+      const view = await handedView(app);
+      const reading = readingOf(view, computer);
       const share = reading?.observation.tasks?.find((task) => task.taskId === taskId);
-      if (reading?.observation.disk && (share?.residentBytes ?? 0) > JOB_BYTES) whole = reading;
+      if (
+        reading?.observation.disk &&
+        share &&
+        share.processCount > 0 &&
+        share.residentBytes > JOB_BYTES &&
+        typeof share.cpuCores === "number"
+      )
+        whole = { view, reading };
       return whole !== null;
     }, SAMPLED)
     .toBe(true);
-  return whole as unknown as Fresh;
+  return whole as unknown as { view: PanelComputerResources; reading: Fresh };
 }
 
-function expectOnlyPanelFacts(reading: Fresh): void {
-  const { cpu, memory, disk, tasks } = reading.observation;
+function expectOnlyPanelFacts(view: PanelComputerResources): void {
   const strange = (value: object, allowed: readonly string[]) =>
     Object.keys(value).filter((key) => !allowed.includes(key));
-  expect(strange(reading, PANEL_KEYS.reading)).toEqual([]);
-  expect(strange(reading.observation, PANEL_KEYS.observation)).toEqual([]);
-  expect(strange(cpu, PANEL_KEYS.cpu)).toEqual([]);
-  expect(strange(memory, PANEL_KEYS.memory)).toEqual([]);
-  expect(strange(disk ?? {}, PANEL_KEYS.disk)).toEqual([]);
-  for (const volume of disk?.volumes ?? []) expect(strange(volume, PANEL_KEYS.volume)).toEqual([]);
-  for (const task of tasks ?? []) expect(strange(task, PANEL_KEYS.task)).toEqual([]);
+  expect(strange(view, PANEL_KEYS.view)).toEqual([]);
+  for (const computer of view.computers) {
+    expect(strange(computer, PANEL_KEYS.computer)).toEqual([]);
+    const { reading } = computer;
+    if (reading.status !== "fresh") continue;
+    const { cpu, memory, disk, tasks } = reading.observation;
+    expect(strange(reading, PANEL_KEYS.reading)).toEqual([]);
+    expect(strange(reading.observation, PANEL_KEYS.observation)).toEqual([]);
+    expect(strange(cpu, PANEL_KEYS.cpu)).toEqual([]);
+    expect(strange(memory, PANEL_KEYS.memory)).toEqual([]);
+    expect(strange(disk ?? {}, PANEL_KEYS.disk)).toEqual([]);
+    for (const volume of disk?.volumes ?? [])
+      expect(strange(volume, PANEL_KEYS.volume)).toEqual([]);
+    for (const task of tasks ?? []) expect(strange(task, PANEL_KEYS.task)).toEqual([]);
+  }
   // Every path on macOS and Linux holds one.
-  expect(JSON.stringify(reading)).not.toContain("/");
+  expect(JSON.stringify(view)).not.toContain("/");
 }
 
 /** What the system says of itself, read here and not through the app. */
@@ -321,10 +317,10 @@ test("a panel shows each computer's own swap, disks and tasks, and a task leaves
     { row: "home", job: here, folder: app.userDataDir },
     { row: deviceId, job: there, folder: dataDir },
   ];
-  const kept: Record<string, Fresh> = {};
+  const kept: Record<string, PanelComputerResources> = {};
   for (const { row, job, folder } of computers) {
-    const reading = await wholeReading(app, row, job.id);
-    kept[row === "home" ? "home" : "paired"] = reading;
+    const { view, reading } = await wholeAnswer(app, row, job.id);
+    kept[row === "home" ? "home" : "paired"] = view;
     const { memory, disk } = reading.observation;
     // macOS grows swap as it needs, so one panel reading and one of the system's can straddle it.
     await expect
@@ -339,7 +335,7 @@ test("a panel shows each computer's own swap, disks and tasks, and a task leaves
       diskTotal(realpathSync(folder)),
     );
     expect(taskIds(reading)).toEqual([job.id]);
-    expectOnlyPanelFacts(reading);
+    expectOnlyPanelFacts(view);
     const section = panelBody(app.page, PANEL).locator(`[data-use-computer="${row}"]`);
     await expect(section.locator("[data-use-task]")).toHaveAttribute("data-use-task", job.id);
     await expect(section.locator("[data-use-disk]").first()).toBeVisible(SAMPLED);

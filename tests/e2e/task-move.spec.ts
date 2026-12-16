@@ -27,14 +27,15 @@ import { RUNS_ON_THIS_MAC } from "../../src/shared/repos";
 import type { TaskView } from "../../src/shared/tasks";
 import { scratchDir } from "../helpers/scratchDirs";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
-import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
+import { seedGrokKey } from "./accountFixtures";
 import { waitForFirstmateIdle } from "./crew";
 import { openDevices } from "./deviceFixtures";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import { type LaunchedApp, launchApp } from "./launch";
-import { MOCK_PROVIDER_ID, mockModelsJson } from "./mockModels";
+import { grokModelsJson } from "./mockModels";
 import { regionShot } from "./pictures";
+import { projectWithOrigin } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { served } from "./providerRequest";
 import { seedQuotaFixture } from "./quotaFixtures";
@@ -43,6 +44,7 @@ import { HELD_MOVE_TURN_MARKER, heldMoveTurn } from "./scenarios/heldMoveTurn";
 import { cardSurface, cardThread, showCard, shownCard } from "./stack";
 import { starterFor } from "./starters";
 import { pressKey, pressWindowKey, runFromSearch, typeInto } from "./windowKeys";
+import { seedWorkModelCatalog } from "./workFixtures";
 
 /**
  * Moving a started task to another computer (INF-1713; docs/helper.md,
@@ -68,51 +70,6 @@ test.afterEach(async () => {
   for (const app of apps.splice(0)) await app.close();
 });
 
-/** A project where it lives, a bare repository on this disk, and the home's clone of it. */
-function projectWithOrigin(): string {
-  const root = scratchDir("infinitary-e2e-task-move-");
-  const origin = join(root, "origin.git");
-  const git = (cwd: string, args: string[]) => execFileSync("git", args, { cwd });
-  git(root, ["init", "--quiet", "--bare", "--initial-branch=main", origin]);
-  const website = join(root, "website");
-  git(root, ["clone", "--quiet", origin, website]);
-  writeFileSync(join(website, "README.md"), "# website\n");
-  git(website, ["add", "-A"]);
-  git(website, ["-c", "user.name=E2E", "-c", "user.email=e2e@localhost", "commit", "-qm", "start"]);
-  git(website, ["push", "--quiet", "origin", "HEAD:main"]);
-  return website;
-}
-
-/**
- * A Grok key, the crew's one account (`automatic-placement.spec.ts` seeds
- * the same): its model answers at the stand-in. `dir` is an app's data
- * folder, the home's or the computer's.
- */
-function seedGrokKey(dir: string): void {
-  seedAccountStore(dir, "xai", "acct_crew");
-  seedAccountAuth(dir, "xai", "acct_crew", { xai: { type: "api_key", key: "disposable-key" } });
-  seedAccountRegistry(dir, [
-    {
-      id: "acct_crew",
-      providerId: "xai",
-      kind: "api_key",
-      label: "Crew",
-      enabled: true,
-      createdAt: 1,
-    },
-  ]);
-}
-
-/** The stand-in's models, with Grok's crew model answering there too. */
-function grokModels(port: number): string {
-  const config = JSON.parse(mockModelsJson(port));
-  config.providers.xai = {
-    ...config.providers[MOCK_PROVIDER_ID],
-    models: [{ id: GROK, name: "Mock Grok", input: ["text", "image"] }],
-  };
-  return JSON.stringify(config);
-}
-
 async function homeAndComputer() {
   process.env.PI_OFFLINE = "1";
   const userDataDir = scratchDir("infinitary-e2e-task-move-home-");
@@ -133,7 +90,7 @@ async function homeAndComputer() {
     userDataDir,
     withMockProvider: true,
     scenarios: [heldMoveTurn],
-    modelsJson: grokModels,
+    modelsJson: grokModelsJson,
     env: { INFINITARY_QUOTA_FIXTURE_DIR: quota },
   });
   apps.push(app);
@@ -154,8 +111,7 @@ async function joinComputer(app: LaunchedApp, prefix: string) {
   const port = app.mockProvider?.port;
   if (!port) throw new Error("The stand-in provider did not start.");
   seedGrokKey(dataDir);
-  mkdirSync(join(dataDir, "pi-base"), { recursive: true });
-  writeFileSync(join(dataDir, "pi-base", "models.json"), grokModels(port));
+  seedWorkModelCatalog(dataDir, grokModelsJson(port));
   const joined = await joinHome({
     text: invite.link,
     dataDir,

@@ -730,6 +730,7 @@ Control-only devices are absent; an unreachable or older work computer stays pre
 A fresh reading carries receiver-owned `ageMs`, the one memory-used figure when the reading has one, CPU idle fraction and logical CPU count, and the OS's separate memory observations.
 A panel is handed installed memory, that figure, Mac pressure, swap, each work disk's space and state, and each task's use, not the raw counts, paths, programs, disk growth or `other` (`panelComputerResources`, `docs/personal-panels.md`).
 A disk the watch lists only for a warning the home has not heard, with the free space that warning began at, is left out of a panel's reading, which then says `incomplete`.
+Each volume says whether its sample read it (`present`); from an older computer, which does not, an `unknown` volume at its warning's own figure is left out (`src/shared/contract-changes/disk-volume-present.md`).
 A failed refresh retains its refusal in memory, so a cached reader sees the same unknown reason as the reader that requested it.
 An expired refusal or observation reads stale; no raw history is kept.
 
@@ -779,7 +780,7 @@ No reader receives a pass that began before it asked, because a crew shell's cla
 Each reader receives its own copy of the rows, so none changes what another read.
 Each pass carries when it began and ended, and the sample's process window runs from its first pass's end to its last's, with births compared to the first pass's start, never to when the sample asked or heard back.
 The Mac adapter adds swap occupancy and configured swap from `vm.swapusage`, independently of installed memory; Linux reads SwapTotal minus SwapFree, and SwapTotal, from `/proc/meminfo`.
-An older computer sends no configured swap (`src/shared/contract-changes/swap-total.md`).
+An older computer sends no configured swap, and the home drops one smaller than the swap in use beside it (`withSwapInBounds`, `src/shared/contract-changes/swap-total.md`).
 None of these additions changes placement, its margins, sampling cadence or process priority.
 
 The open tasks come from memory: `PlacedTasks` scans every task folder's `state.json` once, at its first read after a start, and keeps the set current as it makes a task's folder, saves its state or removes it, so a sample reads no task's state.

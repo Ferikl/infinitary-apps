@@ -3,6 +3,7 @@
  * (`tests/e2e/mockProvider.ts`): the one mock model under its own custom
  * provider, or a real catalog provider moved onto the stand-in's port.
  */
+import { starterFor } from "./starters";
 
 export const MOCK_PROVIDER_ID = "fm-mock";
 
@@ -54,4 +55,14 @@ export function mockModelsJson(port: number): string {
     null,
     2,
   )}\n`;
+}
+
+/** The stand-in's models, with Grok's crew model answering there too. */
+export function grokModelsJson(port: number): string {
+  const config = JSON.parse(mockModelsJson(port));
+  config.providers.xai = {
+    ...config.providers[MOCK_PROVIDER_ID],
+    models: [{ id: starterFor("xai", "medium"), name: "Mock Grok", input: ["text", "image"] }],
+  };
+  return JSON.stringify(config);
 }
