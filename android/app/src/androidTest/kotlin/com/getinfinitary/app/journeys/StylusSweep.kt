@@ -113,14 +113,17 @@ abstract class StylusSweep {
      * try hides and shows the keyboard in the middle of the writing; otherwise the second ask is off and on at stepped
      * moments, and only an ask for the reply's own writing counts.
      */
-    protected fun writing(delays: LongProgression, rounds: Int, force: Boolean) {
+    protected fun writing(delays: LongProgression, rounds: Int, force: Boolean, arms: List<Boolean> = listOf(false, true)) {
         compose.onNodeWithTag("open-sample").performClick()
         waitFor("the sample's photo card") { exists(photo) }
-        hover(window().center.x, window().center.y)
-        waitFor("a stylus moves the message box above the card") { boxTop() < cardTop() }
+        waitFor("a stylus moves the message box above the card", 60_000) {
+            hover(window().center.x, window().center.y)
+            watch(1_000)
+            boxTop() < cardTop()
+        }
         val reply = hasTestTag("card-reply") and hasAnyAncestor(photo)
         val tally = sortedMapOf<String, Int>()
-        for (round in 1..rounds) for (delay in delays) for (on in listOf(false, true)) {
+        for (round in 1..rounds) for (delay in delays) for (on in arms) {
             ProbeSwitch.fixed = true; ProbeSwitch.forced = false
             watch(500)
             putDown("before the try")
@@ -333,3 +336,8 @@ abstract class StylusSweep {
 @RunWith(AndroidJUnit4::class) class StylusWriteA : StylusSweep() { @Test fun writing() = writing(700L..940L step 20L, 4, force = false) }
 @RunWith(AndroidJUnit4::class) class StylusWriteB : StylusSweep() { @Test fun writing() = writing(710L..950L step 20L, 4, force = false) }
 @RunWith(AndroidJUnit4::class) class StylusWriteC : StylusSweep() { @Test fun writing() = writing(705L..945L step 20L, 4, force = false) }
+@RunWith(AndroidJUnit4::class) class StylusRescueA : StylusSweep() { @Test fun writing() = writing(740L..840L step 10L, 11, force = false, arms = listOf(true)) }
+@RunWith(AndroidJUnit4::class) class StylusRescueB : StylusSweep() { @Test fun writing() = writing(740L..840L step 10L, 11, force = false, arms = listOf(true)) }
+@RunWith(AndroidJUnit4::class) class StylusRescueC : StylusSweep() { @Test fun writing() = writing(740L..840L step 10L, 11, force = false, arms = listOf(true)) }
+@RunWith(AndroidJUnit4::class) class StylusRescueD : StylusSweep() { @Test fun writing() = writing(740L..840L step 10L, 11, force = false, arms = listOf(true)) }
+@RunWith(AndroidJUnit4::class) class StylusRescueE : StylusSweep() { @Test fun writing() = writing(740L..840L step 10L, 11, force = false, arms = listOf(true)) }
