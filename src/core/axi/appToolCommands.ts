@@ -831,38 +831,32 @@ function usageForVerb(verb: string, fields: readonly FieldDescriptor[], files: b
  * a field with allowed values names them. A shown JSON field gives its JSON
  * flag and its shape as help writes it, and a shown list its flag twice, since
  * a session that copies the template has no help read to learn either form
- * from. A field in `leaves` has its value
- * list or shape left to help.
+ * from.
  */
 export function verbCallTemplate(
   commandName: string,
   verb: string,
   parameters: JsonSchema,
   shows: readonly string[] = [],
-  { files = true, leaves = [] }: { files?: boolean; leaves?: readonly string[] } = {},
 ): string {
   const parts = [commandName, verb];
   // A shown field the schema lacks is left out: the next-call fork reads a recorded session's own
   // version of each tool, which may predate the field.
-  for (const field of buildFieldDescriptors(parameters, files)) {
+  for (const field of buildFieldDescriptors(parameters)) {
     const shown = !field.required && shows.includes(field.name);
     if (!field.required && !shown) continue;
     if (shown && field.kind === "json") {
-      const shape = leaves.includes(field.name) ? "json" : shapeText(field.schema);
-      parts.push(`${shownJsonFlag(field)} <${shape}>`);
+      parts.push(`${field.jsonFlag ?? field.flag} <${shapeText(field.schema)}>`);
       continue;
     }
-    const listed = field.kind !== "json" ? field.values?.join("|") : undefined;
-    const values = leaves.includes(field.name) ? undefined : listed;
+    const values = field.kind !== "json" ? field.values?.join("|") : undefined;
     const placeholder =
       field.kind === "boolean"
         ? "<true|false>"
         : values
           ? `<${values}>`
           : field.kind === "json"
-            ? files
-              ? "<json|@file>"
-              : "<json>"
+            ? "<json|@file>"
             : field.kind === "string" || field.kind === "scalar-array"
               ? `"<${field.name}>"`
               : `<${field.name}>`;

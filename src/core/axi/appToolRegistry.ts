@@ -28,8 +28,6 @@ export type AppToolVerbDef = {
    * calls need, which a session copying the template would otherwise send only after a help read.
    */
   readonly shows?: readonly string[];
-  /** Fields whose value list or shape is too long for the template, which names the flag alone. */
-  readonly leaves?: readonly string[];
   /**
    * Its tool's description sits whole under its call template in the prompt, because it says when
    * to call the verb, which a template cannot show and a help read comes too late to tell.
