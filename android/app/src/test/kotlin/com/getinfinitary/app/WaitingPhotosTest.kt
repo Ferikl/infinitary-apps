@@ -28,6 +28,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.StandInComputer
@@ -136,6 +137,19 @@ class WaitingPhotosTest : PhoneScreenFixture() {
         press(viewerWindow(), KeyEvent.KEYCODE_ESCAPE)
         compose.onAllNodesWithTag("photo-chip")[1].assertIsFocused()
     }
+
+    /** INF-14048's plan titles the viewer so a person knows the photos wait: the words show whole beside Done. */
+    private fun theTitleShowsWhole(words: String) {
+        row(1)
+        compose.onNodeWithTag("photo-chip").performClick()
+        val laid = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithTag("viewer-title").assertTextEquals(words).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(laid) }
+        assertEquals("The title is cut", false, laid.single().hasVisualOverflow)
+    }
+
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun theTitleShowsWholeOnASmallPhone() = theTitleShowsWhole("Pictures not sent yet")
+
+    @Test @Config(qualifiers = "ru-w411dp-h891dp-xxhdpi") fun theTitleShowsWholeInItsLongestLanguage() = theTitleShowsWhole("Ещё не отправленные изображения")
 
     /** The viewer's own window, which the system hands its keys to while it is open. */
     private fun viewerWindow(): View = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView

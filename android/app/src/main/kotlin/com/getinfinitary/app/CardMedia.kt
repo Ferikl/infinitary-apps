@@ -139,13 +139,13 @@ internal fun escapeOrBackCloses(onClose: () -> Unit): Modifier {
  */
 internal fun TextStyle.ownDirection() = copy(textDirection = TextDirection.Content)
 
-/** A viewer's head: its title in the middle and Done at the trailing edge. */
+/** A viewer's head: its title in the middle, over as many as [lines], and Done at the trailing edge. */
 @Composable
-internal fun ViewerHead(title: String, onDone: () -> Unit, done: String = PhoneMessages.`phoneCommonDone`()) {
+internal fun ViewerHead(title: String, onDone: () -> Unit, done: String = PhoneMessages.`phoneCommonDone`(), lines: Int = 1) {
     val palette = LocalPalette.current
     Box(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = PhoneTheme.space2)) {
         Text(
-            title, style = PhoneFonts.headline, color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+            title, style = PhoneFonts.headline, color = palette.text, maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
             modifier = Modifier.align(Alignment.Center).padding(horizontal = 88.dp).testTag("viewer-title"),
         )
         Box(
@@ -189,7 +189,7 @@ fun CardPictureViewer(
             val picture = pictures.getOrNull(index)
             val source = picture["src"].text
             val drawing = source?.startsWith(PhoneCardAssets.DRAWING_PREFIX) == true
-            ViewerHead(title ?: if (drawing) PhoneMessages.`phoneMediaTitleDiagram`() else PhoneMessages.`phoneMediaTitlePicture`(), onClose)
+            ViewerHead(title ?: if (drawing) PhoneMessages.`phoneMediaTitleDiagram`() else PhoneMessages.`phoneMediaTitlePicture`(), onClose, lines = 2)
             if (source == null) return@Column
             val alt = picture["alt"].text.orEmpty()
             // A picture's own key, where its caller gives one, keeps its view, and so its zoom, when pages join before it.
