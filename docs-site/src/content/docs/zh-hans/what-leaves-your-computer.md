@@ -17,7 +17,7 @@ source:
   "#decision-models-you-turn-on":
     "5207ca13856898d0"
   "#a-call-with-your-first-mate":
-    "a693b8f522b860cf"
+    "a9151363b20948f5"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
@@ -110,6 +110,7 @@ Infinitary 每次提问时只把它发送到该模型的服务，不会询问你
 通话会发送到你在设置 → **智能** → **模型** → **实时语音** 中选择的实时语音模型：Grok Voice 通过你的 Grok 订阅发送到 xAI，Gemini 实时模型则带着你的 Gemini 密钥发送到 Google。
 在你开始通话之前，什么都不会发送，只有你选择模型时那一次使用固定话语的简短测试通话除外。
 通话进行时，你的语音、你面前那张卡片的标题、文字和选项，以及大副的语音回复都会发送到该模型。
+从手机或你的另一台电脑发起的通话，会先通过与其他工作相同的加密连接到达你的大副所在的电脑，再从那里发送到该模型。
 你的话和它的回复会以文字形式保存在你的对话中；声音从不保存在你的电脑上。
 Gemini 密钥留在[机密](/zh-hans/secrets/)中，Infinitary 只把它发送给 Google，用于列出其实时模型和开启每次通话。
 

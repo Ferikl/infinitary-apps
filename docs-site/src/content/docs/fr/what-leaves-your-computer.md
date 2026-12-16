@@ -17,7 +17,7 @@ source:
   "#decision-models-you-turn-on":
     "5207ca13856898d0"
   "#a-call-with-your-first-mate":
-    "a693b8f522b860cf"
+    "a9151363b20948f5"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
@@ -110,6 +110,7 @@ Désactivez-le ou retirez-le au même endroit.
 Un appel va au modèle de voix en direct que vous avez choisi dans Réglages → **Intelligence** → **Modèles** → **Voix en direct** : Grok Voice vers xAI grâce à votre abonnement Grok, ou un modèle en direct de Gemini vers Google avec votre clé Gemini.
 Rien ne part tant que vous ne lancez pas d’appel, sauf un court appel de test avec des mots fixes quand vous choisissez un modèle.
 Pendant un appel, votre voix, le titre, les mots et les choix de la carte devant vous, ainsi que les réponses parlées de votre second vont à ce modèle.
+Un appel depuis votre téléphone, ou depuis un autre de vos ordinateurs, va d’abord à l’ordinateur où vit votre second, par la même connexion chiffrée que le reste de votre travail, puis de là à ce modèle.
 Vos paroles et ses réponses sont gardées dans votre conversation sous forme de texte ; le son n’est jamais conservé sur votre ordinateur.
 La clé Gemini reste dans [Secrets](/fr/secrets/), et Infinitary ne l’envoie qu’à Google, pour lister ses modèles en direct et ouvrir chaque appel.
 

@@ -17,7 +17,7 @@ source:
   "#decision-models-you-turn-on":
     "5207ca13856898d0"
   "#a-call-with-your-first-mate":
-    "a693b8f522b860cf"
+    "a9151363b20948f5"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
@@ -110,6 +110,7 @@ Desative-o ou remova-o no mesmo lugar.
 Uma ligação vai para o modelo de voz ao vivo que você escolheu em Ajustes → **Inteligência** → **Modelos** → **Voz ao vivo**: o Grok Voice para a xAI pela sua assinatura do Grok, ou um modelo ao vivo do Gemini para o Google com a sua chave do Gemini.
 Nada sai até você começar uma ligação, exceto uma ligação de teste curta com palavras fixas quando você escolhe um modelo.
 Durante uma ligação, a sua fala, o título, as palavras e as escolhas do cartão na sua frente e as respostas faladas do seu imediato vão para esse modelo.
+Uma ligação do seu celular, ou de outro dos seus computadores, vai primeiro para o computador onde seu imediato mora, pela mesma conexão criptografada do resto do seu trabalho, e de lá para esse modelo.
 As suas palavras e as respostas dele ficam na sua conversa como texto; o som nunca é guardado no seu computador.
 A chave do Gemini fica em [Segredos](/pt-br/secrets/), e o Infinitary a envia só para o Google, para listar os modelos ao vivo dele e abrir cada ligação.
 

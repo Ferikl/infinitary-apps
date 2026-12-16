@@ -17,7 +17,7 @@ source:
   "#decision-models-you-turn-on":
     "5207ca13856898d0"
   "#a-call-with-your-first-mate":
-    "a693b8f522b860cf"
+    "a9151363b20948f5"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
@@ -110,6 +110,7 @@ Desactívalo o quítalo en el mismo lugar.
 Una llamada va al modelo de voz en vivo que elegiste en Configuración → **Inteligencia** → **Modelos** → **Voz en vivo**: Grok Voice a xAI a través de tu suscripción de Grok, o un modelo en vivo de Gemini a Google con tu clave de Gemini.
 No sale nada hasta que empiezas una llamada, salvo una breve llamada de prueba con palabras fijas cuando eliges un modelo.
 Mientras hay una llamada en curso, tu voz, el título, las palabras y las opciones de la tarjeta que tienes delante, y las respuestas habladas de tu primer oficial van a ese modelo.
+Una llamada desde tu teléfono, o desde otra de tus computadoras, va primero a la computadora donde vive tu primer oficial, por la misma conexión cifrada que el resto de tu trabajo, y de ahí a ese modelo.
 Tus palabras y sus respuestas se guardan en tu conversación como texto; el sonido nunca se guarda en tu computadora.
 La clave de Gemini se queda en [Secretos](/es/secrets/), e Infinitary la envía solo a Google, para enumerar sus modelos en vivo y para abrir cada llamada.
 

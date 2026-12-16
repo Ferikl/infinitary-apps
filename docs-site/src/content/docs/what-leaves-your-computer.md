@@ -75,6 +75,7 @@ Turn it off, or remove it, in the same place.
 A call goes to the live voice model you picked in Settings → **Intelligence** → **Models** → **Live voice**: Grok Voice to xAI through your Grok subscription, or a Gemini live model to Google with your Gemini key.
 Nothing goes until you start a call, apart from one short test call with fixed words when you pick a model.
 While a call is on, your speech, the title, words and choices of the card in front of you, and your first mate's spoken replies go to that model.
+A call from your phone, or from another of your computers, first goes to the computer where your first mate lives, over the same encrypted connection as the rest of your work, and from there to that model.
 Your words and its replies are kept in your conversation as text; the sound is never kept on your computer.
 The Gemini key stays in [Secrets](/secrets/), and Infinitary sends it only to Google, to list its live models and to open each call.
 
