@@ -81,14 +81,16 @@ private class AsksAgain(private val keyboard: SoftKeyboard) : PlatformTextInputI
             delay(ASKED_AGAIN_MS)
             val view = nextHandler.view
             if (!keyboard.up(view) && view.hasWindowFocus()) android.util.Log.i("KBPROBE", "down when the wait was over; asks again ${ProbeSwitch.fixed}")
-            if (!keyboard.up(view) && view.hasWindowFocus() && ProbeSwitch.fixed) {
+            if (ProbeSwitch.forced) android.util.Log.i("KBPROBE", "forced: hides and shows with the keyboard up ${keyboard.up(view)}")
+            if ((!keyboard.up(view) || ProbeSwitch.forced) && view.hasWindowFocus() && ProbeSwitch.fixed) {
                 ProbeSwitch.asked += 1
                 keyboard.hide(view)
                 keyboard.show(view)
             }
+            ProbeSwitch.looks += 1
         }
         nextHandler.startInputMethod(request)
     }
 }
 
-object ProbeSwitch { @Volatile var fixed = true; @Volatile var asked = 0; @Volatile var closesAfter = -1L; @Volatile var oldCue = false; @Volatile var returnsAfter = -1L }
+object ProbeSwitch { @Volatile var forced = false; @Volatile var looks = 0; @Volatile var fixed = true; @Volatile var asked = 0; @Volatile var closesAfter = -1L; @Volatile var oldCue = false; @Volatile var returnsAfter = -1L }

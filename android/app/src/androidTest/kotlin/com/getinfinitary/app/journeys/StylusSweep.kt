@@ -17,6 +17,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -105,6 +106,77 @@ abstract class StylusSweep {
             say("TOTAL stylus: without the second ask ${lost[false]} lost of ${tries[false]}; with it ${lost[true]} lost of ${tries[true]}, asked again in $again; skipped $skipped")
         }
         assertEquals("strokes that stayed without a keyboard with the second ask on", 0, lost[true])
+    }
+
+    /**
+     * Throwaway: three letters written in the reply at a person's pace after the keyboard closed. With `force`, every other
+     * try hides and shows the keyboard in the middle of the writing; otherwise the second ask is off and on at stepped
+     * moments, and only an ask for the reply's own writing counts.
+     */
+    protected fun writing(delays: LongProgression, rounds: Int, force: Boolean) {
+        compose.onNodeWithTag("open-sample").performClick()
+        waitFor("the sample's photo card") { exists(photo) }
+        hover(window().center.x, window().center.y)
+        waitFor("a stylus moves the message box above the card") { boxTop() < cardTop() }
+        val reply = hasTestTag("card-reply") and hasAnyAncestor(photo)
+        val tally = sortedMapOf<String, Int>()
+        for (round in 1..rounds) for (delay in delays) for (on in listOf(false, true)) {
+            ProbeSwitch.fixed = true; ProbeSwitch.forced = false
+            watch(500)
+            putDown("before the try")
+            val looks = ProbeSwitch.looks
+            stroke(bounds(hasTestTag("message-input")))
+            waitFor("the keyboard for the message box, round $round, $delay ms") { keyboardShown() }
+            waitFor("the message box's own look to be over") { ProbeSwitch.looks > looks }
+            watch(1_000)
+            if (!compose.activity.hasWindowFocus()) { say("the keyboard's own window has the keys; skipped"); continue }
+            if ((text(reply)?.length ?: 0) > 30) { compose.onNode(reply).performTextClearance(); watch(1_500) }
+            compose.onNode(reply).performScrollTo()
+            val down = SystemClock.uptimeMillis()
+            compose.runOnUiThread { compose.activity.window.insetsController!!.hide(android.view.WindowInsets.Type.ime()) }
+            watch(250)
+            val at = bounds(reply)
+            SystemClock.sleep(maxOf(0, down + delay - SystemClock.uptimeMillis()))
+            val before = text(reply) ?: ""
+            if (force) ProbeSwitch.forced = on else ProbeSwitch.fixed = on
+            val asked = ProbeSwitch.asked
+            val began = SystemClock.uptimeMillis()
+            write(at)
+            val ended = SystemClock.uptimeMillis()
+            watch(3_500)
+            val up = (1..3).map { watch(100); keyboardShown() }.all { it }
+            val second = ProbeSwitch.asked - asked
+            val wrote = (text(reply) ?: "").length - before.length
+            val line = (if (force) "forced $on" else "fix $on") + " asked again $second " + (if (up) "UP" else "LOST") + (if (wrote > 0) " wrote" else " nothing written")
+            tally[line] = (tally[line] ?: 0) + 1
+            say("TRY writing round $round delay $delay real ${began - down} took ${ended - began} " + (if (force) "fix true" else "fix $on") + " focused ${focused(reply)} $line $wrote <${(text(reply) ?: "").takeLast(6)}>")
+            ProbeSwitch.forced = false
+            if (!up) {
+                compose.runOnUiThread { val insets = compose.activity.window.insetsController!!; insets.hide(android.view.WindowInsets.Type.ime()); insets.show(android.view.WindowInsets.Type.ime()) }
+                watch(2_000)
+                say("   hide then show: up ${keyboardShown()}")
+            }
+            putDown("after the try")
+        }
+        for ((line, count) in tally) say("TOTAL writing: $count of $line")
+    }
+
+    /** Three v's written side by side in a field, a quarter of a second each with a short lift between, as a person writes. */
+    private fun write(field: Rect) {
+        val (left, top) = origin()
+        for (letter in 0..2) {
+            val x = left + field.left + field.width * (0.12f + 0.12f * letter)
+            val y = top + field.top + field.height * 0.25f
+            val start = SystemClock.uptimeMillis()
+            inject(stylusEvent(start, start, MotionEvent.ACTION_DOWN, x, y))
+            for (step in 1..10) {
+                watch(20)
+                val dip = (if (step <= 5) step else 10 - step) / 5f
+                inject(stylusEvent(start, SystemClock.uptimeMillis(), MotionEvent.ACTION_MOVE, x + step * field.width * 0.008f, y + dip * field.height * 0.5f))
+            }
+            inject(stylusEvent(start, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x + field.width * 0.08f, y))
+            watch(150)
+        }
     }
 
     /** Closes the keyboard, and any window of the keyboard app's own that holds the keys, so the next try starts as the last did. */
@@ -256,3 +328,8 @@ abstract class StylusSweep {
 
 @RunWith(AndroidJUnit4::class) class StylusSweepA : StylusSweep() { @Test fun strokes() = strokes(640L..960L step 20L, 4) }
 @RunWith(AndroidJUnit4::class) class StylusSweepB : StylusSweep() { @Test fun strokes() = strokes(650L..970L step 20L, 4) }
+
+@RunWith(AndroidJUnit4::class) class StylusInkForced : StylusSweep() { @Test fun writing() = writing(1_500L..1_500L step 20L, 40, force = true) }
+@RunWith(AndroidJUnit4::class) class StylusWriteA : StylusSweep() { @Test fun writing() = writing(700L..940L step 20L, 4, force = false) }
+@RunWith(AndroidJUnit4::class) class StylusWriteB : StylusSweep() { @Test fun writing() = writing(710L..950L step 20L, 4, force = false) }
+@RunWith(AndroidJUnit4::class) class StylusWriteC : StylusSweep() { @Test fun writing() = writing(705L..945L step 20L, 4, force = false) }
