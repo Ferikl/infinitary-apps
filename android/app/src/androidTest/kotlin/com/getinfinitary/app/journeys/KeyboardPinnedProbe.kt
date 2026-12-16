@@ -147,8 +147,8 @@ class KeyboardBoxPhone : KeyboardPinnedSweep() { @Test fun box() = sweep(false, 
     init { ProbeSwitch.closesAfter = 500; ProbeSwitch.fixed = false }
 }
 /** Each keyboard going down 0.1 s after it came, and the app's second ask bringing it back: read with the journey's old cue and its new one. */
-@RunWith(AndroidJUnit4::class) class KeyboardPinnedGapOld : KeyboardPinnedJourney() { init { ProbeSwitch.closesAfter = 100; ProbeSwitch.oldCue = true } }
-@RunWith(AndroidJUnit4::class) class KeyboardPinnedGap01 : KeyboardPinnedJourney() { init { ProbeSwitch.closesAfter = 100 } }
+@RunWith(AndroidJUnit4::class) class KeyboardPinnedGapOld : KeyboardPinnedJourney() { init { ProbeSwitch.fixed = false; ProbeSwitch.closesAfter = 100; ProbeSwitch.returnsAfter = 700; ProbeSwitch.oldCue = true } }
+@RunWith(AndroidJUnit4::class) class KeyboardPinnedGap01 : KeyboardPinnedJourney() { init { ProbeSwitch.fixed = false; ProbeSwitch.closesAfter = 100; ProbeSwitch.returnsAfter = 700 } }
 @RunWith(AndroidJUnit4::class) class KeyboardPinnedGap02 : KeyboardPinnedJourney() { init { ProbeSwitch.closesAfter = 100 } }
 @RunWith(AndroidJUnit4::class) class KeyboardScrollingAgain01 : KeyboardScrollingJourney()
 @RunWith(AndroidJUnit4::class) class KeyboardScrollingAgain02 : KeyboardScrollingJourney()

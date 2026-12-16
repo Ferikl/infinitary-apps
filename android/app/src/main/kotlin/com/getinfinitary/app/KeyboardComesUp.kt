@@ -59,6 +59,12 @@ private class AsksAgain(private val keyboard: SoftKeyboard) : PlatformTextInputI
             delay(ProbeSwitch.closesAfter)
             android.util.Log.i("KBPROBE", "the break closes the keyboard")
             keyboard.hide(nextHandler.view)
+            if (ProbeSwitch.returnsAfter >= 0) {
+                delay(ProbeSwitch.returnsAfter)
+                android.util.Log.i("KBPROBE", "the keyboard comes back")
+                keyboard.hide(nextHandler.view)
+                keyboard.show(nextHandler.view)
+            }
         }
         launch {
             val seen = nextHandler.view
@@ -85,4 +91,4 @@ private class AsksAgain(private val keyboard: SoftKeyboard) : PlatformTextInputI
     }
 }
 
-object ProbeSwitch { @Volatile var fixed = true; @Volatile var asked = 0; @Volatile var closesAfter = -1L; @Volatile var oldCue = false }
+object ProbeSwitch { @Volatile var fixed = true; @Volatile var asked = 0; @Volatile var closesAfter = -1L; @Volatile var oldCue = false; @Volatile var returnsAfter = -1L }
