@@ -1310,7 +1310,8 @@ A job's start before its first part, its checkout, installs, emulator boot and o
 The journeys run on six emulator shapes: `compact`, the default emulator, and five tiers, `phone-low`, `phone-mid`, `phone-high`, `foldable` and `tablet` (`scripts/android-devices.ts`, `docs/android.md` "The emulator tiers").
 A tier's job first runs `scripts/android-emulator.ts`, which makes its AVD with avdmanager in `ANDROID_AVD_HOME`, sets memory and refresh rate and, for a phone, the screen, and prints the final `config.ini`; the emulator action then starts that AVD.
 A part's `devices` and `why` in `ANDROID_PARTS` name the tiers it also runs on, and `onlyOn` makes a part run on its devices alone: the tablet runs the parts whose iPhone parts run on an iPad, `scene-tier` runs on every tier, and `fold` and `fold-control` on the foldable.
-A `parts: play-listing` request instead runs `android-play-pictures.yml` on hosted Ubuntu, capturing the localized sample in Google's Play profiles. It makes no Play edit and keeps the checked listing as an artifact (`packaging/play-store/README.md`).
+A `parts: play-listing` request instead runs `android-play-pictures.yml` on hosted Ubuntu, capturing the localized sample in Google's Play profiles.
+It makes no Play edit and keeps the checked listing as an artifact (`packaging/play-store/README.md`).
 `dealAndroidJobs` deals each shape's parts into jobs of their own, and `scripts/android-part-times.json` holds each part's median per shape, a part with none on a shape taking its `compact` time.
 Each class is told its shape, the memory and width class it was made with, and a tier's scene floor and frame-work budget (`shapeArguments`); `scripts/android-device-control.ts` lets a journey run `adb emu fold`, `posture` and `unfold`.
 The request names every shape; a run of `parts` names the shapes those parts run on.
