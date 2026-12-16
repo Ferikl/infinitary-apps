@@ -158,6 +158,7 @@ export const ANDROID_PARTS = [
   { name: "bs1", test: "com.getinfinitary.app.journeys.KeyboardBoxA", devices: ["tablet"], why: "probe", onlyOn: true },
   { name: "bs2", test: "com.getinfinitary.app.journeys.KeyboardBoxB", devices: ["tablet"], why: "probe", onlyOn: true },
   { name: "ss", test: "com.getinfinitary.app.journeys.StylusSweep", devices: ["tablet"], why: "probe", onlyOn: true },
+  { name: "film", test: "com.getinfinitary.app.journeys.KeyboardRecordProbe" },
   { name: "rp", test: "com.getinfinitary.app.journeys.KeyboardReplyPhone" },
   { name: "bp", test: "com.getinfinitary.app.journeys.KeyboardBoxPhone" },
   { name: "p01", test: "com.getinfinitary.app.journeys.KeyboardPinnedAgain01", devices: ["tablet"], why: "probe", onlyOn: true },

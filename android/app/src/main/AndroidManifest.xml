@@ -45,6 +45,7 @@
             <!-- The three app shortcuts a press and hold on the app's icon offers (docs/android.md, "App shortcuts"). -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
+        <activity android:name=".PlainKeyboardActivity" android:exported="true" android:windowSoftInputMode="adjustResize" />
         <!-- The app shortcuts' panel: its own task, kept out of Recents, so it draws over the app in use and closes back
              to it. Never shown over the lock screen. It keeps itself through a turn or a keyboard so a send is never lost
              to a remade window. -->

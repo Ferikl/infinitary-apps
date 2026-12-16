@@ -119,6 +119,7 @@ function keepResults(testClass: string, kit = false): string {
   const kept = join(REPO, "android/app/build/journey-results", testClass.split(".").at(-1)!);
   const build = join(REPO, kit ? "android/kit/build" : "android/app/build");
   mkdirSync(kept, { recursive: true });
+  console.log(spawnSync("adb", ["pull", "/sdcard/Movies", join(kept, "films")], { encoding: "utf8" }).stdout);
   for (const folder of kit ? ["reports/tests", "test-results/test"] : ["reports/androidTests", "outputs/androidTest-results"])
     if (existsSync(join(build, folder))) cpSync(join(build, folder), join(kept, folder), { recursive: true });
   return kept;
