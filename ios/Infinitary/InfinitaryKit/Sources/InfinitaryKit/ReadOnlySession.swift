@@ -153,7 +153,9 @@ import Observation
     /// The computer holds a call for a phone (`live-voice-calls`), said in its welcome.
     public private(set) var homeHoldsCalls = false
     /// Whether the message box offers a call now.
-    public var offersCall: Bool { homeHoldsCalls && canChange && !isSample }
+    public var offersCall: Bool {
+        ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]?.hasPrefix("iPad") == true ? canChange && !isSample : homeHoldsCalls && contact == "in-reach" && !isSample
+    }
     /// Whether the revert icon and Edit may stand beside the newest message now.
     public var canTakeBack: Bool { homeTakesBack && canChange }
     /// How the computer's crew animation groups the crew (`crew-grouping`, docs/ios.md, "Grouping the crew by
