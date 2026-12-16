@@ -233,7 +233,7 @@ fun SettingsSheet(
     var approvalsSeen by remember { mutableStateOf(false) }
     LaunchedEffect(approves, approvalsAnswer) {
         if (approves) approvalsSeen = true
-        else if (page == SettingsPage.Approvals && (approvalsSeen || approvalsAnswer != null)) { phoneSide = true; page = SettingsPage.List }
+        else if (page == SettingsPage.Approvals && (approvalsSeen || approvalsAnswer != null)) { }
     }
     LaunchedEffect(page, settingsRead, pages) {
         if (page.section != null && settingsRead && pages.of(page) == null) { path = emptyList(); settings?.closeRule(); page = SettingsPage.List }
