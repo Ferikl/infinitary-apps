@@ -169,12 +169,15 @@ Any other setting is unreadable: settings that name projects, computers, account
 Naming one does not throw: the host refuses the read, the panel's console logs the refusal, and the listener is never called.
 Only an undeclared read throws at the call.
 
-`computers.resources` is the shared live CPU and RAM read: declare it in `reads`, then call `reads.subscribe("computers.resources", listener)`.
+`computers.resources` is the shared live CPU, RAM, swap, disk and per-task read: declare it in `reads`, then call `reads.subscribe("computers.resources", listener)`.
 Its `computers` array names the home with `computerId: null` and each paired work computer by id and label.
 A fresh `reading` carries `ageMs`, `memoryUsedBytes` when the reading has a figure, and an `observation` with CPU idle fraction, logical CPU count, installed memory and Mac pressure.
 Show `memoryUsedBytes` divided by installed memory as RAM used, and installed memory minus the figure as free.
 A missing figure is unknown: show RAM as unavailable, never as zero and never by adding the raw counts.
 `memoryPressure` is an optional Mac fact (`normal`, `warning` or `critical`); absent is not zero and not a capacity number.
+`observation.memory` also has `swapUsedBytes` and `swapTotalBytes`, `observation.disk` the `volumes` work uses with free and total bytes and a `state`, and `observation.tasks` each task's `processCount`, `residentBytes` and `cpuCores`.
+Each is absent when that reading did not get it, and some readings miss the disks: show it as unavailable, never as zero or as no disks or tasks.
+Get a task's title from `tasks.board` by `taskId`, and never add up the tasks' resident bytes as RAM used, since shared memory counts once per process.
 These are computer readings, not task limits or guaranteed capacity.
 All screens and panels share one sampling source; do not add a server poller or write live refreshes to the store.
 Unsubscribe when the view goes away.

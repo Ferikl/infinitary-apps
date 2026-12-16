@@ -49,6 +49,12 @@ export function seedRetainedSignInSentinel(userDataDir: string): void {
   writeFileSync(join(userDataDir, "accounts", "kept"), "a sign-in\n");
 }
 
+/** The models a work app's own Pi crewmates are served, from its work folder: a local provider, never an account. */
+export function seedWorkModelCatalog(dataDir: string, modelsJson: string): void {
+  mkdirSync(join(dataDir, "pi-base"), { recursive: true });
+  writeFileSync(join(dataDir, "pi-base", "models.json"), modelsJson);
+}
+
 /**
  * The note a taken-back join of the work service beside a first mate keeps
  * in its data folder, which holds later starts on that version.

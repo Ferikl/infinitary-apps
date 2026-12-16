@@ -113,12 +113,19 @@ These are read-time projections, not stored readiness or permission to start hel
 Each catalog line has a panel value or a ground from a closed set for having none (`PANEL_SETTINGS`, `src/shared/panelSettings.ts`), and a name without a value is refused before anything is read.
 It re-reads when the preferences are pushed or a catalog change leaves its `personalized` line.
 
-`computers.resources` reads current CPU and memory observations for the home and each paired work computer, including receiver-owned age or an explicit unavailable reason (`PanelComputerResources`, `docs/helper.md`, "Shared live readings").
+`computers.resources` reads current CPU, memory, swap, disk and per-task observations for the home and each paired work computer, including receiver-owned age or an explicit unavailable reason (`PanelComputerResources`, `docs/helper.md`, "Shared live readings").
 A panel declares it in `reads` and calls `reads.subscribe("computers.resources", listener)`; no server module or polling background task is needed.
 All subscribing screens and panels use the same core source and cache, not one sampler per panel.
 A fresh reading gives a panel installed memory, the one memory-used figure and, on a Mac, pressure.
 Show the figure as RAM used, and installed memory minus the figure as free.
 A missing figure is unknown, never zero and never a panel's own math.
+The same reading carries swap in use and configured swap (`observation.memory`), the space on each disk work uses (`observation.disk`) and each task's processes, resident bytes and processor use (`observation.tasks`), all as old as its `ageMs`.
+Each is absent when that reading did not get it: Windows reads no swap, an older computer sends no swap total, and some readings miss the disks.
+`disk.incomplete` says a work location could not be read, so a disk may be missing from `volumes`; a disk's `low` state means under 20 GiB free.
+An empty `tasks` means no task has a process on that computer.
+A task is named by its `tasks.board` id, so a panel that shows its title declares that read too.
+A task's resident bytes count shared memory once per process, so a panel never adds tasks up as RAM used.
+Paths, program names, what fills a disk, a disk's identity and the use of everything outside the tasks stay with the app.
 Render unknown as unavailable, never zero usage or spare capacity.
 The values are physical-system facts rather than process limits or scheduling capacity, and must not be written into the panel store as live history.
 

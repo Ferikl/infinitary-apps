@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "panel-swap-disk-task-use",
+      "kind": "improvement",
+      "area": "devices",
+      "title": "A panel of your own can show swap, disk space and what each task uses",
+      "body": "A panel you make that shows how busy your computers are can now also show swap used and total, the free space on each disk work uses, and the memory and processor each task uses, for this computer and every computer that runs work for it. A figure that could not be read is missing, never zero.",
+      "noPicture": "No view of the app changes: only a panel a person makes can draw the new figures.",
+      "noDocsSite": "The docs site does not list what a panel of your own can read; the skill that builds one does, and this change updates it.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

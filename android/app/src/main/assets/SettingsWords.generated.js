@@ -24170,6 +24170,8 @@ ${events}` : prompt;
     totalBytes: bytes.positive(),
     /** Swap occupancy, not part of installed memory or the placement allowance. */
     swapUsedBytes: bytes.optional(),
+    /** Configured swap, which macOS grows as it needs. Absent on Windows, an older computer, or a failed read. */
+    swapTotalBytes: bytes.optional(),
     freeBytes: bytes,
     /** Linux MemAvailable. A reading with this is Linux to the one memory figure. */
     availableBytes: bytes.optional(),

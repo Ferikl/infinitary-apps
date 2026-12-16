@@ -68,7 +68,15 @@ export function memoryPressureStandIn(
 
 /** `vm.swapusage` reports occupancy independently of installed memory. */
 export function macSwapFromSysctl(text: string): number | undefined {
-  const match = /used\s*=\s*([\d.]+)([KMG])/.exec(text);
+  return macSwapBytes(/used\s*=\s*([\d.]+)([KMG])/.exec(text));
+}
+
+/** Configured swap, from the text `macSwapFromSysctl` reads. */
+export function macSwapTotalFromSysctl(text: string): number | undefined {
+  return macSwapBytes(/total\s*=\s*([\d.]+)([KMG])/.exec(text));
+}
+
+function macSwapBytes(match: RegExpExecArray | null): number | undefined {
   if (!match) return undefined;
   const bytes =
     Number(match[1]) * ({ K: 1024, M: 1024 ** 2, G: 1024 ** 3 }[match[2] ?? ""] ?? Number.NaN);
@@ -82,6 +90,12 @@ export function linuxSwapFromMeminfo(text: string): number | undefined {
   if (!total || !free) return undefined;
   const used = (Number(total[1]) - Number(free[1])) * 1024;
   return Number.isSafeInteger(used) && used >= 0 ? used : undefined;
+}
+
+/** Configured swap, from a text whose two swap counters agree (`linuxSwapFromMeminfo`). */
+export function linuxSwapTotalFromMeminfo(text: string): number | undefined {
+  if (linuxSwapFromMeminfo(text) === undefined) return undefined;
+  return Number(/^SwapTotal:\s+(\d+) kB$/m.exec(text)?.[1]) * 1024;
 }
 
 /**
@@ -201,16 +215,25 @@ export function readWslMachine(
   });
 }
 
-async function readLinuxSwap(): Promise<number | undefined> {
+type SwapFacts = { swapUsedBytes?: number; swapTotalBytes?: number };
+
+function swapFacts(used: number | undefined, total: number | undefined): SwapFacts {
+  return {
+    ...(used === undefined ? {} : { swapUsedBytes: used }),
+    ...(total === undefined ? {} : { swapTotalBytes: total }),
+  };
+}
+
+async function readLinuxSwap(): Promise<SwapFacts> {
   try {
-    return linuxSwapFromMeminfo(await readFile("/proc/meminfo", "utf8"));
+    const text = await readFile("/proc/meminfo", "utf8");
+    return swapFacts(linuxSwapFromMeminfo(text), linuxSwapTotalFromMeminfo(text));
   } catch {
-    return undefined;
+    return {};
   }
 }
 
-export type MacMemoryFacts = {
-  swapUsedBytes?: number;
+export type MacMemoryFacts = SwapFacts & {
   inactiveBytes?: number;
   speculativeBytes?: number;
   memoryPressure?: MacMemoryPressure;
@@ -259,10 +282,12 @@ export async function readMacMemoryFacts(
   ]);
   const pages = pagesText ? macPagesFromVmStat(pagesText) : null;
   const memoryPressure = pressure ?? (pressureText ? macPressureFromSysctl(pressureText) : null);
-  const swapUsedBytes = swapText ? macSwapFromSysctl(swapText) : undefined;
-  if (!pages && !memoryPressure && swapUsedBytes === undefined) return null;
+  const swap = swapText
+    ? swapFacts(macSwapFromSysctl(swapText), macSwapTotalFromSysctl(swapText))
+    : {};
+  if (!pages && !memoryPressure && Object.keys(swap).length === 0) return null;
   return {
-    ...(swapUsedBytes === undefined ? {} : { swapUsedBytes }),
+    ...swap,
     ...pages,
     ...(memoryPressure ? { memoryPressure } : {}),
   };
@@ -318,8 +343,7 @@ export async function readResourceMemory(
       return null;
     }
     if (platform === "linux") {
-      const swapUsedBytes = await readLinuxSwap();
-      return { ...reading, ...(swapUsedBytes === undefined ? {} : { swapUsedBytes }) };
+      return { ...reading, ...(await readLinuxSwap()) };
     }
     if (platform === "darwin")
       return withMacMemoryFacts(reading, await readMacMemoryFacts(pressure));

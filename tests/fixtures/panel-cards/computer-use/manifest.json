@@ -1,0 +1,6 @@
+{
+  "api": 1,
+  "title": "Computer use",
+  "placement": { "x": "right", "y": "top" },
+  "reads": ["computers.resources"]
+}

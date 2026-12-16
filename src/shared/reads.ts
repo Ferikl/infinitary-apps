@@ -220,7 +220,7 @@ export const readCatalog = {
       pollMs: RESOURCE_DEMAND_RENEW_MS,
     },
     description:
-      "Current CPU and memory readings for the computers that run work, with age or why unavailable.",
+      "Current CPU, memory, swap, disk and per-task use for the computers that run work, with age or why unavailable.",
   }),
   "observe.sessions": entry({
     channel: "inf:observe:sessions",

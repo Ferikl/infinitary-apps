@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { diskObservationSchema, diskReceiptSchema, diskResourcesSchema } from "./diskResources";
+import {
+  type DiskResources,
+  diskObservationSchema,
+  diskReceiptSchema,
+  diskResourcesSchema,
+} from "./diskResources";
 import { keptFilesOrders } from "./keptFiles";
 import { keptJobOrders } from "./keptJobs";
 import { leftBehindOrders } from "./leftoverPrograms";
@@ -23,6 +28,8 @@ export const resourceMemorySchema = z.object({
   totalBytes: bytes.positive(),
   /** Swap occupancy, not part of installed memory or the placement allowance. */
   swapUsedBytes: bytes.optional(),
+  /** Configured swap, which macOS grows as it needs. Absent on Windows, an older computer, or a failed read. */
+  swapTotalBytes: bytes.optional(),
   freeBytes: bytes,
   /** Linux MemAvailable. A reading with this is Linux to the one memory figure. */
   availableBytes: bytes.optional(),
@@ -273,8 +280,11 @@ export function validMemoryUsedBytes(
 
 /**
  * What a panel is given for `computers.resources`: installed memory, the one
- * figure and Mac pressure. The raw counts stay on the published reading and
- * never reach a panel, so a panel cannot compute its own RAM used.
+ * figure, Mac pressure, swap, each work disk's space and each task's use. The
+ * raw counts stay on the published reading and never reach a panel, so a panel
+ * cannot compute its own RAM used. Neither do paths, program names, disk
+ * growth, a volume's identity or the processes outside every task. Each field
+ * is named here, so one added to the reading stays hidden until it is chosen.
  */
 export function panelComputerResources(view: ComputerResourcesView): PanelComputerResources {
   return {
@@ -288,7 +298,9 @@ export function panelComputerResources(view: ComputerResourcesView): PanelComput
 
 function panelReading(reading: ComputerResourceReading): PanelComputerResourceReading {
   if (reading.status !== "fresh") return reading;
-  const { memoryPressure } = reading.observation.memory;
+  const { memoryPressure, swapUsedBytes, swapTotalBytes } = reading.observation.memory;
+  const { processes } = reading.observation;
+  const disk = panelDisk(reading.observation.disk);
   return {
     status: "fresh",
     ageMs: reading.ageMs,
@@ -305,8 +317,45 @@ function panelReading(reading: ComputerResourceReading): PanelComputerResourceRe
       memory: {
         totalBytes: reading.observation.memory.totalBytes,
         ...(memoryPressure === undefined ? {} : { memoryPressure }),
+        ...(swapUsedBytes === undefined ? {} : { swapUsedBytes }),
+        ...(swapTotalBytes === undefined ? {} : { swapTotalBytes }),
       },
+      ...(disk ? { disk } : {}),
+      ...(processes?.status === "sampled"
+        ? {
+            tasks: processes.tasks.map(({ taskId, processCount, residentBytes, cpuCores }) => ({
+              taskId,
+              processCount,
+              residentBytes,
+              ...(cpuCores === undefined ? {} : { cpuCores }),
+            })),
+          }
+        : {}),
     },
+  };
+}
+
+type PanelDisk = Extract<PanelComputerResourceReading, { status: "fresh" }>["observation"]["disk"];
+
+/**
+ * The disks this sample read. Until the home hears a disk warning, the watch
+ * keeps listing its volume after it can no longer read it, as `unknown` with
+ * the free space the warning began at (`DiskWatch.observe`). A panel would
+ * draw that figure as current, so such a volume is left out and the rest is
+ * marked incomplete.
+ */
+function panelDisk(disk: DiskResources | undefined): PanelDisk {
+  if (!disk) return undefined;
+  const read = disk.volumes.filter(({ state, qualifying }) => state !== "unknown" || !qualifying);
+  if (read.length === 0) return undefined;
+  return {
+    incomplete: disk.incomplete || read.length < disk.volumes.length,
+    volumes: read.map(({ id, freeBytes, totalBytes, state }) => ({
+      id,
+      freeBytes,
+      totalBytes,
+      state,
+    })),
   };
 }
 
