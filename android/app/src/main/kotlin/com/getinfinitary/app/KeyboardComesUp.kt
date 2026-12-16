@@ -55,9 +55,22 @@ internal fun KeyboardComesUp(keyboard: SoftKeyboard = SystemSoftKeyboard, conten
 private class AsksAgain(private val keyboard: SoftKeyboard) : PlatformTextInputInterceptor {
     override suspend fun interceptStartInputMethod(request: PlatformTextInputMethodRequest, nextHandler: PlatformTextInputSession): Nothing = coroutineScope {
         launch {
+            val seen = nextHandler.view
+            val from = android.os.SystemClock.uptimeMillis()
+            var last = ""
+            while (android.os.SystemClock.uptimeMillis() - from < 2_500) {
+                val insets = ViewCompat.getRootWindowInsets(seen)
+                val now = "${insets?.isVisible(WindowInsetsCompat.Type.ime())} ${insets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom}"
+                if (now != last) { android.util.Log.i("KBPROBE", "SEE ${android.os.SystemClock.uptimeMillis() - from} $now"); last = now }
+                delay(16)
+            }
+        }
+        launch {
             delay(ASKED_AGAIN_MS)
             val view = nextHandler.view
-            if (!keyboard.up(view) && view.hasWindowFocus()) {
+            if (!keyboard.up(view) && view.hasWindowFocus()) android.util.Log.i("KBPROBE", "down when the wait was over; asks again ${ProbeSwitch.fixed}")
+            if (!keyboard.up(view) && view.hasWindowFocus() && ProbeSwitch.fixed) {
+                ProbeSwitch.asked += 1
                 keyboard.hide(view)
                 keyboard.show(view)
             }
@@ -65,3 +78,5 @@ private class AsksAgain(private val keyboard: SoftKeyboard) : PlatformTextInputI
         nextHandler.startInputMethod(request)
     }
 }
+
+object ProbeSwitch { @Volatile var fixed = true; @Volatile var asked = 0 }

@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
  * margin under it, and the message box and the pager step aside while the reply types.
  */
 @RunWith(AndroidJUnit4::class)
-class KeyboardPinnedJourney : KeyboardJourney() {
+open class KeyboardPinnedJourney : KeyboardJourney() {
     @Test fun keepsTheFieldsInViewOverAPinnedCard() {
         launchFresh()
         join()

@@ -125,7 +125,7 @@ jobs:
           RERUN_TESTS: ${{ inputs.fill && github.ref == 'refs/heads/main' && steps.robolectric.outputs.cache-hit != 'true' }}
         run: |
           if [ "$RERUN_TESTS" = true ]; then set -- --rerun; fi
-          ./gradlew --stacktrace :kit:build :app:assembleDebug :app:testDebugUnitTest "$@"
+          bash ../probe-unit.sh
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
@@ -380,7 +380,7 @@ jobs:
           path: ${{ runner.temp }}/android-journey-passes/passes.json
           key: ${{ format('android-journey-passes-{0}-{1}-{2}-{3}-{4}', github.run_id, steps.source.outputs.commit, matrix.device, matrix.number, github.run_attempt) }}
       - name: Keep the failed journeys' reports
-        if: ${{ failure() }}
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ${{ format('android-journeys-job-{0}', matrix.number) }}

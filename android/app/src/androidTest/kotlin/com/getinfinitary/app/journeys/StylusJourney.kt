@@ -41,7 +41,7 @@ import org.junit.runner.RunWith
  * message box's and the card's frames and each field's focus, read from the app's semantics.
  */
 @RunWith(AndroidJUnit4::class)
-class StylusJourney {
+open class StylusJourney {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     private val instrumentation: Instrumentation = InstrumentationRegistry.getInstrumentation()
