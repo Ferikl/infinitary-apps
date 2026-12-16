@@ -28,6 +28,8 @@ import java.io.File
 import java.net.Socket
 import java.net.URL
 import java.util.regex.Pattern
+import android.view.InputDevice
+import android.view.MotionEvent
 
 /**
  * The base every emulator journey shares (docs/testing.md, "The Android check on request"): the disposable test home
@@ -260,10 +262,27 @@ abstract class Journey {
 
     /**
      * INF-14041, the captain's picks: Settings shows one side at a time under a switch, First mate (the computer's rows)
-     * as it opens and This phone (Notifications, Appearance, Secrets approvals, About), which this shows.
+     * as it opens and This phone (Notifications, Appearance, Secrets approvals, About), which this shows. A late row moves
+     * the switch as it moves a row (`tapSettingsRow`), so the press goes the same way: down once the switch has stood
+     * still, lifted only with it still under the finger. The switch stays on screen after the press, so the press counts
+     * once the First mate side's computer row has gone.
      */
     protected fun showThisPhoneSide() {
-        tap(By.res("settings-side-phone"))
+        val side = By.res("settings-side-phone")
+        val firstMate = By.res("settings-computer")
+        requireVisible(side, "the switch's This phone side")
+        val deadline = SystemClock.uptimeMillis() + SETTINGS_ROW_MS
+        while (SystemClock.uptimeMillis() < deadline && exists(firstMate)) {
+            val before = placeOf(side)
+            SystemClock.sleep(STILL_MS)
+            val place = placeOf(side)
+            if (place == null || place != before) continue
+            val down = SystemClock.uptimeMillis()
+            touch(MotionEvent.ACTION_DOWN, place, down)
+            val under = placeOf(side)?.contains(place.centerX(), place.centerY()) == true
+            touch(if (under) MotionEvent.ACTION_UP else MotionEvent.ACTION_CANCEL, place, down)
+            if (under) waitForGone(firstMate)
+        }
         settingsReveal(By.res("settings-about"), "This phone's About row")
     }
 
@@ -294,6 +313,46 @@ abstract class Journey {
                 if (SystemClock.uptimeMillis() >= deadline) throw AssertionError("$selector left the window each time it was found\n${dump()}", gone)
             }
         }
+    }
+
+    /**
+     * Opens the page of the Settings list's row tagged `tag`. The list gains rows as the computer answers, Integrations
+     * among them, and a sheet shorter than the screen grows upward, so a row can move at any moment after Settings opens
+     * and a tap sent to where it was read lands on the row below. The finger goes down once the row has stood still, and
+     * lifts only with the row still under it: a press another row took is cancelled, and Compose drops the press of a row
+     * that moves off before the lift. Either way no page opens, and the row is pressed again where it then stands.
+     */
+    protected fun tapSettingsRow(tag: String) {
+        val row = By.res(tag)
+        requireVisible(row, "the Settings row $tag")
+        val deadline = SystemClock.uptimeMillis() + SETTINGS_ROW_MS
+        while (SystemClock.uptimeMillis() < deadline) {
+            val before = placeOf(row)
+            SystemClock.sleep(STILL_MS)
+            val place = placeOf(row)
+            if (place == null || place != before) continue
+            val down = SystemClock.uptimeMillis()
+            touch(MotionEvent.ACTION_DOWN, place, down)
+            val under = placeOf(row)?.contains(place.centerX(), place.centerY()) == true
+            touch(if (under) MotionEvent.ACTION_UP else MotionEvent.ACTION_CANCEL, place, down)
+            if (under && waitForGone(row)) return
+        }
+        fail("The Settings row $tag opened no page\n${dump()}")
+    }
+
+    /** Where what matches stands on the screen, or null while it is not shown or is drawn again. */
+    private fun placeOf(selector: BySelector): Rect? = try {
+        device.findObject(selector)?.visibleBounds
+    } catch (_: StaleObjectException) {
+        null
+    }
+
+    /** One touch event at the middle of `place`, of the press that went down at `down`; it returns once the app took it. */
+    private fun touch(action: Int, place: Rect, down: Long) {
+        val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, place.exactCenterX(), place.exactCenterY(), 0)
+        event.source = InputDevice.SOURCE_TOUCHSCREEN
+        instrumentation.uiAutomation.injectInputEvent(event, true)
+        event.recycle()
     }
 
     protected fun requireVisible(selector: BySelector, why: String = "$selector", timeout: Long = WAIT_MS): UiObject2 =
@@ -473,5 +532,9 @@ abstract class Journey {
         private const val TURN_MS = 5_000L
         private const val CONTROL_BUDGET_MS = 60_000
         private const val DUMP_LIMIT = 8_000
+        /** Long enough for a press cancelled by each late row in turn, and for the page a press opened to be drawn. */
+        private const val SETTINGS_ROW_MS = 30_000L
+        /** The time between two readings of a row that must agree before it is pressed. */
+        private const val STILL_MS = 150L
     }
 }
