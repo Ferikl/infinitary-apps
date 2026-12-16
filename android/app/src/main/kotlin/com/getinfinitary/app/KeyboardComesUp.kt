@@ -54,6 +54,12 @@ internal fun KeyboardComesUp(keyboard: SoftKeyboard = SystemSoftKeyboard, conten
 /** Looks at each field's keyboard once, `ASKED_AGAIN_MS` after it asked, unless the field let go of its input before. */
 private class AsksAgain(private val keyboard: SoftKeyboard) : PlatformTextInputInterceptor {
     override suspend fun interceptStartInputMethod(request: PlatformTextInputMethodRequest, nextHandler: PlatformTextInputSession): Nothing = coroutineScope {
+        if (ProbeSwitch.closesAfter >= 0) launch {
+            while (!keyboard.up(nextHandler.view)) delay(16)
+            delay(ProbeSwitch.closesAfter)
+            android.util.Log.i("KBPROBE", "the break closes the keyboard")
+            keyboard.hide(nextHandler.view)
+        }
         launch {
             val seen = nextHandler.view
             val from = android.os.SystemClock.uptimeMillis()
@@ -79,4 +85,4 @@ private class AsksAgain(private val keyboard: SoftKeyboard) : PlatformTextInputI
     }
 }
 
-object ProbeSwitch { @Volatile var fixed = true; @Volatile var asked = 0 }
+object ProbeSwitch { @Volatile var fixed = true; @Volatile var asked = 0; @Volatile var closesAfter = -1L; @Volatile var oldCue = false }

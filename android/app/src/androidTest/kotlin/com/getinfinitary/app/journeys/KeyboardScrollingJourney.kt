@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
  * keyboard. Android draws no separate fact strip in the card's foot, so none is waited for.
  */
 @RunWith(AndroidJUnit4::class)
-class KeyboardScrollingJourney : KeyboardJourney() {
+open class KeyboardScrollingJourney : KeyboardJourney() {
     @Test fun closesTheKeyboardWhenTheCardScrolls() {
         launchFresh()
         join()

@@ -19,7 +19,7 @@ import kotlin.math.abs
  * the typed words stay; the button is gone once the keyboard is down, and the pager and message box are back (INF-3468).
  */
 @RunWith(AndroidJUnit4::class)
-class KeyboardWaysOutJourney : KeyboardJourney() {
+open class KeyboardWaysOutJourney : KeyboardJourney() {
     @Test fun closesTheKeyboardEachWay() {
         launchFresh()
         join()

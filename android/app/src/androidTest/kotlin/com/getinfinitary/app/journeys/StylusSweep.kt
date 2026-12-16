@@ -66,13 +66,16 @@ class StylusSweep {
         val lost = mutableMapOf(false to 0, true to 0)
         val tries = mutableMapOf(false to 0, true to 0)
         var again = 0
+        var skipped = 0
         try {
             for (round in 1..3) for (delay in 100L..700L step 40L) for (fixed in listOf(false, true)) {
                 ProbeSwitch.fixed = true
                 watch(1_500)
+                putDown("before the try")
                 stroke(bounds(hasTestTag("message-input")))
                 waitFor("the keyboard for the message box, round $round, $delay ms") { keyboardShown() }
                 watch(1_000)
+                if (!compose.activity.hasWindowFocus()) { say("the keyboard's own window has the keys; skipped"); skipped += 1; continue }
                 compose.onNode(reply).performScrollTo()
                 ProbeSwitch.fixed = fixed
                 val asked = ProbeSwitch.asked
@@ -96,14 +99,23 @@ class StylusSweep {
                     watch(2_000)
                     say("   hide then show: up ${keyboardShown()}")
                 }
-                key(KeyEvent.KEYCODE_K, KeyEvent.META_CTRL_ON or KeyEvent.META_SHIFT_ON)
-                waitFor("the keyboard down after the try") { !keyboardShown() }
+                putDown("after the try")
             }
         } finally {
             ProbeSwitch.fixed = true
-            say("TOTAL stylus: without the second ask ${lost[false]} lost of ${tries[false]}; with it ${lost[true]} lost of ${tries[true]}, asked again in $again")
+            say("TOTAL stylus: without the second ask ${lost[false]} lost of ${tries[false]}; with it ${lost[true]} lost of ${tries[true]}, asked again in $again; skipped $skipped")
         }
         assertEquals("strokes that stayed without a keyboard with the second ask on", 0, lost[true])
+    }
+
+    /** Closes the keyboard, and any window of the keyboard app's own that holds the keys, so the next try starts as the last did. */
+    private fun putDown(why: String) {
+        compose.runOnUiThread { compose.activity.window.insetsController!!.hide(android.view.WindowInsets.Type.ime()) }
+        watch(800)
+        var tries = 0
+        while (!compose.activity.hasWindowFocus() && tries < 5) { UiDevice.getInstance(instrumentation).pressBack(); watch(1_000); tries += 1 }
+        if (tries > 0) say("closed the keyboard's own window in $tries, $why")
+        waitFor("the keyboard down $why") { !keyboardShown() && compose.activity.hasWindowFocus() }
     }
 
     private fun openAppearance() {

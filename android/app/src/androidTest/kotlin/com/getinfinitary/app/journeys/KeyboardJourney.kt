@@ -366,7 +366,8 @@ abstract class KeyboardJourney : CardBodyJourney() {
         // can also report a keyboard up that it never drew, and the app then asks for it again (`KeyboardComesUp`,
         // INF-14149), so a screen without the keyboard is never still: one that stays without it fails when the wait ends.
         val (look, held) = steadyLook { now ->
-            now.keyTop?.let { listOf(it, now.part(tag)?.whole, now.part(tag)?.focused, now.part("message-box")?.whole) }
+            if (com.getinfinitary.app.ProbeSwitch.oldCue) listOf(now.keyTop, now.part(tag)?.whole, now.part(tag)?.focused, now.part("message-box")?.whole)
+            else now.keyTop?.let { listOf(it, now.part(tag)?.whole, now.part(tag)?.focused, now.part("message-box")?.whole) }
         }
         val field = look?.part(tag)
         val keyTop = look?.keyTop

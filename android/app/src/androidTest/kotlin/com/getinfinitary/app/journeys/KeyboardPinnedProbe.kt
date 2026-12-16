@@ -141,3 +141,18 @@ class KeyboardBoxPhone : KeyboardPinnedSweep() { @Test fun box() = sweep(false, 
 @RunWith(AndroidJUnit4::class) class StylusAgain04 : StylusJourney()
 @RunWith(AndroidJUnit4::class) class StylusAgain05 : StylusJourney()
 @RunWith(AndroidJUnit4::class) class StylusAgain06 : StylusJourney()
+
+/** The app closing each keyboard it raised for good, half a second after it came: the journey must say the keyboard is down. */
+@RunWith(AndroidJUnit4::class) class KeyboardPinnedBroken : KeyboardPinnedJourney() {
+    init { ProbeSwitch.closesAfter = 500; ProbeSwitch.fixed = false }
+}
+/** Each keyboard going down 0.1 s after it came, and the app's second ask bringing it back: read with the journey's old cue and its new one. */
+@RunWith(AndroidJUnit4::class) class KeyboardPinnedGapOld : KeyboardPinnedJourney() { init { ProbeSwitch.closesAfter = 100; ProbeSwitch.oldCue = true } }
+@RunWith(AndroidJUnit4::class) class KeyboardPinnedGap01 : KeyboardPinnedJourney() { init { ProbeSwitch.closesAfter = 100 } }
+@RunWith(AndroidJUnit4::class) class KeyboardPinnedGap02 : KeyboardPinnedJourney() { init { ProbeSwitch.closesAfter = 100 } }
+@RunWith(AndroidJUnit4::class) class KeyboardScrollingAgain01 : KeyboardScrollingJourney()
+@RunWith(AndroidJUnit4::class) class KeyboardScrollingAgain02 : KeyboardScrollingJourney()
+@RunWith(AndroidJUnit4::class) class KeyboardScrollingAgain03 : KeyboardScrollingJourney()
+@RunWith(AndroidJUnit4::class) class KeyboardWaysOutAgain01 : KeyboardWaysOutJourney()
+@RunWith(AndroidJUnit4::class) class KeyboardWaysOutAgain02 : KeyboardWaysOutJourney()
+@RunWith(AndroidJUnit4::class) class KeyboardWaysOutAgain03 : KeyboardWaysOutJourney()
