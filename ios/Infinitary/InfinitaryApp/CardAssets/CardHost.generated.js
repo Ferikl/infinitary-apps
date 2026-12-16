@@ -252379,7 +252379,9 @@ ${startersHtml()}`;
   }
   function panelDisk(disk) {
     if (!disk) return void 0;
-    const read = disk.volumes.filter(({ state, qualifying }) => state !== "unknown" || !qualifying);
+    const read = disk.volumes.filter(
+      ({ state, freeBytes, qualifying }) => state !== "unknown" || qualifying?.freeBytes !== freeBytes
+    );
     if (read.length === 0) return void 0;
     return {
       incomplete: disk.incomplete || read.length < disk.volumes.length,

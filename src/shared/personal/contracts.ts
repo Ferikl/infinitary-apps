@@ -125,7 +125,7 @@ export type PanelComputerResourceReading =
           /** A work location could not be read, so a disk may be missing from `volumes`. */
           incomplete: boolean;
           volumes: {
-            /** Stays the same for one disk while that computer's app runs, and only there. */
+            /** Names one disk of that computer while readings list it; one that comes back may get another. */
             id: number;
             freeBytes: number;
             totalBytes: number;
@@ -133,7 +133,7 @@ export type PanelComputerResourceReading =
             state: "unknown" | "normal" | "low" | "filling";
           }[];
         };
-        /** Each task with a process on this computer. Absent means unknown; empty means none. */
+        /** Each task the app saw a process of on this computer. Absent means unknown; empty means it saw none. */
         tasks?: {
           /** The task's `id` on `tasks.board`. */
           taskId: string;

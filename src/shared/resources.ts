@@ -342,11 +342,15 @@ type PanelDisk = Extract<PanelComputerResourceReading, { status: "fresh" }>["obs
  * keeps listing its volume after it can no longer read it, as `unknown` with
  * the free space the warning began at (`DiskWatch.observe`). A panel would
  * draw that figure as current, so such a volume is left out and the rest is
- * marked incomplete.
+ * marked incomplete. Only that volume repeats the warning's own figure: one
+ * read again after space was freed is `unknown` too, with the space it has.
  */
 function panelDisk(disk: DiskResources | undefined): PanelDisk {
   if (!disk) return undefined;
-  const read = disk.volumes.filter(({ state, qualifying }) => state !== "unknown" || !qualifying);
+  const read = disk.volumes.filter(
+    ({ state, freeBytes, qualifying }) =>
+      state !== "unknown" || qualifying?.freeBytes !== freeBytes,
+  );
   if (read.length === 0) return undefined;
   return {
     incomplete: disk.incomplete || read.length < disk.volumes.length,

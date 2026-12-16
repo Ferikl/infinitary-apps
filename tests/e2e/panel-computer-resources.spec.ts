@@ -3,6 +3,7 @@ import { existsSync, readFileSync, realpathSync, statfsSync, writeFileSync } fro
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { joinHome } from "../../src/core/helper/join";
+import { hostEnv } from "../../src/core/hostEnv";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
 import type { PanelComputerResourceReading } from "../../src/shared/personal/contracts";
 import { RUNS_ON_THIS_MAC } from "../../src/shared/repos";
@@ -103,7 +104,7 @@ function grokModels(port: number): string {
 function projectWithOrigin(): string {
   const root = scratchDir("infinitary-e2e-panel-use-project-");
   const origin = join(root, "origin.git");
-  const git = (cwd: string, args: string[]) => execFileSync("git", args, { cwd });
+  const git = (cwd: string, args: string[]) => execFileSync("git", args, { cwd, env: hostEnv() });
   git(root, ["init", "--quiet", "--bare", "--initial-branch=main", origin]);
   const website = join(root, "website");
   git(root, ["clone", "--quiet", origin, website]);
@@ -276,7 +277,10 @@ function expectOnlyPanelFacts(reading: Fresh): void {
 /** What the system says of itself, read here and not through the app. */
 function systemSwapTotal(): number {
   if (process.platform === "darwin") {
-    const text = execFileSync("/usr/sbin/sysctl", ["-n", "vm.swapusage"], { encoding: "utf8" });
+    const text = execFileSync("/usr/sbin/sysctl", ["-n", "vm.swapusage"], {
+      encoding: "utf8",
+      env: hostEnv(),
+    });
     return Math.round(Number(/total = ([\d.]+)M/.exec(text)?.[1]) * 1024 ** 2);
   }
   const kib = /^SwapTotal:\s+(\d+) kB$/m.exec(readFileSync("/proc/meminfo", "utf8"))?.[1];
@@ -322,7 +326,13 @@ test("a panel shows each computer's own swap, disks and tasks, and a task leaves
     const reading = await wholeReading(app, row, job.id);
     kept[row === "home" ? "home" : "paired"] = reading;
     const { memory, disk } = reading.observation;
-    expect(memory.swapTotalBytes).toBe(systemSwapTotal());
+    // macOS grows swap as it needs, so one panel reading and one of the system's can straddle it.
+    await expect
+      .poll(async () => {
+        const total = (await handed(app, row))?.observation.memory.swapTotalBytes;
+        return total === systemSwapTotal();
+      }, SAMPLED)
+      .toBe(true);
     expect(memory.swapUsedBytes).toBeGreaterThanOrEqual(0);
     expect(memory.swapUsedBytes).toBeLessThanOrEqual(memory.swapTotalBytes ?? -1);
     expect(disk?.volumes.map(({ totalBytes }) => totalBytes)).toContain(

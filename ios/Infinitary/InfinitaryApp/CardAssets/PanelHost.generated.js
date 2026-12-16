@@ -247845,7 +247845,9 @@ ${FRAME_KEYBOARD_SCRIPT}
   }
   function panelDisk(disk) {
     if (!disk) return void 0;
-    const read = disk.volumes.filter(({ state: state2, qualifying }) => state2 !== "unknown" || !qualifying);
+    const read = disk.volumes.filter(
+      ({ state: state2, freeBytes, qualifying }) => state2 !== "unknown" || qualifying?.freeBytes !== freeBytes
+    );
     if (read.length === 0) return void 0;
     return {
       incomplete: disk.incomplete || read.length < disk.volumes.length,

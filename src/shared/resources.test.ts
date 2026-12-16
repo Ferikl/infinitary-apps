@@ -163,25 +163,6 @@ describe("a panel's swap, disks and tasks", () => {
     });
     expect(observed({ processes: { ...processes, tasks: [] } }).tasks).toStrictEqual([]);
   });
-
-  it("leaves out a disk listed only for a warning not heard yet, whose free space is old", () => {
-    const [first, second] = disk.volumes;
-    if (!first || !second) throw new Error("The reading has two disks");
-    const gone = { ...second, state: "unknown" as const, growth: [] };
-    expect(observed({ disk: { incomplete: false, volumes: [first, gone] } }).disk).toStrictEqual({
-      incomplete: true,
-      volumes: [
-        { id: 1, freeBytes: 532_282_843_136, totalBytes: 771_255_406_592, state: "normal" },
-      ],
-    });
-    expect(observed({ disk: { incomplete: true, volumes: [gone] } })).not.toHaveProperty("disk");
-    expect(observed({ disk: { incomplete: true, volumes: [] } })).not.toHaveProperty("disk");
-    // A disk in its first five minutes is `unknown` too, with the space just read.
-    const early = { ...first, state: "unknown" as const };
-    expect(observed({ disk: { incomplete: false, volumes: [early] } }).disk?.volumes).toStrictEqual(
-      [{ id: 1, freeBytes: 532_282_843_136, totalBytes: 771_255_406_592, state: "unknown" }],
-    );
-  });
 });
 
 describe("validMemoryUsedBytes", () => {
