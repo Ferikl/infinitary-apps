@@ -85,8 +85,7 @@ private class AsksAgain(private val keyboard: SoftKeyboard) : PlatformTextInputI
             if ((!keyboard.up(view) || ProbeSwitch.forced) && view.hasWindowFocus() && ProbeSwitch.fixed) {
                 ProbeSwitch.asked += 1
                 keyboard.hide(view)
-                if (ProbeSwitch.forced) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Thread.sleep(60) }
-                keyboard.show(view)
+                if (ProbeSwitch.forced) view.postDelayed({ keyboard.show(view) }, 60) else keyboard.show(view)
             }
             ProbeSwitch.looks += 1
         }
