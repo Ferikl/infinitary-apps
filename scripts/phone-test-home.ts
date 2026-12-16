@@ -24,7 +24,8 @@ const runner = await openModuleRunner();
 const { startPhoneHome } = await runner.import<typeof import("../tests/helpers/phoneHome")>(
   join(REPO_ROOT, "tests/helpers/phoneHome.ts"),
 );
-const fixture = await startPhoneHome(root);
+// The one part whose computer starts with a live voice model picked (tests/helpers/phoneCall.ts).
+const fixture = await startPhoneHome(root, undefined, { call: process.argv[3] === "call" });
 writeFileSync(output, JSON.stringify({ url: fixture.url, root }) + "\n", { mode: 0o600 });
 console.log("The disposable phone test home is ready.");
 let closing = false;

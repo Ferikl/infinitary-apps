@@ -85,6 +85,13 @@ export class GrokVoiceStandIn {
     ]);
   }
 
+  /** What the voice heard the captain say, written out. */
+  heardSay(words: string): void {
+    this.speak([
+      { type: "conversation.item.input_audio_transcription.completed", transcript: words },
+    ]);
+  }
+
   /** The captain started talking over the voice. */
   talkOver(): void {
     this.speak([{ type: "input_audio_buffer.speech_started" }]);
