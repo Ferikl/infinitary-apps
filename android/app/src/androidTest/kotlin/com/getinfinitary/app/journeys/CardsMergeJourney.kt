@@ -522,10 +522,22 @@ class CardsMergeJourney : Journey() {
 
     private fun dp(value: Int): Int = (value * instrumentation.targetContext.resources.displayMetrics.density).toInt()
 
-    /** The control on the shown card once it can be pressed: a choice waits while the card is busy or changes are off. */
+    /**
+     * The control on the shown card once it can be pressed, its middle inside the card's scroll: a choice waits while the
+     * card is busy, changes are off or its body has not drawn, and the drawn body moves the foot down, so the control is
+     * read again where it then stands. Compose widens a control's bounds to its touch target past the scroll's clip, so a
+     * choice just under the card's foot reads as shown a few pixels tall, and a press at its middle lands under the card.
+     */
     private fun pressable(page: String, tag: String, what: String): UiObject2 {
         reveal(inCard(page, tag), what)
-        return eventually("$what never became pressable") { device.findObject(inCard(page, tag).enabled(true)) }
+        return eventually("$what never became pressable on the card") {
+            val control = device.findObject(inCard(page, tag).enabled(true)) ?: return@eventually null
+            val scroll = shownColumn()?.visibleBounds ?: return@eventually null
+            val at = control.visibleBounds
+            if (scroll.contains(at.centerX(), at.centerY())) return@eventually control
+            scrollCard(if (at.centerY() >= scroll.bottom) Direction.DOWN else Direction.UP)
+            null
+        }
     }
 
     private fun putAside(page: String, title: String) {
