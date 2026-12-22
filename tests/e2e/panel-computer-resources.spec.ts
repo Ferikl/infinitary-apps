@@ -71,6 +71,14 @@ const PANEL_KEYS = {
 
 type Fresh = Extract<PanelComputerResourceReading, { status: "fresh" }>;
 
+/**
+ * The journey suite's stand-in free space (`INFINITARY_DISK_FREE_GIB`,
+ * docs/e2e-contracts.md) also raises a smaller disk's total to 200 GiB, and
+ * this spec compares each disk's size with what the system reports, so both
+ * computers here read their real disks: an empty setting names no stand-in.
+ */
+const REAL_DISKS = { INFINITARY_DISK_FREE_GIB: "" };
+
 const apps: LaunchedApp[] = [];
 /** Working copies whose job still waits, so a failed test leaves no job behind. */
 const waiting = new Set<string>();
@@ -100,7 +108,7 @@ async function homeWithPanel(): Promise<LaunchedApp> {
     withMockProvider: true,
     scenarios: [resourceUse],
     modelsJson: grokModelsJson,
-    env: { INFINITARY_QUOTA_FIXTURE_DIR: quota },
+    env: { INFINITARY_QUOTA_FIXTURE_DIR: quota, ...REAL_DISKS },
   });
   apps.push(app);
   return app;
@@ -123,7 +131,7 @@ async function workComputer(app: LaunchedApp): Promise<{ deviceId: string; dataD
   });
   if (!joined.ok) throw new Error(joined.reason);
   const { deviceId } = joined.grant;
-  work(["run"], worker.env);
+  work(["run"], { ...worker.env, ...REAL_DISKS });
   await expect
     .poll(
       async () =>
