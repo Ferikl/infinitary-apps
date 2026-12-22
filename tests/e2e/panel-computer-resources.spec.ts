@@ -72,12 +72,13 @@ const PANEL_KEYS = {
 type Fresh = Extract<PanelComputerResourceReading, { status: "fresh" }>;
 
 /**
- * The journey suite's stand-in free space (`INFINITARY_DISK_FREE_GIB`,
- * docs/e2e-contracts.md) also raises a smaller disk's total to 200 GiB, and
- * this spec compares each disk's size with what the system reports, so both
- * computers here read their real disks: an empty setting names no stand-in.
+ * Each computer's stand-in free space (`INFINITARY_DISK_FREE_GIB`,
+ * docs/e2e-contracts.md), in GiB: different on the two, so a row's disks are
+ * its own computer's, and over the 20 GiB a disk reads `low` under, so a nearly
+ * full runner never wakes the first mate in the middle of a scripted turn.
  */
-const REAL_DISKS = { INFINITARY_DISK_FREE_GIB: "" };
+const HOME_FREE_GIB = 48;
+const PAIRED_FREE_GIB = 64;
 
 const apps: LaunchedApp[] = [];
 /** Working copies whose job still waits, so a failed test leaves no job behind. */
@@ -89,7 +90,7 @@ test.afterEach(async () => {
   for (const app of apps.splice(0)) await app.close();
 });
 
-async function homeWithPanel(): Promise<LaunchedApp> {
+async function homeWithPanel(diskFreeGib?: number): Promise<LaunchedApp> {
   const userDataDir = scratchDir("infinitary-e2e-panel-use-home-");
   seedGrokKey(userDataDir);
   seedPersonalWorkspace(userDataDir, FIXTURE, PANEL);
@@ -108,14 +109,20 @@ async function homeWithPanel(): Promise<LaunchedApp> {
     withMockProvider: true,
     scenarios: [resourceUse],
     modelsJson: grokModelsJson,
-    env: { INFINITARY_QUOTA_FIXTURE_DIR: quota, ...REAL_DISKS },
+    env: {
+      INFINITARY_QUOTA_FIXTURE_DIR: quota,
+      ...(diskFreeGib === undefined ? {} : { INFINITARY_DISK_FREE_GIB: String(diskFreeGib) }),
+    },
   });
   apps.push(app);
   return app;
 }
 
 /** The built app running work for this home, as its own process with its own folders. */
-async function workComputer(app: LaunchedApp): Promise<{ deviceId: string; dataDir: string }> {
+async function workComputer(
+  app: LaunchedApp,
+  diskFreeGib: number,
+): Promise<{ deviceId: string; dataDir: string }> {
   const port = app.mockProvider?.port;
   if (!port) throw new Error("The stand-in provider did not start.");
   const worker = user();
@@ -131,7 +138,7 @@ async function workComputer(app: LaunchedApp): Promise<{ deviceId: string; dataD
   });
   if (!joined.ok) throw new Error(joined.reason);
   const { deviceId } = joined.grant;
-  work(["run"], { ...worker.env, ...REAL_DISKS });
+  work(["run"], { ...worker.env, INFINITARY_DISK_FREE_GIB: String(diskFreeGib) });
   await expect
     .poll(
       async () =>
@@ -274,8 +281,13 @@ function expectOnlyPanelFacts(view: PanelComputerResources): void {
       expect(strange(volume, PANEL_KEYS.volume)).toEqual([]);
     for (const task of tasks ?? []) expect(strange(task, PANEL_KEYS.task)).toEqual([]);
   }
-  // Every path on macOS and Linux holds one.
-  expect(JSON.stringify(view)).not.toContain("/");
+  // Every path on macOS and Linux holds one; a computer's label is its own name and may too.
+  const pathLike: string[] = [];
+  JSON.stringify(view, (key, value) => {
+    if (typeof value === "string" && key !== "label" && value.includes("/")) pathLike.push(value);
+    return value;
+  });
+  expect(pathLike).toEqual([]);
 }
 
 /** What the system says of itself, read here and not through the app. */
@@ -298,8 +310,8 @@ function diskTotal(dir: string): number {
 
 test("a panel shows each computer's own swap, disks and tasks, and a task leaves when its job ends", async () => {
   test.setTimeout(300_000);
-  const app = await homeWithPanel();
-  const { deviceId, dataDir } = await workComputer(app);
+  const app = await homeWithPanel(HOME_FREE_GIB);
+  const { deviceId, dataDir } = await workComputer(app, PAIRED_FREE_GIB);
   const repo = await app.page.evaluate(async (path) => {
     const result = await window.infinitary.repos.setup({ kind: "adopt", path, name: "website" });
     await window.infinitary.repos.configure(result.repo.id, {
@@ -322,11 +334,11 @@ test("a panel shows each computer's own swap, disks and tasks, and a task leaves
   );
 
   const computers = [
-    { row: "home", job: here, folder: app.userDataDir },
-    { row: deviceId, job: there, folder: dataDir },
+    { row: "home", job: here, folder: app.userDataDir, freeGib: HOME_FREE_GIB },
+    { row: deviceId, job: there, folder: dataDir, freeGib: PAIRED_FREE_GIB },
   ];
   const kept: Record<string, PanelComputerResources> = {};
-  for (const { row, job, folder } of computers) {
+  for (const { row, job, folder, freeGib } of computers) {
     const { view, reading } = await wholeAnswer(app, row, job.id);
     kept[row === "home" ? "home" : "paired"] = view;
     const { memory, disk } = reading.observation;
@@ -339,8 +351,13 @@ test("a panel shows each computer's own swap, disks and tasks, and a task leaves
       .toBe(true);
     expect(memory.swapUsedBytes).toBeGreaterThanOrEqual(0);
     expect(memory.swapUsedBytes).toBeLessThanOrEqual(memory.swapTotalBytes ?? -1);
+    // The stand-in replaces each disk's free space and keeps its total at least that free space.
+    const free = freeGib * 1024 ** 3;
+    expect(disk?.volumes.map(({ freeBytes }) => freeBytes)).toEqual(
+      disk?.volumes.map(() => free),
+    );
     expect(disk?.volumes.map(({ totalBytes }) => totalBytes)).toContain(
-      diskTotal(realpathSync(folder)),
+      Math.max(diskTotal(realpathSync(folder)), free),
     );
     expect(taskIds(reading)).toEqual([job.id]);
     expectOnlyPanelFacts(view);
@@ -369,9 +386,14 @@ test("a failed swap read leaves both figures out of a fresh reading until it wor
   const app = await homeWithPanel();
   const swap = async () => {
     const reading = await handed(app, "home");
-    return reading && Object.keys(reading.observation.memory).filter((key) => /swap/.test(key));
+    return (
+      reading &&
+      Object.keys(reading.observation.memory)
+        .filter((key) => /swap/.test(key))
+        .sort()
+    );
   };
-  await expect.poll(swap, SAMPLED).toEqual(["swapUsedBytes", "swapTotalBytes"]);
+  await expect.poll(swap, SAMPLED).toEqual(["swapTotalBytes", "swapUsedBytes"]);
 
   // The system's read fails, never the app's answer about it.
   await app.app.evaluate(() => {
@@ -407,5 +429,5 @@ test("a failed swap read leaves both figures out of a fresh reading until it wor
   await app.app.evaluate(() =>
     (globalThis as unknown as { swapReadWorks: () => void }).swapReadWorks(),
   );
-  await expect.poll(swap, SAMPLED).toEqual(["swapUsedBytes", "swapTotalBytes"]);
+  await expect.poll(swap, SAMPLED).toEqual(["swapTotalBytes", "swapUsedBytes"]);
 });

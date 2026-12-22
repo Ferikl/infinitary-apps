@@ -775,7 +775,7 @@ Each label is the computer's own name, the home's included, since every window a
 Control-only devices are absent; an unreachable or older work computer stays present with an explicit unknown reason.
 A fresh reading carries receiver-owned `ageMs`, the one memory-used figure when the reading has one, CPU idle fraction and logical CPU count, and the OS's separate memory observations.
 A panel is handed installed memory, that figure, Mac pressure, swap, each work disk's space and state, and each task's use, not the raw counts, paths, programs, disk growth or `other` (`panelComputerResources`, `docs/personal-panels.md`).
-A disk the watch lists only for a warning the home has not heard, with the free space that warning began at, is left out of a panel's reading, which then says `incomplete`.
+A disk the watch lists only for a warning the home has not heard, with the free space that warning began at, is left out of a panel's reading, which then says `incomplete`, or carries no `disk` when no other disk remains.
 Each volume says whether its sample read it (`present`); from an older computer, which does not, an `unknown` volume at its warning's own figure is left out (`src/shared/contract-changes/disk-volume-present.md`).
 A failed refresh retains its refusal in memory, so a cached reader sees the same unknown reason as the reader that requested it.
 An expired refusal or observation reads stale; no raw history is kept.

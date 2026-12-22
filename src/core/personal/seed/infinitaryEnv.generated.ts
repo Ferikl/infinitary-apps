@@ -120,7 +120,7 @@ declare module "@infinitary/contracts" {
           };
           /** The disks work uses on this computer. Absent means unknown; some readings miss it. */
           disk?: {
-            /** A work location could not be read, so a disk may be missing from \`volumes\`. */
+            /** A work location could not be read, or a disk the computer may not have read this time was left out, so a disk may be missing from \`volumes\`. */
             incomplete: boolean;
             volumes: {
               /** Names one disk of that computer while readings list it; one that comes back may get another. */
