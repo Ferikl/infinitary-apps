@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "efaed21c967abc09"
+    "defd451ae580806b"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
@@ -17,7 +17,7 @@ source:
   "#steering-a-crewmate":
     "1d3f51a22bed8474"
   "#rigor":
-    "ef3bd6c097ab587b"
+    "033c3ab27c1f5bdc"
   "#when-a-new-review-runs":
     "6a247cbcabfa7cff"
   "#when-a-live-check-cannot-run":
@@ -25,13 +25,15 @@ source:
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#switch-a-tasks-model":
-    "d0c2bc351801c401"
+    "da013bd4e54bb297"
+  "#change-a-tasks-reasoning":
+    "44d42d6aff6b7ee9"
   "#asking-before-merging":
     "253f96cb080d6559"
   "#a-step-that-waits-on-work":
     "0b054ac81962355a"
   "#closing-a-task":
-    "7c8ffc068dacebfc"
+    "ca2df79640bb1c66"
 title: Tác vụ và thủy thủ
 description: Tác vụ là gì, cách nó đi từ kho chờ đến xong, theo dõi nó ở đâu, và cách điều hướng thủy thủ đang làm nó.
 ---
@@ -57,6 +59,9 @@ Tác vụ, ở bên phải cửa sổ, liệt kê các tác vụ của bạn the
 
 Một hàng có thể thêm một từ sau tiêu đề, chẳng hạn “bị chặn”, “đang tạm giữ”, “các kiểm tra” hoặc “không khởi chạy được”.
 Một tác vụ không khởi chạy được sẽ có **Thử lại**.
+Hàng của nó cho biết lý do.
+Nếu máy tính nơi nó chạy không có gói đăng ký nào còn hạn mức, nó tự khởi chạy lại khi một gói đăng ký ở đó còn hạn mức.
+Một tác vụ bạn bảo chờ sau một tác vụ khác sẽ quay về với thuyền phó của bạn, người sẽ hỏi bạn về nó, khi tác vụ kia đóng.
 
 Nhấp vào một hàng để mở tác vụ.
 Nếu có thẻ trên đó đang chờ bạn, thẻ đó sẽ hiện lên trước.
@@ -212,6 +217,11 @@ Mỗi dự án có Độ kỹ lưỡng riêng, trong Cài đặt → Dự án.
 Với một tác vụ, hãy nói cần cẩn thận đến đâu khi bạn yêu cầu, chẳng hạn “hãy cẩn thận với việc này”.
 Trên thẻ gộp, **Rà soát kỹ** nâng tác vụ đó lên Cẩn thận.
 
+Một [chỉ dẫn cố định](/vi/knowledge/) có thể đặt Độ kỹ lưỡng dựa trên hình vẽ rủi ro trên thẻ gộp, chẳng hạn “thay đổi bị chấm cao ở Độ nhạy cảm thì được rà soát kỹ” hoặc “thay đổi được chấm thấp ở mọi khía cạnh có thể chạy ở mức Mặc định”.
+Thủy thủ đối chiếu điểm của chính mình với các chỉ dẫn của bạn trước khi công bố, và thuyền phó của bạn đổi Độ kỹ lưỡng của tác vụ đó, nêu tên chỉ dẫn.
+Một chỉ dẫn hạ Độ kỹ lưỡng không bao giờ hạ nó ở tác vụ mà chính bạn đã yêu cầu mức đó hoặc một chỉ dẫn khác đã đặt.
+Một điểm mà thủy thủ bỏ trống không bao giờ được tính là thấp, và khi không có chỉ dẫn như vậy thì hình vẽ không thay đổi gì.
+
 ### Khi nào một lượt rà soát mới chạy {#when-a-new-review-runs}
 
 Ở mức Cẩn thận, lượt rà soát độc lập và bằng chứng áp dụng cho phiên bản mà chúng đã đọc.
@@ -255,7 +265,7 @@ Một tác vụ đã bắt đầu có thể đổi sang mô hình khác và ti�
 Nó giữ khóa, nhánh, bản làm việc, bản ghi và pull request của mình; chỉ mô hình làm việc là thay đổi.
 
 Trong thẻ mục **Thông tin** của tác vụ, nhấn giá trị **Mô hình**, hoặc chạy **Chuyển mô hình của tác vụ** từ tìm kiếm lệnh.
-Menu liệt kê bốn mức Độ khó: Cao cấp, Khó, Thường và Đơn giản.
+Menu liệt kê bốn mức Độ khó: Theo yêu cầu, Khó, Thường và Đơn giản.
 Mỗi mức mở ra một danh sách bên cạnh:
 
 - **Tự động** nêu tên mô hình mà ứng dụng sẽ chọn ở mức đó ngay bây giờ; chọn nó để ứng dụng tự chọn.
@@ -277,6 +287,19 @@ Mỗi bước có một dòng trong mục **Hoạt động** của tác vụ.
 
 Đổi mô hình không giống với việc yêu cầu một kết quả tốt hơn.
 Thử lại trên một mô hình mạnh hơn sẽ bắt đầu một tác vụ mới tiếp nối công việc, với khóa riêng; còn đổi mô hình giữ nguyên cùng một tác vụ.
+
+## Đổi mức suy luận của tác vụ {#change-a-tasks-reasoning}
+
+Một tác vụ đã bắt đầu có thể làm việc ở mức suy luận khác, như **Thấp** hoặc **Rất cao**, và tiếp tục trong cùng cuộc trò chuyện trên cùng mô hình.
+Hãy nhờ thuyền phó của bạn, chẳng hạn “Cho WEB-12 suy luận cao”.
+
+Thủy thủ đang giữa một lượt sẽ làm xong lượt đó trước: hồ sơ tác vụ ghi “Sẽ đổi suy luận sang” mức mới “khi lượt này kết thúc”, và thủy thủ làm việc ở mức hiện tại đến lúc đó.
+Trong lúc chờ:
+
+- **Đổi ngay** dừng lượt, và thủy thủ tiếp tục công việc ở mức mới.
+- **Giữ**, theo sau là mức hiện tại, giữ nguyên mức đó.
+
+Thay đổi vẫn được giữ nếu bạn thoát ứng dụng, và mỗi bước có một dòng trong mục **Hoạt động** của tác vụ.
 
 ## Hỏi trước khi gộp {#asking-before-merging}
 
@@ -303,7 +326,9 @@ Infinitary không thêm lời đóng nào vào một thay đổi đã gộp, nê
 Hầu hết các tác vụ tự đóng:
 
 - Gộp thay đổi của tác vụ sẽ đóng tác vụ.
-- **Hủy bỏ** trên thẻ gộp sẽ bỏ đi công việc.
+- **Hủy bỏ** trên thẻ gộp yêu cầu bạn xác nhận trước khi kết thúc tác vụ mà không gộp.
+  Công việc của bạn vẫn được lưu.
+  Để khôi phục công việc đã lưu, hãy mở hồ sơ tác vụ và chọn **Bắt đầu lại**. Tác vụ mới sẽ tiếp tục từ phiên bản đã lưu.
 - **Xong** trên một ghi chú trả lời câu hỏi của bạn sẽ đóng tác vụ là đã được trả lời.
 
 Bạn cũng có thể đóng một tác vụ từ thẻ của nó:

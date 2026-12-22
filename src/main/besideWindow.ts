@@ -43,7 +43,7 @@ import { launchMarks } from "./launchMarks";
 import { type OwnedRun, sameRun } from "./runCommand";
 import type { RunStatus } from "./runStatus";
 import { LocalWindow, type LocalWindowOptions } from "./view/localWindow";
-import { answerOwnApp, OWN_APP } from "./view/viewBackend";
+import { answerOwnApp, OWN_APP } from "./view/ownApp";
 import { ViewLook } from "./view/viewLook";
 import { ViewNotices } from "./view/viewNotices";
 import type { PreferenceSource } from "./windowSize";
@@ -56,10 +56,11 @@ import type { PreferenceSource } from "./windowSize";
  * window; the window applies it to its own program. So the window joins
  * the first mate over its local door with no core of its own, follows its
  * look and keys, applies its Dock choice, answers what only a program in
- * the person's session can (Start at login, a file picker), posts its
- * cards' notifications, and installs an update for it where only a
- * window can. Once the command no longer runs the window says so over
- * itself and never starts a first mate by itself.
+ * the person's session can (such as a file picker), posts its cards'
+ * notifications, and installs an update for it where only a window can.
+ * The command manages its own start entry; only one without an eligible
+ * starter needs the window's native login item. Once the command no longer
+ * runs the window says so over itself and never starts a first mate by itself.
  */
 
 /** Join by its address asked of the command's first mate (`join-by-address-beside.md`). */
@@ -113,6 +114,10 @@ export type BesideOptions = {
   presence: HostPresence;
   /** This program's own file picker, over its window. */
   chooseFiles: (options: { multiple: boolean }) => Promise<string[]>;
+  /** This program's own pickers for a Secrets backup's or restore's two files, over its window (`chooseSecretRecoveryPaths`). */
+  chooseRecoveryPaths?: (
+    step: "save" | "restore",
+  ) => Promise<{ archive: string; key: string } | "cancelled" | "no-window">;
   /** A picture of one panel as this program's window draws it (`HostPanelCapture`). */
   capturePanel?: HostPanelCapture["capturePanel"];
   /**
@@ -819,13 +824,20 @@ export class BesideWindow {
           get: () => presence.getStartAtLogin(),
           set: (enabled: boolean) => presence.setStartAtLogin(enabled),
         };
-        if (ask.set !== undefined) login.set(ask.set);
+        if (ask.set !== undefined) await login.set(ask.set);
         answer = { kind: "start-at-login", enabled: login.get() };
       } else if (ask.kind === "update")
-        answer = { kind: "update", status: await this.ownUpdate(ask.step, ask.from) };
+        answer = { kind: "update", status: await this.ownUpdate(ask) };
       else if (ask.kind === "capture-panel")
         answer = { kind: "capture-panel", picture: await this.panelPicture(ask) };
-      else answer = { kind: "choose-files", paths: await chooseFiles({ multiple: ask.multiple }) };
+      else if (ask.kind === "secrets-recovery") {
+        const choose = this.options.beside.chooseRecoveryPaths;
+        answer = {
+          kind: "secrets-recovery",
+          paths: choose ? await choose(ask.step) : "no-window",
+        };
+      } else
+        answer = { kind: "choose-files", paths: await chooseFiles({ multiple: ask.multiple }) };
     } catch (error) {
       answer = { kind: "failed", message: (error as Error).message };
     }
@@ -859,15 +871,20 @@ export class BesideWindow {
    * Update later. A window that does not install updates answers its first
    * mate's own status, which never offers one from here.
    */
-  private async ownUpdate(
-    step: "status" | "install" | "later",
-    from: string | undefined,
-  ): Promise<UpdateStatus> {
+  private async ownUpdate(ask: Extract<OwnWindowAsk, { kind: "update" }>): Promise<UpdateStatus> {
+    const { step, from } = ask;
+    const { updates } = this.options;
     if (step === "install") {
       this.asked.start(from);
       if (from) this.options.broadcast("inf:update:asked", { from });
     }
     if (step === "later") await this.asked.later();
+    if (step === "check") await updates.checkNow();
+    if (step === "channel" && ask.channel) {
+      if (!updates.setChannel)
+        throw new Error("This installation does not support changing its update channel here.");
+      await updates.setChannel(ask.channel);
+    }
     return this.withResuming(await this.asked.status());
   }
 

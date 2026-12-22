@@ -12,10 +12,12 @@ import type { DeviceChip, DeviceSystem } from "@shared/devices";
 import { softHoldWords } from "@shared/holds";
 import type { PlacementRequirements, WorkSystem } from "@shared/placement";
 import { appTool, seatTool, seatWords } from "../axi/appToolWords";
+import { CAPTAIN_WAIT_WORDS } from "../prompts/captainWait";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import type { LeftOut, LeftOutReason } from "../routing/placementEngine";
 import type { TaskRecord } from "../storage/taskRecords";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
+import type { ProjectShares } from "../tasks/tagProjects";
 import type { TaskGraph } from "../tasks/taskGraph";
 import { RESULT_WORDS, resultText } from "../tasks/taskResult";
 import { type NamedModel, namedModelWords } from "./namedModel";
@@ -68,6 +70,17 @@ export type StartFacts =
        * (INF-3060): its wake says only which model took it.
        */
       asked?: true;
+    }
+  | {
+      /**
+       * The captain's stop on a task held behind other work ended once that
+       * work closed (`HoldsBehind`, docs/task-graph.md, "A hold behind
+       * another task"): the first mate asks the captain about it.
+       */
+      kind: "captain-hold-ended";
+      task: WakeKeyedTask;
+      /** The tasks it waited on, each now closed, with how it closed. */
+      behind: Array<WakeKeyedTask & { closed: string }>;
     }
   | {
       /** A queued task's start failed; `by` is the captain when he pressed Start. */
@@ -157,6 +170,8 @@ export type StartFacts =
       panel?: string;
       /** The saved plan this build stands on, while its declared chain is unfiled. */
       savedPlan?: WakeKeyedTask;
+      /** Automatic followed a direction's hours when this was asked (`readsHours`). */
+      automaticReadsHours?: true;
     }
   | {
       /**
@@ -176,6 +191,8 @@ export type StartFacts =
        * restores this row (`HostOps.stillReady`).
        */
       waits?: string[];
+      /** As captain-start's. */
+      automaticReadsHours?: true;
     }
   | {
       /**
@@ -236,6 +253,30 @@ export type StartFacts =
       step?: true;
     }
   | {
+      /**
+       * A computer with an older Infinitary handed its home a card whose
+       * steps cannot say when they can be done, so they file at the merge
+       * (`src/shared/contract-changes/step-moment.md`).
+       */
+      kind: "steps-moment-unsaid";
+      task: WakeKeyedTask;
+      card: string;
+      /** Each step id the card declared with no moment. */
+      steps: string[];
+    }
+  | {
+      /**
+       * Once after the update that asks every outside action for its moment:
+       * open steps and side-effect tasks filed before it that still wait on a
+       * merge with none named (docs/task-graph.md, "A side-effect task").
+       */
+      kind: "moments-unsaid";
+      steps: WakeKeyedTask[];
+      tasks: WakeKeyedTask[];
+      /** Steps kept on an open change's offer, or on a plan for its approval behind work, which file with no moment: "KEY step-id". */
+      kept: string[];
+    }
+  | {
       /** A queued task waits on a task that closed without finishing. */
       kind: "dead-gate";
       task: WakeKeyedTask;
@@ -254,8 +295,24 @@ export type StartFacts =
        */
       kind: "nothing-merged";
       task: WakeKeyedTask;
+      /**
+       * Its moment: a tag-moment task with nothing merged never reaches a
+       * tag, so its start is refused and only a link or a drop moves it.
+       */
+      moment: "merge" | "tag";
       /** Each wait, with how it closed (its closed reason, or done). */
       waits: (WakeKeyedTask & { closed: string })[];
+    }
+  | {
+      /**
+       * Queued tag-moment side-effect work whose waits merged in more than
+       * one project (docs/task-graph.md, "A side-effect task"): no tag holds
+       * it all, so it stays unstarted.
+       */
+      kind: "tag-projects";
+      task: WakeKeyedTask;
+      /** Each project's share of the merged work, the project holding the most first. */
+      projects: { project: string; merged: WakeKeyedTask[] }[];
     }
   | {
       /**
@@ -457,6 +514,18 @@ function leftOutReasonWords(reason: LeftOutReason, name: string, system?: Device
   }
 }
 
+/**
+ * Served only while Automatic reads the standing directions with the local
+ * time and who uses each computer (`readsHours`): a pinned computer would
+ * stop it following them, and while it does not read them, only the first
+ * mate applies them.
+ */
+const automaticFollows = (facts: { automaticReadsHours?: true }): string =>
+  facts.automaticReadsHours
+    ? // i18n-exempt: a wake served to the first mate's model
+      " A direction about which computer runs it, or at which hours, needs no runs_on from you while it is automatic, which follows it."
+    : "";
+
 const failedAgain = (facts: { again?: true }): string =>
   // i18n-exempt: a wake served to the first mate's model
   facts.again ? " again, for the same reason as its last failed start" : "";
@@ -474,6 +543,9 @@ export const START_WORDS: KindWords<StartFacts> = {
     facts.asked && facts.model
       ? `[fm-op] task ${facts.task.id} "${facts.task.title}", which you started, is running now, ${namedModelWords(facts.model)}.`
       : `[fm-op] queued task ${facts.task.id} "${facts.task.title}" started - its wait ended. A crewmate is working on it now${facts.model ? `, ${namedModelWords(facts.model)}` : ""}.`,
+  "captain-hold-ended": (facts) =>
+    // i18n-exempt: a wake served to the first mate's model
+    `[fm-op] task ${facts.task.key} "${facts.task.title}" waited on the captain's word behind ${facts.behind.map((task) => `${task.key} "${task.title}" (${task.closed})`).join(", ")}, which ${facts.behind.length === 1 ? "has" : "have all"} closed, so the app ended that hold. Ask the captain on a card naming ${facts.task.key} in task_id whether to start it now, unless their words already said to start it once that work closed: then ${seatTool("update_task")} start_now. If they say to keep it waiting, record that with ${seatTool("update_task")} captain_stop true. ${CAPTAIN_WAIT_WORDS}`,
   "queued-start-failed": (facts) =>
     // i18n-exempt: a wake served to the first mate's model
     facts.by === "captain"
@@ -515,11 +587,11 @@ export const START_WORDS: KindWords<StartFacts> = {
       ? // i18n-exempt: a wake served to the first mate's model
         `[fm-op] the captain pressed Start on task ${facts.task.id} ${facts.task.key} "${facts.task.title}", the saved build of plan ${facts.savedPlan.key} "${facts.savedPlan.title}", whose card declared parts. It shows Starting and waits for you. Their Start approves that plan as Approve and build would have: call ${seatTool("update_task")} start_plan on ${facts.savedPlan.key}, with changes for any words the captain sent when saving, and no start_now; start_plan files the plan's parts in place of ${facts.task.key}.`
       : facts.move === "start"
-        ? `[fm-op] the captain pressed Start on task ${facts.task.id} ${facts.task.key} "${facts.task.title}". It shows Starting and waits for you. Apply every standing direction that bears on it with ${seatTool("update_task")} (delivery, care, model, runs_on; merging only when the merge decision use is off), passing direction with each direction's id, then ${seatTool("update_task")} start_now. Never decline their Start; if no direction applies, just start_now.`
-        : `[fm-op] the captain queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}". Apply every standing direction that bears on it with ${seatTool("update_task")} (delivery, care, model, runs_on; merging only when the merge decision use is off), passing direction with each direction's id. Do not start it: the host starts it when its wait ends.`,
+        ? `[fm-op] the captain pressed Start on task ${facts.task.id} ${facts.task.key} "${facts.task.title}". It shows Starting and waits for you. Apply every standing direction that bears on it with ${seatTool("update_task")} (delivery, care, model, runs_on; merging when the merge decision use is off, or while it is on only from a heard direction naming this task's kind, with direction_item), passing direction with each direction's id, then ${seatTool("update_task")} start_now.${automaticFollows(facts)} Never decline their Start; if no direction applies, just start_now.`
+        : `[fm-op] the captain queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}". Apply every standing direction that bears on it with ${seatTool("update_task")} (delivery, care, model, runs_on; merging when the merge decision use is off, or while it is on only from a heard direction naming this task's kind, with direction_item), passing direction with each direction's id.${automaticFollows(facts)} Do not start it: the host starts it when its wait ends.`,
   "ready-start": (facts) =>
     // i18n-exempt: a wake served to the first mate's model
-    `[fm-op] queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}" is ready to start for the first time. It shows Starting and waits for you. Apply every standing direction that bears on it with ${seatTool("update_task")} (delivery, care, model, runs_on; merging only when the merge decision use is off), passing direction with each direction's id, then ${seatTool("update_task")} start_now. Hold it only when a direction says when such work starts: ${seatTool("update_task")} start_policy on-request with that reason, or link it to the task it waits on. If no direction applies, just start_now; a turn that does neither starts it as it is.`,
+    `[fm-op] queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}" is ready to start for the first time. It shows Starting and waits for you. Apply every standing direction that bears on it with ${seatTool("update_task")} (delivery, care, model, runs_on; merging when the merge decision use is off, or while it is on only from a heard direction naming this task's kind, with direction_item), passing direction with each direction's id, then ${seatTool("update_task")} start_now.${automaticFollows(facts)} ${facts.automaticReadsHours ? "Otherwise hold" : "Hold"} it only when a direction says when such work starts: ${seatTool("update_task")} start_policy on-request with that reason, or link it to the task it waits on. If no direction applies, just start_now; a turn that does neither starts it as it is.`,
   "firstmate-task-handed": (facts) =>
     // i18n-exempt: a wake served to the first mate's model
     `[fm-op] ${facts.by === "captain" ? `the captain pressed Start on task ${facts.task.id} ${facts.task.key} "${facts.task.title}", which is assigned to you` : `task ${facts.task.id} ${facts.task.key} "${facts.task.title}", assigned to you, is ready: nothing it waits for is still open`}. It is yours now and no crewmate starts on it. Its goal: ${facts.goal} ${seatWords(FIRSTMATE_TASK_CLOSE_WORDS)}`,
@@ -529,13 +601,40 @@ export const START_WORDS: KindWords<StartFacts> = {
   "event-watch-gone": (facts) =>
     // i18n-exempt: a wake served to the first mate's model
     `[fm-op] ${facts.step ? "step for the captain" : "unstarted part"} ${facts.task.id} ${facts.task.key} "${facts.task.title}" waits ${facts.step ? "to show its card" : "to start"} for ${facts.waitsFor}, but the Automation rule watching for ${watchedWords(facts.watched)} is gone, so nothing will ${facts.step ? "show it" : "start it"}. If it should still wait, ${seatTool("update_task")} hold with on_event naming ${facts.watched ? "that event" : "the event"} watches for it again; if it should not, hold null lets it ${facts.step ? "show its card" : "start"} once its other waits clear; if the captain removed the watch and their wish is unclear, ask them on a card.`,
+  "steps-moment-unsaid": (facts) =>
+    // i18n-exempt: a wake served to the first mate's model
+    `[fm-op] ${facts.task.key} "${facts.task.title}" runs on a computer with an older Infinitary that cannot say when a step can be done, so card ${facts.card}'s steps ${facts.steps.join(", ")} were taken with no moment and each files at its merge with no other wait. Once each is filed, read its words and the person's standing directions: set ${seatTool("update_task")} side_effect true with moment tag and an optional moment_tag where it should wait for a tag, with moment merge where the merge is enough, or a hold with on_event for an outside event. Ask the captain only where neither says.`,
+  "moments-unsaid": (facts) => {
+    const named = (tasks: readonly WakeKeyedTask[]) =>
+      tasks.map((task) => `${task.key} "${task.title}"`).join(", ");
+    const lists = [
+      // i18n-exempt: a wake served to the first mate's model
+      facts.steps.length ? `steps for the captain: ${named(facts.steps)}` : "",
+      // i18n-exempt: a wake served to the first mate's model
+      facts.tasks.length ? `side-effect tasks: ${named(facts.tasks)}` : "",
+      // i18n-exempt: a wake served to the first mate's model
+      facts.kept.length
+        ? `steps kept for a merge or a plan's approval, filed when it goes through: ${facts.kept.join(", ")}`
+        : "",
+    ].filter(Boolean);
+    // i18n-exempt: a wake served to the first mate's model
+    return `[fm-op] Infinitary now asks every task and step that acts outside the project after work to say when it can happen: the merge, a tag holding that work, or an outside event; leaving it out no longer means the merge for new ones. These were filed before and wait on a merge with no moment named - ${lists.join("; ")}. For each, read its words and the person's standing directions, then set its moment with ${seatTool("update_task")}: side_effect true with moment merge, or with moment tag and an optional moment_tag, or a hold with on_event (a kept step once its merge or approval files it). Ask the captain only where neither says.`;
+  },
   "dead-gate": (facts) =>
     // i18n-exempt: a wake served to the first mate's model
     `[fm-op] queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}" waits on ${facts.blocker.key} "${facts.blocker.title}", which was ${facts.closed}, so its wait can never end; the dead edge is blocks ${facts.blocker.key} -> ${facts.task.key}.${facts.sideEffect ? ` ${facts.task.key} is a side-effect task: read the outside work items guide before you change its waits.` : ""}`,
   "nothing-merged": (facts) => {
     const waits = facts.waits.map((wait) => `${wait.key} "${wait.title}" (${wait.closed})`);
     // i18n-exempt: a wake served to the first mate's model
-    return `[fm-op] queued side-effect task ${facts.task.id} ${facts.task.key} "${facts.task.title}" stays unstarted: every task it waits on closed with nothing merged (${waits.join(", ")}), so nothing has shipped for its outside action to tell. Read its goal before asking the captain: it may already record their word on what the outside item hears.`;
+    return `[fm-op] queued side-effect task ${facts.task.id} ${facts.task.key} "${facts.task.title}" stays unstarted: every task it waits on closed with nothing merged (${waits.join(", ")}), so nothing has shipped for its outside action to tell. Read its goal and the person's standing directions first: they may already record the captain's word on what the outside item hears. When another task now carries the work it tells of, link it with ${seatTool("link_tasks")} blocks from that task to ${facts.task.key}, so it waits on that work. ${facts.moment === "tag" ? `Its moment is a tag, which work with nothing merged never reaches, so ${seatTool("update_task")} start_now is refused.` : `When its goal says the outside item hears anyway, start it with ${seatTool("update_task")} start_now.`} When nothing is left to tell, drop it with ${seatTool("update_task")} drop and a reason, with replaced_by naming the task that covers it when one does. Ask the captain on a card naming it in task_id only when neither its goal nor the directions say.`;
+  },
+  "tag-projects": (facts) => {
+    const shares = facts.projects.map(
+      (share) =>
+        `${share.merged.map((task) => `${task.key} "${task.title}"`).join(", ")} in ${share.project}`,
+    );
+    // i18n-exempt: a wake served to the first mate's model
+    return `[fm-op] queued side-effect task ${facts.task.id} ${facts.task.key} "${facts.task.title}" stays unstarted: its moment is a tag holding all the work it waits on, and that work merged in more than one project (${shares.join("; ")}), while a tag belongs to one project, so no tag will ever hold it all. Read its goal and the person's standing directions before asking the captain: when it tells of one project's release, remove its waits on the other projects' work with ${seatTool("link_tasks")} remove so that project's tag starts it; when the merges themselves are its moment, set moment merge with ${seatTool("update_task")}, which starts it; otherwise drop it.`;
   },
   "plan-unfiled": (facts) => {
     const declared = [
@@ -599,7 +698,7 @@ export const START_WORDS: KindWords<StartFacts> = {
  * since is new information.
  */
 export function nothingMergedWake(
-  record: Pick<TaskRecord, "id" | "key" | "title">,
+  record: Pick<TaskRecord, "id" | "key" | "title" | "shape">,
   waits: readonly Pick<TaskRecord, "id" | "key" | "title" | "closedReason">[],
 ): TypedWake & { once: string } {
   const keyed = (task: Pick<TaskRecord, "id" | "key" | "title">) => ({
@@ -611,10 +710,38 @@ export function nothingMergedWake(
     facts: {
       kind: "nothing-merged",
       task: keyed(record),
+      moment: record.shape?.side_effect_moment === "tag" ? "tag" : "merge",
       waits: waits.map((wait) => ({ ...keyed(wait), closed: wait.closedReason ?? "done" })),
     },
     once: `nothing-merged:${waits
       .map((wait) => wait.id)
+      .toSorted()
+      .join(",")}`,
+  };
+}
+
+/**
+ * The one wake for queued tag-moment work whose waits merged in more than one
+ * project: told once for that merged work, so a wait moved, added or removed
+ * since is new information.
+ */
+export function tagProjectsWake(
+  record: Pick<TaskRecord, "id" | "key" | "title">,
+  projects: ProjectShares,
+): TypedWake & { once: string } {
+  const keyed = (task: Pick<TaskRecord, "id" | "key" | "title">): WakeKeyedTask => ({
+    id: task.id,
+    key: task.key || task.id,
+    title: task.title,
+  });
+  return {
+    facts: {
+      kind: "tag-projects",
+      task: keyed(record),
+      projects: projects.map(({ project, merged }) => ({ project, merged: merged.map(keyed) })),
+    },
+    once: `tag-projects:${projects
+      .flatMap((share) => share.merged.map((task) => task.id))
       .toSorted()
       .join(",")}`,
   };
@@ -687,8 +814,8 @@ export function planUnfiledWake(
  *
  * A side-effect task's wait whose answer carries on in other work moves there
  * before anything reads it as finished; one whose every wait then closed with
- * nothing merged stays unstarted and is one wake (docs/task-graph.md, "A
- * side-effect task").
+ * nothing merged, or whose tag-moment waits merged in more than one project,
+ * stays unstarted and is one wake (docs/task-graph.md, "A side-effect task").
  *
  * A wait on an answered plan whose card declared parts moves to the parts it
  * filed; one no part took stays unstarted and is one wake (docs/task-graph.md,
@@ -708,6 +835,10 @@ export function carryWaitsOn(
   for (const { record, waits } of graph.listNothingMerged()) {
     if (waits.some((wait) => host.closeUnhandled(wait.id))) continue;
     host.notify(nothingMergedWake(record, waits), record);
+  }
+  for (const { record, projects } of graph.listMergedApart()) {
+    if (graph.blockers(record.id).some((wait) => host.closeUnhandled(wait.id))) continue;
+    host.notify(tagProjectsWake(record, projects), record);
   }
   graph.carryLatePlanWaits("host");
   for (const { record, plans } of graph.listAwaitingPlanParts()) {
@@ -749,4 +880,43 @@ function watchedWords(
   const filter = Object.entries(watched.filter ?? {}).map(([name, value]) => `${name} ${value}`);
   // i18n-exempt: a wake served to the first mate's model
   return `${watched.event} from ${watched.integration}${filter.length ? ` (${filter.join(", ")})` : ""}`;
+}
+
+/** The one wake for an older computer's card whose steps name no moment, once per card and steps. */
+export function stepsMomentUnsaidWake(
+  task: Pick<TaskRecord, "id" | "key" | "title">,
+  card: string,
+  steps: readonly string[],
+): TypedWake & { once: string } {
+  return {
+    facts: {
+      kind: "steps-moment-unsaid",
+      task: { id: task.id, key: task.key || task.id, title: task.title },
+      card,
+      steps: [...steps],
+    },
+    once: `steps-moment-unsaid:${card}:${steps.toSorted().join(",")}`,
+  };
+}
+
+/** The one wake after the update that asks for moments, told once whatever it names. */
+export function momentsUnsaidWake(
+  steps: readonly Pick<TaskRecord, "id" | "key" | "title">[],
+  tasks: readonly Pick<TaskRecord, "id" | "key" | "title">[],
+  kept: readonly string[],
+): TypedWake & { once: string } {
+  const keyed = (task: Pick<TaskRecord, "id" | "key" | "title">) => ({
+    id: task.id,
+    key: task.key || task.id,
+    title: task.title,
+  });
+  return {
+    facts: {
+      kind: "moments-unsaid",
+      steps: steps.map(keyed),
+      tasks: tasks.map(keyed),
+      kept: [...kept],
+    },
+    once: "moments-unsaid",
+  };
 }

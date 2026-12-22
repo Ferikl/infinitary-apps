@@ -1,21 +1,31 @@
 import { createHash } from "node:crypto";
+import type { AutomationSpec } from "@shared/automation";
+import { automationWhenWords } from "@shared/automationWords";
+import type { RiskDeclaration } from "@shared/cards";
 import { cardWords } from "@shared/cardWords";
 import { readyPresentation } from "@shared/changePresentation";
+import type { DecisionAnswer } from "@shared/decisions";
 import { inLanguage } from "@shared/i18n/current";
 import { formatList } from "@shared/i18n/format";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { englishOf, type SaidPart, said, saidPart, wordSaid } from "@shared/i18n/said";
 import { isForkReview } from "@shared/mergeReview";
+import { mergeQuestionDecides, type StartDirection, startSetDirection } from "@shared/taskPolicies";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { offeredRebuildBases } from "../batches/line";
 import { declarationsOf } from "../batches/repairSet";
 import type { EventScreenModels } from "../decisions/eventScreen";
 import {
+  currentMergeVersion,
   MERGE_DECISION_DEADLINE_MS,
   MERGE_QUESTION_VERSION,
   type MergeDirection,
+  mergeAnswerVersion,
   readMergeQuestion,
+  type StartHold,
+  startHold,
 } from "../decisions/mergeQuestion";
+import { MergeReadings } from "../decisions/mergeReadings";
 import { currentChange } from "../storage/changeProjection";
 import type { DecisionStore, MergeFactsDigest, MergeReceipt } from "../storage/decisionStore";
 import type { DirectionApproval, TaskRecord } from "../storage/taskRecords";
@@ -24,11 +34,27 @@ import { mergesInOwnBatch } from "./workShape";
 
 export type MergeDecisionInputs = {
   models: EventScreenModels & { switchMark(): number };
-  ledger: Pick<DecisionStore, "merge" | "recordMerge">;
+  ledger: Pick<
+    DecisionStore,
+    | "merge"
+    | "recordMerge"
+    | "mergeReading"
+    | "recordMergeReading"
+    | "mergeReadingTold"
+    | "recordMergeReadingTold"
+  >;
   words(record: TaskRecord): string;
   directions(repo: string): MergeDirection[];
+  /** An automation rule by its id, when it still exists: its name and schedule. */
+  rule?(ruleId: string): { name: string; spec: AutomationSpec } | undefined;
+  /** Told once per direction's words when they are kept as unsure or most votes abstained (`MergeReadings`). */
+  onUnreadable?(direction: MergeDirection): void;
+  /** Every current direction, whatever it applies to: what a read ahead reads (`readAhead`). */
+  everyDirection?(): MergeDirection[];
 };
 type Host = Pick<CrewSupervisorOptions, "tasks" | "repos" | "copiesOf" | "now">;
+/** What the question read of the offered card: its words and the risk radar it declared. */
+type OfferedCard = { title: string; text: string; risk?: RiskDeclaration };
 const sha = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const short = (value: unknown) => sha(value).slice(0, 16);
 
@@ -62,6 +88,23 @@ function target(record: TaskRecord, review?: string) {
 
 export function mergeAnswerWords(receipt: MergeReceipt) {
   const d = receipt.direction;
+  // A start-set task's line says what its setting does with the answer.
+  const start = receipt.start;
+  if (start) {
+    const id = `d:${start.id}`;
+    if (start.hold === "changed") return saidPart("mergeStartHoldChanged", { id });
+    if (start.hold === "unread") return saidPart("mergeStartHoldUnread", { id });
+    if (start.hold === "risk") return saidPart("mergeStartHoldRisk", { id });
+    if (start.hold === "ask") return saidPart("mergeDirectionAsk", { id });
+    return startSetWords(start);
+  }
+  if (receipt.choice === "unsure" && receipt.stoppedBy)
+    return saidPart(
+      receipt.answer?.value === `merge:d:${receipt.stoppedBy}`
+        ? "mergeDirectionReadingStopped"
+        : "mergeDirectionUnread",
+      { id: `d:${receipt.stoppedBy}` },
+    );
   if (d && receipt.choice === `merge:d:${d.id}`)
     return saidPart("mergeDirectionSource", { id: `d:${d.id}`, words: d.words });
   if (d && receipt.choice === `ask:d:${d.id}`)
@@ -69,6 +112,23 @@ export function mergeAnswerWords(receipt: MergeReceipt) {
   return receipt.choice === "none"
     ? saidPart("mergeDirectionNone")
     : saidPart("mergeDirectionUnsure");
+}
+
+/** Where a task's merging by itself came from when a direction set it at start. */
+export function startSetWords(start: Pick<StartDirection, "id" | "item">) {
+  return start.item
+    ? saidPart("mergeStartSetItem", { id: `d:${start.id}`, item: start.item })
+    : saidPart("mergeStartSet", { id: `d:${start.id}` });
+}
+
+/**
+ * The one line that says a direction's words were kept as unsure: named by
+ * its id and opening words, since a long list of rules would crowd the feed.
+ */
+export function unreadableDirectionLine(direction: Pick<MergeDirection, "id" | "text">) {
+  const words = direction.text.trim();
+  const opening = words.length > 120 ? `${words.slice(0, 119).trimEnd()}…` : words;
+  return said("mergeReadingUnclear", { id: `d:${direction.id}`, words: opening });
 }
 
 export class SupersededMergeOffer extends Error {}
@@ -126,26 +186,66 @@ function recheckEnd(changes: string, receipt: MergeReceipt | undefined): string 
 /** Only the ledger, at this target and with its current facts, can attest to the decision. */
 export class MergeDirections {
   private readonly pending = new Map<string, { head: string }>();
+  private readonly readings: MergeReadings;
   constructor(
     private readonly host: Host,
     private readonly input: MergeDecisionInputs,
-  ) {}
+  ) {
+    this.readings = new MergeReadings(
+      input.models,
+      input.ledger,
+      () => (this.host.now ? this.host.now() : Date.now()),
+      input.onUnreadable ? (d) => input.onUnreadable?.(d) : undefined,
+    );
+  }
   enabled() {
     return this.input.models.allowsUse("merge");
   }
 
+  /**
+   * Read each direction whose words have no kept reading yet, so a merge offer
+   * finds every reading kept and asks only the merge question: run at start
+   * and whenever a direction is added, revised or retired. Nothing is read
+   * while the merge use is off.
+   */
+  async readAhead(): Promise<void> {
+    if (!this.enabled() || !this.input.everyDirection) return;
+    // One at a time: a first start reads every direction, and each ask opens
+    // a model session. A direction with a kept reading asks nothing (`MergeReadings.read`).
+    for (const d of this.input.everyDirection()) {
+      if (!this.enabled()) return;
+      await this.readings.readAhead(d, AbortSignal.timeout(MERGE_DECISION_DEADLINE_MS));
+    }
+  }
+
   private facts(record: TaskRecord, head: string, repo: string, own: boolean) {
     const policy = this.host.tasks.policiesOf(record);
-    if (!policy || policy.autonomy.source !== "project" || !this.enabled()) return undefined;
+    // A task set at start under a direction is asked too, only to hold (`startHold`).
+    const start = startSetDirection(policy, this.enabled());
+    if (!policy || (!mergeQuestionDecides(policy, this.enabled()) && !start)) return undefined;
     const project = this.host.repos.get(repo);
     const batch = project?.batch;
-    const run = this.host.tasks.capture.automationRun(record.id);
+    // The run that started the work, not only the one that filed it: a
+    // backlog task a sweep starts answers that sweep's direction.
+    const run = this.host.tasks.capture.startingRun(record.id);
+    const rule = run ? this.input.rule?.(run.ruleId) : undefined;
     return {
       batchDelivery: own && mergesInOwnBatch(record, project),
-      projectMerges: policy.autonomy.value,
+      // The project's own setting: a start-set task's own is the direction's.
+      projectMerges: start ? project?.autonomy === true : policy.autonomy.value,
+      ...(start ? { start } : {}),
       captainWords: this.input.words(record),
       automation: run
-        ? { ruleId: run.ruleId, ...(run.run !== undefined ? { run: run.run } : {}) }
+        ? {
+            ruleId: run.ruleId,
+            ...(run.run !== undefined ? { run: run.run } : {}),
+            ...(rule
+              ? {
+                  name: rule.name,
+                  schedule: inLanguage(SOURCE_LANGUAGE, () => automationWhenWords(rule.spec)),
+                }
+              : {}),
+          }
         : null,
       batchFix: !!batch && declarationsOf(batch, { taskId: record.id, head }).length > 0,
       care: policy.rigor.value,
@@ -182,6 +282,7 @@ export class MergeDirections {
         rigor: short(facts.care),
         review: short(facts.reviewAtHead),
         other: short([
+          ...(facts.start ? [facts.start] : []),
           facts.batchDelivery,
           facts.projectMerges,
           facts.automation,
@@ -223,8 +324,13 @@ export class MergeDirections {
     record: TaskRecord,
     review: string | undefined,
     card: { title: string; body: string },
+    risk?: RiskDeclaration,
   ): Promise<MergeReceipt | undefined> {
-    return this.ask(record, review, { title: card.title, text: cardWords(card.body) });
+    return this.ask(record, review, {
+      title: card.title,
+      text: cardWords(card.body),
+      ...(risk ? { risk } : {}),
+    });
   }
 
   /**
@@ -273,10 +379,27 @@ export class MergeDirections {
     return { ends: recheckEnd(changes, next) };
   }
 
+  /**
+   * Why a start-set task's merge waits for the person, read from the cited
+   * direction as it stands now, its kept reading - never one read for this
+   * offer only - and the question's own answer, whatever its outcome.
+   */
+  private startHeld(
+    cited: StartDirection,
+    directions: readonly MergeDirection[],
+    result: { answer?: Pick<DecisionAnswer, "outcome" | "value"> },
+    risk: RiskDeclaration | undefined,
+  ): { hold?: StartHold } {
+    const current = directions.find((d) => d.id === cited.id);
+    const kept = current ? this.readings.kept([current])[current.id] : undefined;
+    const hold = startHold(cited, current, kept, result.answer, risk);
+    return hold ? { hold } : {};
+  }
+
   private async ask(
     record: TaskRecord,
     review: string | undefined,
-    offeredCard: { title: string; text: string },
+    offeredCard: OfferedCard,
   ): Promise<MergeReceipt | undefined> {
     const t = target(record, review);
     if (!t) return undefined;
@@ -292,7 +415,7 @@ export class MergeDirections {
     const reusable = (stateSha: string) =>
       previous?.head === t.head &&
       (previous.outcome === "answered" || previous.outcome === "abstained") &&
-      previous.version.replace(/-[a-f0-9]{12}$/, "") === MERGE_QUESTION_VERSION &&
+      currentMergeVersion(previous.version) &&
       previous.contextSha === contextSha &&
       previous.stateSha === stateSha
         ? previous
@@ -301,7 +424,7 @@ export class MergeDirections {
     const fallback = {
       choice: "unsure" as const,
       outcome: "failed" as const,
-      version: MERGE_QUESTION_VERSION,
+      version: mergeAnswerVersion(MERGE_QUESTION_VERSION),
       model: undefined,
     };
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -325,12 +448,13 @@ export class MergeDirections {
           .copiesOf?.(record.deviceId ?? null)
           .fileStats(record.id, t.head, branch, batchBases);
         if (!files || controller.signal.aborted) return fallback;
-        const input = { ...facts, card: offeredCard, files };
+        const { risk, ...card } = offeredCard;
+        const input = { ...facts, card, files, ...(risk ? { risk } : {}) };
         // Compare the actual question inputs, never the random fence around the card.
         stateSha = sha(input);
         return (
           reusable(stateSha) ??
-          readMergeQuestion(this.input.models, record.id, input, controller.signal)
+          readMergeQuestion(this.input.models, this.readings, record.id, input, controller.signal)
         );
       };
       const result = await Promise.race([
@@ -375,6 +499,31 @@ export class MergeDirections {
           contextSha,
           choice: result.choice,
           outcome: result.outcome,
+          ...("answer" in result && result.answer
+            ? {
+                answer: {
+                  value: result.answer.value,
+                  outcome: result.answer.outcome,
+                  ...(result.answer.source ? { source: result.answer.source } : {}),
+                  ...(result.answer.reason ? { reason: result.answer.reason } : {}),
+                  ...(result.answer.detail ? { detail: result.answer.detail } : {}),
+                },
+              }
+            : {}),
+          ...("stoppedBy" in result && result.stoppedBy ? { stoppedBy: result.stoppedBy } : {}),
+          ...(facts.start
+            ? {
+                start: {
+                  ...facts.start,
+                  ...this.startHeld(
+                    facts.start,
+                    facts.directions,
+                    "answer" in result ? result : {},
+                    offeredCard.risk,
+                  ),
+                },
+              }
+            : {}),
           card: offeredCard,
           digest: this.digest(current, t.repo, latest),
           ...(direction

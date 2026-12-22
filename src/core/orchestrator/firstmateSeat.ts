@@ -4,6 +4,7 @@ import { isAuthFailureMessage } from "@shared/authFailure";
 import { CLAUDE_ACCESS_RENEW_WORDS, claudeAccessRefusedText } from "@shared/claudeAccess";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
+import { saidLine } from "@shared/i18n/said";
 import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import { isRunawayProviderError } from "@shared/plainProblem";
 import { backendForProvider, catalogEntry } from "@shared/providers";
@@ -11,7 +12,6 @@ import { clockTime, type QuotaSnapshotView } from "@shared/quota";
 import { type SeatToolHeard, seatServing } from "../axi/seatCommands";
 import type { ServedSequences } from "../personal/sequencesSkill";
 import { createPiSessionFactory } from "../pi/sessionFactory";
-import { summaryCompaction } from "../session/compaction";
 import type {
   ModelSession,
   SessionEvent,
@@ -53,7 +53,7 @@ import {
   type SeatBackend,
   type SeatBinding,
   type SeatPause,
-  seatMovedLine,
+  seatMovedSaid,
   seatPausedLine,
   seatSessionSpec,
 } from "./seat";
@@ -111,6 +111,7 @@ type FirstmateSeatHost = {
   tools(
     answerWhole: number | undefined,
     writingModel: () => WritingModel | undefined,
+    commands: boolean,
   ): ReturnType<typeof buildFirstmateTools>;
   sequences(): ServedSequences;
   /** A new session read no context of this app's: the next input is complete. */
@@ -392,8 +393,10 @@ export class FirstmateSeat {
     const commands = this.options.appToolCommands?.(binding.backend) ?? false;
     // Set before the tools and instructions are built, whose words follow it.
     this.commands = commands;
-    const typed = this.host.tools(commands ? undefined : answerWhole, () =>
-      writer?.writingModel?.(),
+    const typed = this.host.tools(
+      commands ? undefined : answerWhole,
+      () => writer?.writingModel?.(),
+      commands,
     );
     const serving = commands
       ? seatServing(typed, answerWhole, (event) => {
@@ -411,10 +414,15 @@ export class FirstmateSeat {
         binding,
         model,
         tools,
-        ...(serving ? { commands: serving.commands } : {}),
+        ...(serving
+          ? {
+              commands: serving.commands,
+              typed: this.host.tools(answerWhole, () => writer?.writingModel?.(), false),
+            }
+          : {}),
         instructions: { text: sequences.text, sha: sequences.sha },
         ...(resume ? { resume } : {}),
-        compaction: () => summaryCompaction(this.options.settings.getSummaryPoint()),
+        summaryPoint: () => this.options.settings.getSummaryPoint(),
       }),
     );
     if (this.disposed) {
@@ -557,7 +565,10 @@ export class FirstmateSeat {
       "agent",
       SEAT_MOVED_REF,
     );
-    this.options.broadcastEvent({ type: "firstmate_note", text: seatMovedLine(to, move.reason) });
+    this.options.broadcastEvent({
+      type: "firstmate_note",
+      ...saidLine(seatMovedSaid(to, { reason: move.reason, carried })),
+    });
   }
 
   private providerNameOf(providerId: string): string {

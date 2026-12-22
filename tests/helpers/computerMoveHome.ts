@@ -16,6 +16,7 @@ import type { CrewMachines } from "../../src/core/placed/crewMachines";
 import type { SessionSpec } from "../../src/core/session/session";
 import type { TaskService } from "../../src/core/tasks/taskService";
 import { git } from "../../src/core/workspace/git";
+import type { LandingCheck } from "../../src/core/workspace/landingRehearsal";
 import { packWork, unpackWork } from "../../src/core/workspace/workMove";
 import type {
   DependencyInstall,
@@ -92,6 +93,16 @@ export function computerMoveHome() {
       jobs?: { running: boolean };
       /** The home telling a computer's line its moving list changed. */
       moveChangedLine?: CrewSupervisorOptions["moveChangedLine"];
+      /** The home's account choice for a crewmate's start and each reopen. */
+      accounts?: CrewSupervisorOptions["accounts"];
+      /**
+       * What the computer a move goes to answers of its rehearsal now
+       * (`CrewMachines.rehearseMoveIn`), an error when it does not answer;
+       * absent, it is on a build without one.
+       */
+      rehearsal?: { current: LandingCheck | Error };
+      /** An error the computer's fresh read of what it serves fails with now; absent, it answers. */
+      servedFresh?: { fails?: Error };
     } = {},
   ) {
     const crewmate = fakeCrewmate();
@@ -159,7 +170,7 @@ export function computerMoveHome() {
           "fetch",
           "--quiet",
           join(thereOf(machine), "work"),
-          `${h.branch}:refs/heads/${h.branch}`,
+          `refs/heads/${h.branch}:refs/heads/${h.branch}`,
         ]);
         return { head: manifest.head, branch: manifest.branch, repoDir: h.repo.path };
       },
@@ -190,7 +201,10 @@ export function computerMoveHome() {
         sessions: join(thereOf(id), "sessions"),
       }),
       factories: () => ({ pi: factory, claude: { ...factory, backend: "claude" as const } }),
-      served: async () => ({ accounts: { has: () => true }, modelAccounts: { has: () => true } }),
+      served: async (_id: string, fresh?: boolean) => {
+        if (fresh && options.servedFresh?.fails) throw options.servedFresh.fails;
+        return { accounts: { has: () => true }, modelAccounts: { has: () => true } };
+      },
       servingAccount: () => undefined,
       accountOf: () => undefined,
       signInsOf: async () => null,
@@ -200,6 +214,15 @@ export function computerMoveHome() {
       moveIn,
       moveOut,
       retireMoved,
+      ...(options.rehearsal
+        ? {
+            rehearseMoveIn: async () => {
+              const answer = options.rehearsal?.current ?? {};
+              if (answer instanceof Error) throw answer;
+              return answer;
+            },
+          }
+        : {}),
       // What this Mac holds of the task's branch (the real read is
       // placedWorkingCopies.test.ts's): the commit its repository names.
       homeCopy: async (taskId: string) => {
@@ -228,6 +251,7 @@ export function computerMoveHome() {
       ...(options.crewmates ? { crewmates: options.crewmates } : {}),
       ...(options.jobs ? { hasRunningJobs: () => options.jobs?.running === true } : {}),
       ...(options.moveChangedLine ? { moveChangedLine: options.moveChangedLine } : {}),
+      ...(options.accounts ? { accounts: options.accounts } : {}),
       ...(browser
         ? {
             browsers: {

@@ -28,6 +28,8 @@ What a view keeps is `JoinedHome`'s (`src/core/devices/joinedHome.ts`) and the l
 | `appearance.json` | This Mac's own look while it controls the other: size, theme, wash, crew labels, default card size and how its panels sit, and the keys a person changed here (`docs/keyboard.md`) |
 | `color-theme.json` | The color theme of that look and the base it was chosen on, beside it so an older version still reads `appearance.json` (`docs/themes.md`) |
 | `crew-labels.json` | The crew labels of that look when they show task keys or short titles, beside it so an older version still reads `appearance.json`, which keeps its crew model names switch on meanwhile (`docs/crew-orbits.md`, "Crew labels") |
+| `crew-labels-short.json` | Says that look's crew labels had their one move from Model to Short title, the default since (`docs/saved-data-compatibility.md`, "What crew labels show") |
+| `crew-grouping.json` | No grouping in that look's Group crew animation, beside it so an older version still reads `appearance.json`, which keeps By computer meanwhile; read only while the look says By computer, so an older version's later By project wins (`docs/crew-orbits.md`, "Grouping the crew") |
 | `smaller-size.json` | The size of that look when it is below 100%, beside it so an older version still reads `appearance.json`, which keeps 100% meanwhile (`docs/saved-data-compatibility.md`, "Sizes below 100%") |
 | `own-color-themes.json` | The person's own color themes that look can wear, beside it for the same reason; since the other Mac keeps them, a copy of the shown first mate's list ("Your own styles and themes" below) |
 | `own-list-joined.json` | That this Mac's own styles and themes joined the other Mac's list once, so no later connect joins them again; it goes with the grant |
@@ -165,7 +167,8 @@ The window opened beside a command's first mate switches the same way (`BesideMo
 A switch is refused while the app starts or a join or another switch is under way (`busy`), for a first mate no longer kept (`not-kept`), or when managed policy forbids the remote view (`remote-access-disabled`); the answer says which (`ShowFirstMateAnswer`), and the switcher's item or the row in Settings -> Devices says it in place of its reach line until the next switch or the menu closes.
 The window opens at its next start on the one it showed last, unless managed policy requires it to show only its own first mate.
 Every first mate shows with this computer's own look and keys, and with the shown first mate's panels.
-Beside this computer's own first mate, that look is its own first mate's (`OwnLookOver`): the window reads it and the own styles and themes Settings lists there, Remove in Settings goes there (`WINDOW_LOOK`), and every look the window reads or is pushed is `OwnLookOver`'s, never the copy the shown first mate's link keeps.
+Beside this computer's own first mate, that look is its own first mate's (`OwnLookOver`): the window reads it and the own styles and themes Settings lists there, Remove in Settings goes there (`WINDOW_LOOK`, `src/main/view/windowLook.ts`), and every look the window reads or is pushed is `OwnLookOver`'s, never the copy the shown first mate's link keeps.
+A panel's `settings.current` read follows it too: a line that look holds, such as the theme, the size or the music, is read there as the window draws it, and only the rest, such as notifications, is asked of the shown first mate (`Shell.dispatch`, `settingsNowWithLook`).
 With no first mate of its own, it is the top folder's look, which every kept first mate shares, and Settings lists the shown first mate's own styles and themes ("Your own styles and themes").
 `inf:devices:show-first-mate` asks for a switch, `inf:devices:leave` leaves the shown one or the one it names, and `inf:devices:first-mates` reads the list and pushes it again on each change.
 
@@ -297,17 +300,20 @@ It reads the door's address, pin and key from the door's folder at each dial, as
   On one computer a drop is only a restart of the connection, so it dials again every tenth of a second for the ten seconds a window waits for a welcome, then once a second, holding reads and refusing changes meanwhile, as every view does ("Reaching the other Mac" below).
   A first mate that starts, or starts again, so welcomes the window within a tenth of a second of opening its door (`DOOR_RETRY_MS`, `src/main/view/localWindow.ts`).
   A welcome that could not replay what the window missed makes the window read everything again, as a view's does; with nothing paired the connection keeps no pushes to replay, so a window that missed any reads everything again (`docs/connection.md`, "The handshake and the numbering").
-  Every welcome after the first, replayed or not, counts in `thisMac`'s `linkBack`, and the window asks again what it asks only once and otherwise follows by push: the release notes and whether Devices and Secrets are offered (`readOnceAgain`, `src/renderer/src/app/store.ts`).
+  Every welcome after the first, replayed or not, counts in `thisMac`'s `linkBack`, and the window asks again what it asks only once and otherwise follows by push: the release notes and whether Devices and Secrets are offered (`readOnceAgain`, `src/renderer/src/app/store.ts`), and the whole task board, which alone seats on the stage the crew already out (`readBoard`; `docs/crew-orbits.md`).
   It also runs again every read it follows whose last run failed, such as a record's that the drop refused, and no other (`retryFailedReads`, `src/renderer/src/plugins/reads/resync.ts`), since nothing else retries a refused read until something it declares changes.
   It also mounts again each panel it could not mount, such as one refused while the first mate beside it was briefly on another version around an update (`linkReturns`, `src/renderer/src/plugins/frames/FrameMount.tsx`).
-  A view does the same on each welcome after a drop, counted in its own `linkBack` even when the drop was short enough to keep the other computer in reach throughout, and when the other computer comes back in reach (`linkCameBack`, `src/renderer/src/devices/viewWords.ts`); either asks its panel gates again too ("Panels in every window" below).
+  A view does the same on each welcome after a drop, counted in its own `linkBack` even when the drop was short enough to keep the other computer in reach throughout, and when the other computer comes back in reach (`linkCameBack`, `src/renderer/src/devices/viewWords.ts`); either asks its panel gates and its panel list again too ("Panels in every window" below).
 - **Beside a command.**
-  The window opened while a command runs the first mate in another program is the same view of it, from a process with no core of its own, and the only window that touches this computer's desktop for that first mate: it follows the first mate's look and keys, applies its Dock choice, changes Start at login, posts its notifications and answers what only a program in the person's session can (`docs/run.md`, "The window opened beside it").
+  The window opened while a command runs the first mate in another program is the same view of it, from a process with no core of its own, and the only window that touches this computer's desktop for that first mate: it follows the first mate's look and keys, applies its Dock choice, posts its notifications and answers what only a program in the person's session can (`docs/run.md`, "The window opened beside it").
+  The command reads and changes its own startup entry; only a command without an eligible starter asks that window about its native login item.
   Once the command no longer runs it says so over itself and starts no first mate by itself (`docs/run.md`, "When the command stops").
 - **When the door cannot open**, when it never welcomes the window, or when it refuses the window's key, and for a command's first mate, which has no window, the window asks the core directly as before, and the log says why.
   A window that lost the door reads everything again from the core.
 
 ## What the window asks
+
+Design every captain control to work from a view without waiting for a prompt or dialog on the first mate's own screen (`docs/principles.md`, "A first mate's computer may be one nobody visits").
 
 `ViewBackend.dispatch` answers each core channel the window asks:
 
@@ -356,6 +362,8 @@ A card's demo recording plays in this app's picture viewer a range at a time (a 
 A window's own settings are its computer's, so the first mate changes them at the window the captain names, never at its own computer's in their place (the captain's pick on the Settings parity review).
 `app_state` marks those lines `window: true`: a window's look and layout, its update check and channel, and its key reminder (`WINDOW_CHANNELS`, `src/shared/windowAsks.ts`).
 The home's Devices (`DeviceTailscaleHub`, `src/core/tailscale/deviceTailscale.ts`) also asks a connected window its local built-in Tailscale channels (`inf:devices:local-tailscale:get`, `:set`, and `:logout` in `WINDOW_CHANNELS`) when that window lists the `computer-tailnet` change, so Settings → Devices on the home or any controlling app can turn built-in Tailscale on or off, open its sign-in link, and sign out for that computer.
+When Move now in this window needs confirmation to carry Secrets, the first mate asks only this paired computer over `inf:view:ask` (`inf:devices:confirm-move`, `move-from-a-view`).
+The window's program checks its pending destination before asking its own approval signer; its page and the first mate's tools cannot call the signer (`docs/secrets.md`, "Remote decisions").
 During a move's Ready list, the old home asks each connected window that lists the `home-move-reach-devices` change to dial the computer the first mate moves to (`inf:devices:reach`, in `WINDOW_CHANNELS` and `WINDOW_ONLY_CHANNELS`, waiting ten seconds, `DEVICE_REACH_WAIT_MS`); the window answers from its own process (`answerReachAsk`, `src/core/homeMove/reach.ts`), trying a Tailscale address through its own built-in Tailscale too, side by side within the same 5 seconds (`dialTailscale`), never through `ViewBackend.dispatch` (docs/devices.md, "The Ready list").
 A phone whose hello lists `home-move-reach-phone` is asked the same `inf:devices:reach` and answers it from the phone (docs/ios.md, "Moving the first mate").
 `app_state` and `app_change` each take the computer by its name or id in `computer`, from the computers that control this one; left out, it means this computer.
@@ -392,13 +400,18 @@ The first mate's core writes its own computer as this computer (`HERE`, `src/sha
   A pull request a line links moves with the words before it.
   The record's Activity draws a line's timeline reading in its place (`timeline`, `src/core/tasks/taskTimeline.ts`), so each reading the same writers wrote is named the same way: its summary, its whole text and its retained details (`speaksAsFirstMatesComputer`, `src/shared/tasks.ts`).
   The brief and a turn's decision are kept exactly as served and stay as written.
-  The record's newest problem (`plainProblem`) is named too.
+  The record's newest problem (`plainProblem`) is named too, and so is why its start could not begin (`startNotice`), which the host writes from the same failure as its own Activity line.
 - A card the first mate's computer writes itself (`author: "host"`): its title and body, in `inf:cards:list`, `inf:cards:show`, the past card reads and the `inf:cards` push, before the view's notifications read it.
-  The body is markup, so the name goes in escaped, and the change bars' marks move with the words before them.
+  The body is markup, so the name goes in escaped, and the change bars' marks move with the words before them (`namedCard`, `src/shared/namedCards.ts`).
+  A phone gets the same cards named by the first mate's computer itself, which names them before it answers or pushes them on the phone's connection (`phoneNamed`, `src/core/connection/phoneNamed.ts`), and the push that tells a phone of a new card names it before sealing it (`cardNotifiers`' `homeName`, `docs/phone-push.md`).
+
+`hereAs` names this computer in every catalog language, not only English: `HERE_IN` lists each language's forms, a case that needs a preposition included, such as German's "dieses Computers" or Portuguese's "neste computador" (`docs/i18n.md`, "This computer by its name").
+The computers readings (`computers.resources`) label the first mate's computer by its own name, with `computerId` still null, since every window draws the same readings, and Activity's resource lines name it the same way.
 
 The window on the first mate's own computer asks over the local door, never through `ViewBackend`, so it shows each sentence as written.
 A first mate too old to mark its lines (the `feed-said-here` and `activity-said-here` contract changes) has those lines shown as written, and its refusals and cards still named.
-A here outside a saved place (in a refusal, a card or a line saved as English alone), the brief and the phone stay as written.
+A here outside a saved place (in a refusal, a card or a line saved as English alone) stays as written, and so does the brief.
+The host's own words avoid here where they reach other screens, saying this computer instead (`HOME_MOVE_WORDS`, `signInAgainCard`), and a card the first mate writes speaks of its own computer instead (`requiredActionCard`).
 
 ## Panels in every window
 
@@ -428,14 +441,15 @@ The first mate keeps each panel, builds it and holds its data; a window asks for
 - **Where each panel was drawn.**
   Every window says what it did with each panel (`inf:plugins:personal:mounts`); the first mate keeps only its own computer's window's word, since that is the window a crewmate's capture photographs, and beside a command that window's own program takes the picture (`docs/personal-panels.md`, "Placed on the rail").
 - **The switch and the layout.**
-  The panels switch in Settings is the first mate's, set at its own computer's window; a view reads it from `inf:shell:preferences` at each welcome and follows it when it changes, and takes nothing else of that look (`ViewLook.heardPanels`).
+  The panels switch in Settings is the first mate's, set from any controlling window; a view reads it from `inf:shell:preferences` at each welcome and follows it when it changes, and takes nothing else of that look (`ViewLook.heardPanels`).
   A switch heard before this Mac has a look of its own waits for the other Mac's saved look, so the window is never drawn in the default look first (`ViewBackend.heardPanels`).
   How the panels sit is each computer's own layout, except in the window opened beside a command, which follows the first mate's whole look.
-  A panel's `settings.current` read follows the same split: a setting this Mac's own look holds, such as the theme or the music, is read from that look, and only the rest, such as notifications or the cost limit, is asked of the first mate (`ViewBackend.settingsNow`).
+  A panel's `settings.current` read follows the same split: a setting this Mac's own look holds, such as the theme or the music, is read from that look, and only the rest, such as notifications or the cost limit, is asked of the first mate (`settingsNowWithLook`, `src/main/view/windowLook.ts`).
 - **Settings read by a panel, on an older view.**
   A view whose hello does not list `settings-current` reads a panel's reads as a closed list, so the first mate leaves out every panel that reads settings, built or being built, from the panel list it answers, pushes and replays to that view (`lookFor`, `src/core/connection/cardCompatibility.ts`).
 - **A gap.**
   A window that missed the first mate's pushes, because the first mate was out of reach or restarted, reads its panels again with everything else (`startPersonalPlugins`, `src/renderer/src/personal/personalPlugins.ts`).
+  It also asks for the list again each time its link comes back (`linkCameBack`), including when its first read of the link finds it already in reach, since a list refused as the window started is never pushed again and a welcome that replays, or one the window reads before it hears it, counts no re-read.
   Each drawn panel and panel card catches up on its store too, whose missed changes no read brings back: its frame controller lists the panel's slice and tells the frame each key whose value differs from what the frame last read and each key it knew of that is gone (`FrameController.resyncStore`), so the panel re-reads only what moved.
 - **An older first mate.**
   A first mate older than major 16 that does not list `panels-in-every-window` refuses these requests from a view, as before, and the view shows no panel of the captain's.
@@ -522,18 +536,37 @@ The window on the first mate's own computer still asks its own first mate's heal
 ## Updating the first mate's computer
 
 A view can see and start the first mate's computer's own update, so a computer left on an older version is brought up to date without anyone at it (`src/shared/homeUpdate.ts`, the `home-update` contract change).
-The home answers `inf:home-update:status`, `inf:home-update:install` and `inf:home-update:later` on every major, and Update and Update later pass the read-only gate (`READ_ONLY_ASKS`, `docs/connection.md`), so they work across the very version split they end.
-A view knows the home answers them when its welcome lists `home-update` or speaks a later major (`homeAnswersUpdate`, `thisMac.homeUpdates`); an older home shows no update control.
+The home answers `inf:home-update:status`, `inf:home-update:install` and `inf:home-update:later` on every major, and Update, Update later and Check for updates (`inf:home-update:check`, from a home with that change) pass the read-only gate (`READ_ONLY_ASKS`, `docs/connection.md`), so they work across the very version split they end.
+The channel request does not pass it: a view that may only read shows the home's channel and changes nothing.
+An app's report of catching up passes it as well (`inf:devices:app-follow`), so an older app that cannot update itself still says so across the split, in its own row and in the home's Devices row.
+A view knows the home answers them when its welcome lists `home-update` or speaks a later major (`homeAnswersUpdate`, `thisMac.homeUpdates`, and `thisMac.homeUpdateChecks` for `home-update-check`); an older home shows no update control.
 The home offers only what its own Version row offers: a copy updated through Homebrew, one whose installation was not confirmed, or one whose installer asks for a password says why in the row and offers nothing from afar (`createHomeUpdates`, `src/core/update/homeUpdate.ts`).
 Update runs the home's own update unchanged, so the crew's work is saved first, Update later lets it go, and each stopped turn carries on after the restart (`docs/alpha.md`, "Saving work before an update").
 A first mate a command started has no window of its own, so it opens the window beside it and asks it to install (`inf:own-window:ask`'s `update` kind); a window that does not open in time says so, and nothing starts.
+That window installs from its own reading of the releases and the channel, so while it is open a check and a channel change go to it too; with a window from before them, the first mate checks by itself and changes no channel from afar.
 The home's update notice opens on its own when a view starts the update and names who asked (`inf:update:asked`, `askedFrom`), so someone at that computer can still choose Update later.
 
-On a Mac that controls another, Settings → General shows "Infinitary on Mac mini" under the Version row, with where its update stands and Update or Update later (`HomeUpdateRow`, words in `src/renderer/src/settings/homeUpdateWords.ts`); a section that waits for that computer's update shows the same row under its words.
-Update asks first, naming the running work that finishes before the restart, how many background jobs stop, and that nobody can undo it from here if the new version does not start.
+Updating the first mate's computer is the way every other computer gets a new version, since each follows it ("Following the home's version"; `docs/devices.md`, "Updating by itself"), so on a computer that controls another it leads the update area at the end of Settings → General, and this computer has no update of its own there.
+The first row is "Infinitary on Mac mini" with a First mate tag, the version it runs, where its update stands, and Check for updates beside a filled Update on its title line (`HomeUpdateRow`, words in `src/renderer/src/settings/homeUpdateWords.ts`); a section that waits for that computer's update shows the same row under its words.
+Its line says "Version 0.8.20-alpha.213 is available.
+Checked 3h ago.", from the status's `checkedAt`.
+Check for updates reads that computer's release source now (`inf:home-update:check`, the `home-update-check` contract change); while it reads only the button says Checking…, and a check that was not answered, or whose `checkedAt` did not move, keeps the known update and says the check failed, until a later reading says the source answered since.
+It is unavailable while that computer is out of reach, and absent for a first mate's computer without the change, whose line says the version came from its own check every 4 hours and that checking from here works once it runs a newer Infinitary; that row keeps Update, and this computer's own Version row stays under it.
+Out of reach, the row says its update cannot be read and offers nothing; this computer waits.
+The Update channel row under it shows and changes that computer's channel (`inf:home-update:channel`, `HomeChannelRow`), since every computer runs that computer's version; a copy there that offers no choice from afar, such as one whose organization locks the channel, shows its channel and says it is set at that computer.
+Under the line, "Computers that follow Mac mini" lists each computer that follows that computer's version with its version and step, read from the status's `followers`, which the home builds from its Devices list (`homeFollowersOf`, `src/shared/homeFollowers.ts`): the app open on a computer that controls it by what it told of catching up, and a computer that runs work by the version it runs and whether the home updates it by itself.
+Phones are never listed, since their versions are their own.
+This computer is tagged This computer and offers Restart once it has the version and Try again after its tries failed (both are its own install, which gets the home's exact version, `installHomeVersion`), and says why when it cannot catch up by itself; another computer that needs a person, or that cannot catch up by itself, offers Open Devices, and so does one on the same version whose work runs from a system package while an update is offered (the follower's `byHand`).
+The first mate's own window lists the same rows under its Version row while any computer follows it, reads them again as the Devices list or its own update moves, and its Update channel row adds that every computer follows this computer's version; with nothing paired it looks as it did.
+On a computer that controls another, the top-right update notice shows the first mate's computer's update with the same line and buttons, its Update opening the row, which asks first; it shows this computer's own step only while it needs the person (`HomeUpdateIndicator`, `src/renderer/src/app/HomeUpdateNotice.tsx`).
+It reads the update again every hour and whenever the first mate's computer's Devices list says one of the following computers moved on.
+The app menu's Check for Updates… and the `updates.check` command check that computer and focus its row's Check for updates; out of reach, the command says that computer is out of reach.
+Update reads that computer's release source again first, then asks, naming the version it installs, how many running tasks finish what they are running before the restart, for up to the save's limit, how many background jobs stop, the computers that follow by themselves after, never one that waits for a person, and that nobody can undo it from here if the new version does not start.
+Those lines carry counts however much runs there; a closed What stops list under them names each running task on a row of its own, then each task whose background jobs stop with how many, never their commands (the status's `stops.jobsBy`), in a box that scrolls past a bounded height, and Not now and Update sit under it.
+A home without `jobsBy` names no jobs, only their count, and while the work is saved the line counts the tasks it waits for, which the same closed list names.
 While the work is saved the row says when the save's limit stops what still runs; an update an older home let go at its limit reads as an ordinary offer, with Update.
 While it moves the row reads again every few seconds; a computer that does not answer once it began restarting reads "Restarting", and one still silent after a few minutes says someone needs to check it at the computer.
-The command `updates.home` (`docs/keyboard.md`) opens the row; the phone's own controls are in `docs/ios.md`, "Updating the computer".
+The command `updates.home` (`docs/keyboard.md`) opens the row on Update, or on Check for updates while nothing is offered; the phone's own controls are in `docs/ios.md`, "Updating the computer".
 A development or end-to-end run stands in a direct Mac copy's update with `INFINITARY_MAC_UPDATE_STAND_IN`, the version its feed offers (`src/main/host/macUpdateStandIn.ts`): the real update controller and the crew's save run, nothing is downloaded or replaced, and a packaged build always uses the real installer (`tests/e2e/home-update.spec.ts`).
 It stands in the window's opening beside a command's first mate with `INFINITARY_OPEN_WINDOW_STAND_IN`, a file where each ask is noted instead of asking macOS to open the app, so the journey opens the window as macOS would (`src/main/host/openWindowStandIn.ts`); a packaged build always asks macOS.
 
@@ -548,7 +581,9 @@ The restart runs the app's own install of that version alone (`installFollowed`)
 The install asks again whether nobody uses the app once the work is saved, just before the update is staged and once it is staged, before the app shuts down; someone back at it by then keeps it running, and it waits for the next moment nobody uses it, as an install that answers `later` does.
 A staged update is applied at the next start, so a version staged by an install that kept the app running, or whose restart failed, stays the offer while it is still the home's, and the next install quits with no staging.
 Once the home runs a newer version the app follows that one, and its install stages it in place of the older one before it quits, only once that version's own archive is downloaded and checked, since macOS's staging names no version; one that stops following offers its own channel's newest the same way, and until another is staged the older one still applies at the next start.
-Each connection reads the home's version again, and the moment a welcomed connection closes it ends what that connection started - a read, a download or an install not yet past its next question - so an app waiting on one version follows the home's newer one, and one whose home runs its version or an older one again stops following and offers its own channel's newest, as it does once it no longer controls that home.
+Each connection reads the home's version again, and the moment a welcomed connection closes it ends what that connection started - a read, a download or an install not yet past its next question - so an app waiting on one version follows the home's newer one, and one whose home runs its version or an older one again stops following.
+While it controls a home that says its version, the app never offers or installs a newer one (`ownStatusUnderHome` and `ownInstallUnderHome`, `src/shared/followsHome.ts`): its own update status drops an offer past the home's version, and its own Update and restart gets the home's exact version while it runs an older one and installs nothing otherwise; out of reach, the last version the home said holds (docs/principles.md, "The home computer updates first").
+Only once it no longer controls that home does it offer its own channel's newest again, as it does when the home never said its version.
 Catching up and installing run one at a time: an install resumed by the row's Update or by nobody using the app waits behind work under way, and the home's version is read again once that ends.
 It tells the home each step with `inf:devices:app-follow`: `getting` with how far, `waiting` (with `pressed` while a press of Update app waits only for words left unsent), `restarting`, `cannot` with why, and `failed` with the app's own words (`appFollowReportSchema`, `src/shared/appFollow.ts`), which on a direct Mac copy name what its error's typed facts say, and whose error itself stays in that computer's update record (`docs/mac-installation.md`, "When an update does not go through").
 A catching up or an install that does not go through, such as a download the network ended partway, is tried again by itself after 30 seconds, 2 minutes and 10 minutes while the connection lasts, saying `getting` meanwhile, and only one after the last says `failed` (`TRY_AGAIN_AFTER_MS`); a `cannot` or `unpublished` answer is not tried again, Update app tries at once with the tries still left, and a new connection starts them over.
@@ -569,7 +604,7 @@ A deb or an rpm, whose install asks a password, a Windows PC whose work still ru
 An app whose computer's administrator policy keeps it on Stable answers `cannot` with `policy` for a home on an alpha, gets nothing and waits for a stable home; a home built before `policy-locked-values` hears `installation` with the policy's words (`docs/managed-policy.md`, "The update channel").
 Update app on the home's Devices row sends the live frame `inf:devices:update-app-now`, and the app catches up at once and starts again as soon as it has the version, even with a window in front, but never while a window holds words not yet sent: those keep it waiting, and it starts again once they are sent or cleared (`wordsLeft`), since they were typed in that window and someone may still be writing them there.
 The press holds for that catching up and the version it got while that waits, so one that ends short of installing leaves the next one to wait for nobody to use the app.
-The app follows any home that answers its version (`homeAnswersUpdate`), and tells its steps only to a home that lists the change: a home from before is followed with no step on its row, and an app from before neither follows nor answers the frame.
+The app follows any home that answers its version (`homeAnswersUpdate`), and tells its steps only to a home that lists the change or speaks a later major: a home from before is followed with no step on its row, and an app from before neither follows nor answers the frame.
 A development or end-to-end run stands in its installed version with `INFINITARY_UPDATE_CURRENT_VERSION`, which its connection's hello says too, its update with `INFINITARY_MAC_UPDATE_STAND_IN`, and downloads that stop partway before one finishes with `INFINITARY_MAC_UPDATE_STAND_IN_FAILS`, how many (`tests/e2e/app-follows-home.spec.ts`).
 
 ## Notifications
@@ -620,6 +655,8 @@ On macOS it dials through macOS's own nc, as every device does (`docs/devices.md
 
 ### When the first mate moves
 
+With `move-from-a-view` on both ends, a controlling window shows Can run your first mate and Runs your first mate in Devices, including on the computer in use.
+It follows the move and each copy live, offers Ready and Cancel at the same stages as on the first mate's computer, and names both computers when two report the same number.
 When the first mate moves to another computer, its welcome's home number goes up by one and every window hears `inf:home:moved` with the new home's addresses (`docs/devices.md`, "Moving the first mate").
 The window keeps those addresses and the number beside its grant (`JoinedHome.keepHomeNumber`) and dials the new home with no new link; one that heard a higher number refuses a first mate with a lower one.
 The old home's own window starts again as a window of the new home, and a window on the destination starts again as the home itself.
@@ -713,17 +750,24 @@ A link or command made here is the first mate's computer's, so the computer it a
 The Notifications switch there governs this Mac's notifications too ("Notifications", above).
 Its words name the computer the first mate lives on where they would say this computer (`firstMatePlace`, `useFirstMatePlace`), and a sentence that computer says of itself as this computer is shown with its name (`hereAs`, through `useHereAs`).
 An account row under a computer that runs work names that computer instead, since the account is on it (`AccountRow`'s `place`, from `ComputerAccountGroups`).
-General leaves out that computer's Start at login, Dock, dictation and panels switch, which are set at its own window (`GeneralTab`); the panels it switches show here all the same.
+When the first mate lists `home-settings`, General shows Start at login for the named computer and Your panels, including the removal list after safe mode (`GeneralTab`), in Settings and command search.
+`inf:home-login:get` and `inf:home-login:set` read and change only that computer's startup entry, never its Dock or the controlling computer's login item (`docs/run.md`, "The window starts it").
+A view leaves out Show in Dock and dictation.
+Runbooks offers View and Open folder as read-only lists and file contents from that computer (`docs/runbooks.md`); no path opens on the controlling computer.
+A view of an older first mate leaves out both General rows and the file controls and names the computer that holds the folder.
 A project's folder is typed as its path on that computer, since a folder picker here shows only this computer's folders: Choose folder on the projects folder's line under Add project, and Folder on Mac mini in Add project (`FOLDER_THERE_WORDS`, `src/renderer/src/settings/addProjectWords.ts`); that computer checks the path and says why one cannot be used.
 Their keyboard commands work there (`src/renderer/src/app/commandRefusals.ts`).
 The Name of a project of several repositories and a project's Tags box change the project there too; a first mate's computer without that change (`paired-project-edits.md`) is not sent them, and the press says to update Infinitary there.
 Secrets is that computer's Secrets, at the same bar as there: its list, Add secret, Replace, Forget, End access, waiting requests and Use history, with Forget's and Delete history's questions asked in this window only (`docs/secrets.md`, "From a window on another computer").
+Open Secrets and Move secrets from another tool in command search reach it here too.
 Backup and restore, Start over and a phone's Approves secret uses are off here, each with a line naming that computer, except Approves secret uses while that computer cannot confirm the person and this one can confirm with its own system confirmation (`docs/secrets.md`, "Setting up from a computer that controls it"), and so is Unlock unless that computer's store is GNOME Keyring, which this window unlocks or sets up with the keyring password typed here; Export history saves on this Mac.
 Copy value stays off unless this window is an enrolled Mac with Touch ID and its home supports signed copy.
 Remove on a saved decision and Stop approvals work in an enrolled Mac window after its own Touch ID or password (docs/secrets.md, "Signed removals").
-A first mate's computer without that change shows the Secrets tab with one line saying to update Infinitary there (`secretsNeedUpdateThere`).
-A first mate's card for an act Settings shows only on that computer (moving the first mate, keeping a copy, keeping one of two first mates) sends nothing from here: the card stays up and says to choose it on that computer (`fromHomeWords`).
-The first mate refuses the click from a paired window too, an older one included, with the same instruction, so its card stays up (`cardActions.ts`).
+Secrets ends with that computer's Signed-in sites, as there (`docs/task-browser.md`, "Signed-in sites"); General does not list them.
+A first mate's computer without that change shows the Secrets tab with one line saying to update Infinitary there, then its Signed-in sites (`secretsNeedUpdateThere`).
+The cards for moving the first mate, keeping a copy and keeping one of two first mates open Devices at the row or question in this window, without choosing for the captain.
+Each keeps `fromHome` for older windows: when the first mate lacks `move-from-a-view`, the button says to choose on that computer (`fromHomeWords`) and sends nothing.
+A first mate that gets a click from a window without that change refuses it too and leaves the card up (`cardActions.ts`).
 A card for a page or a row of Secrets opens it in this window; a window or a first mate's computer without `secrets-from-a-view` keeps it to that computer as before.
 
 ## Asking to keep a secret on a view
@@ -748,7 +792,7 @@ A first mate too old to list the `card-drafts` change keeps none, and each windo
 
 A task's browser shows its page in any window, wherever the first mate lives: the window asks the other Mac to watch the task, and the other Mac sends its pictures over the connection to this Mac alone (`docs/task-browser.md`, "The view"; `docs/connection.md`, "Live pushes").
 `ViewBackend` watches once for every window here that shows the task, hands each picture to those windows, and asks for the room the last maximized window gave the page.
-A window that closes or loads another document stops watching, and the other Mac stops sending once the last one has.
+A window that closes, loads another document or whose page dies stops watching, and the other Mac stops sending once the last one has.
 A drop ends every watch there, so each welcome watches again, with that room.
 
 - **Taking it over.**
@@ -784,15 +828,17 @@ Paste a new link to come back."
 
 Returning to its own first launch starts this Mac's core in place when this process never ran it - the app started as a view.
 A core already stopped in this process (the app joined in this run) is never started twice: the app starts again in a new process instead, and an isolated run (e2e) quits so its driver starts it.
+A window opened beside a command starts again in a new process too, since its browser profile is not the data folder: that launch starts the command again, as any launch does (`docs/run.md`, "The window starts it").
 The first-launch gate stays derived (`docs/first-launch.md`); the line only says what happened.
 
 ## Tests
 
 - `src/core/viewWindows.test.ts` and `src/shared/windowAnswer.test.ts`: an ask answered only by the window asked, a window not connected or silent, and a window answering its own ask; `src/core/core.settingsParity.test.ts`: a window's own setting changed at the named Mac's window and not at the first mate's computer, and the key reminder asked of this computer's window.
 - `src/main/shell.test.ts`, "names that Mac where its own refusals and feed lines say this computer", and `src/main/shell.localWindow.test.ts`, "shows its first mate's own refusals and feed lines as its core wrote them": a view names the first mate's computer in each refusal shape, a refused request, a line it marked, a task's record and its own cards, in every answer and push they ride, and leaves the captain's and a crewmate's words; the first mate's own window shows each as written.
-- `src/main/view/namedHere.test.ts`: what naming changes - a line's fact and its places, a record's own lines with the pull request they link, its timeline readings and problem, a host card's title, body and change bar, and the brief and a crewmate's words left as written.
+- `src/main/view/namedHere.test.ts`: what naming changes - a line's fact and its places, a record's own lines with the pull request they link, its timeline readings, with a changed summary keeping no fact, and problem, a host card's title, body and change bar, and the brief and a crewmate's words left as written.
   `src/core/tasks/taskFeed.test.ts`, "the first mate's own words on the feed", and `src/core/tasks/recordActivity.test.ts`, "marks the lines in the first mate's computer's own words": which lines the core marks.
   `src/core/dispatcher.placement.test.ts`, `src/core/placed/placedReach.test.ts` and `src/core/placed/placedRunsOn.test.ts`: the lines that save here as a place.
+  `src/core/connection/phoneNamedCards.test.ts`: a phone gets the first mate's own cards naming its computer, and a computer's window gets them as written; `src/shared/deviceNames.test.ts`: every catalog language's forms of this computer, named in whole messages; `src/core/core.computersReadingsName.test.ts`: the computers readings label the first mate's computer by its name.
 - `src/main/view/viewLook.test.ts`: this Mac's own look refuses an appearance or layout save it cannot write and keeps the saved look, while the beside window's copy of its first mate's look stays quiet; and a bounded check that, over every state two kept first mates' lists, this computer's copies of them, the shown one and its pick can reach, with every step from each, what it wears and plays changes only on the person's pick or when a first mate whose copy held it is heard without it.
 - `src/core/connection/localDoor.test.ts`, "the local door": the door the window dials (`docs/connection.md`, "Tests").
   Every journey drives the window through it.
@@ -812,7 +858,7 @@ The first-launch gate stays derived (`docs/first-launch.md`); the line only says
   `src/main/frames/panelMounts.test.ts` holds the mount: the files asked by source, panel and version, a draft asked only as one, the typed reason for each refusal, the bounds held again, and a panel built for another version drawn from the first mate's library at that version's own host, refused when the library cannot be had whole.
   `tests/browser/panel-refused-words.test.tsx` and `tests/browser/panel-mount-failed-retry.test.tsx` hold what the panel's place says for a refusal and for any other failure.
   `src/core/core.connection.test.ts` holds the first mate's side with a real panel: a view is answered the same files as its own window, nothing for another version, and its word on where a panel was drawn is not kept; `src/main/shell.test.ts` the view's side, the files asked there, its panels switch followed, no panel being built heard, and an older first mate's panels left off.
-- `tests/e2e/update-channels.spec.ts`, "a Mac controlling a newer Firstmate on another Mac is offered its own update": the other Mac's newer contract named in the top bar, this Mac's own offer there, its release page opened here, and the other Mac offered nothing.
+- `tests/e2e/update-channels.spec.ts`, "a Mac controlling a newer Firstmate on another Mac says it cannot catch up by itself": the other Mac's newer contract named in the top bar, this Mac's notice saying why it cannot follow, and the other Mac offered nothing; "a window controlling another computer chooses that computer's channel": Stable pressed there saves on the first mate's computer and leaves this copy's own channel alone.
 - `src/main/shell.test.ts`, "a Mac that controls another and runs its work": joining with a link for a Mac keeps the grant for its work and sets it up in the background, a refused background named on the window and told to the home and set up again on the home's Fix it, an older home told nothing while the window still names it, a lost grant written again at the first connection after a launch, nothing set up again for a Mac its home removed while its app was closed, a Mac a command added opens as a view with its work's grant and never again as the device it left, and a grant that only runs work stays the work's; `src/core/helper/fromWindow.test.ts` and `src/core/helper/workSetup.test.ts` the work folder's side, each reason on real folders.
 - `tests/e2e/devices-work-setup.spec.ts`: a Mac joins by a link while a stand-in service manager refuses its first start; the window's notice and the home's Devices row name the reason, with Fix it on the row, and Try again on the window, pressed from the keyboard, brings its work into reach.
 - `tests/e2e/view-home-moved.spec.ts`: the other Mac starts again at another address, which no address the window keeps names; the window refuses another computer announcing Infinitary with a key of its own, comes back by the other Mac's announcement, keeps its new address, and that Mac pairs nothing new.

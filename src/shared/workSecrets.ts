@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { secretStateSchema } from "./secrets";
+import { secretUseFailureSchema } from "./secretUseFailure";
 
 /**
  * The shapes a computer that runs work and its home exchange for a task's
@@ -50,6 +51,15 @@ export const secretRecipientFactsSchema = z.strictObject({
   delivery: z.literal("environment"),
 });
 
+/**
+ * The programs and interpreters among the facts that computer runs in place
+ * although the person could change them, a native program among them, which
+ * an earlier version ran from a copy; the home meets that earlier run's saved
+ * decisions too (`elsewhereOperations`). Sent only to a home listing
+ * `secret-first-run-in-place`.
+ */
+const checkedAgainSchema = z.array(z.string().min(1)).max(2).optional();
+
 /** A use's receipt as the home answers it there: its request and state, never a value. */
 export const placedSecretReceiptSchema = z.strictObject({
   request: z.string().min(1),
@@ -59,6 +69,8 @@ export const placedSecretReceiptSchema = z.strictObject({
   filesRemoved: z.number().int().positive().optional(),
   /** Why an unavailable use asked nothing, to a computer listing `secret-use-confirmation`. */
   reason: z.literal("confirmation").optional(),
+  /** Why the run failed, from the closed list, to a computer listing `secret-use-failure`. */
+  failure: secretUseFailureSchema.optional(),
 });
 
 /**
@@ -69,12 +81,17 @@ export const placedSecretReceiptSchema = z.strictObject({
  * and an end is taken once.
  */
 export const placedSecretUseInputSchema = z.discriminatedUnion("op", [
-  z.strictObject({ op: z.literal("check"), facts: secretRecipientFactsSchema }),
+  z.strictObject({
+    op: z.literal("check"),
+    facts: secretRecipientFactsSchema,
+    checkedAgain: checkedAgainSchema,
+  }),
   z.strictObject({
     op: z.literal("inject"),
     id: z.string().min(1),
     reason: z.string().min(1),
     facts: secretRecipientFactsSchema,
+    checkedAgain: checkedAgainSchema,
   }),
   z.strictObject({ op: z.literal("status"), request: z.string().min(1) }),
   z.strictObject({ op: z.literal("cancel"), request: z.string().min(1) }),
@@ -82,15 +99,19 @@ export const placedSecretUseInputSchema = z.discriminatedUnion("op", [
     op: z.literal("ended"),
     request: z.string().min(1),
     result: z.union([
-      // `filesRemoved` only to a home listing `secret-run-files`.
+      // `filesRemoved` only to a home listing `secret-run-files`; `failure`
+      // and `notStarted` only to one listing `secret-use-failure`.
       z.strictObject({
         exitCode: z.number().int(),
         filesRemoved: z.number().int().positive().optional(),
+        failure: secretUseFailureSchema.optional(),
       }),
       z.strictObject({
         signal: z.string(),
         filesRemoved: z.number().int().positive().optional(),
+        failure: secretUseFailureSchema.optional(),
       }),
+      z.strictObject({ notStarted: z.enum(["ENOENT", "EACCES", "ENOEXEC", "other"]) }),
       z.strictObject({ outcome: z.enum(["changed", "undeliverable", "failed", "lost"]) }),
     ]),
   }),
@@ -105,6 +126,16 @@ export const placedSecretUseAnswerSchema = z.union([
       z.strictObject({
         decision: z.enum(["never", "ask", "allow"]),
         inPlace: z.literal(true).optional(),
+        /**
+         * The card would offer Allow for this task, which starts the run where
+         * it is, only to a computer listing `secret-first-run-in-place`.
+         */
+        firstInPlace: z.literal(true).optional(),
+        /**
+         * Every secret it names is set to Always allowed, so it runs with no
+         * card, only to a computer listing `secret-always-allowed`.
+         */
+        allowedBy: z.literal("setting").optional(),
       }),
     ]),
   }),
@@ -116,6 +147,11 @@ export const placedSecretUseAnswerSchema = z.union([
      * only to a computer listing `secret-task-yes-elsewhere`.
      */
     inPlace: z.literal(true).optional(),
+    /**
+     * Every secret it names is set to Always allowed, so it runs with no
+     * card, only to a computer listing `secret-always-allowed`.
+     */
+    allowedBy: z.literal("setting").optional(),
   }),
   z.strictObject({ ok: z.literal(true) }),
 ]);
@@ -126,7 +162,15 @@ export type PlacedSecretUseAnswer = z.infer<typeof placedSecretUseAnswerSchema>;
  * when an earlier ask already took them).
  */
 export const placedSecretTakeAnswerSchema = z.union([
-  z.strictObject({ values: z.record(z.string(), z.string()) }),
+  z.strictObject({
+    values: z.record(z.string(), z.string()),
+    /**
+     * The captain allowed it for its task on its card: bind it again in place
+     * and start it where it is (docs/secrets.md, "Allow for this task"), only
+     * to a computer listing `secret-first-run-in-place`.
+     */
+    inPlace: z.literal(true).optional(),
+  }),
   z.strictObject({ state: z.union([secretStateSchema, z.literal("taken")]) }),
 ]);
 export type PlacedSecretTakeAnswer = z.infer<typeof placedSecretTakeAnswerSchema>;

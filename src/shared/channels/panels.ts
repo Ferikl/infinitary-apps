@@ -157,11 +157,22 @@ export const panelChannels = {
     request: z.tuple([personalIdSchema]),
     response: z.boolean(),
   },
+  // The status mark's Allow on a panel from a project's own folder whose
+  // newer version asks for more (docs/project-files.md, "Panels"): puts up
+  // its add card, which only the captain's click answers. False when
+  // nothing of this panel asks.
+  "inf:plugins:allow": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([personalIdSchema]),
+    response: z.boolean(),
+  },
   // Recovery reads metadata separately so an off inventory never mounts a panel.
   "inf:plugins:off-panels": {
     effect: "read",
     surface: "core",
-    reach: "home",
+    reach: "views",
     request: z.tuple([]),
     response: z.array(offPanelSchema),
   },

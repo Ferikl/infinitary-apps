@@ -3,7 +3,7 @@ source:
   start:
     "363a59988a0fbe60"
   "#where-runbooks-live":
-    "aa84e75e33b67321"
+    "7581826fda5a4a25"
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
@@ -16,8 +16,10 @@ source:
     "33383ed4e56637b8"
   "#add-a-runbook-someone-shared":
     "6959af2be494a9d1"
+  "#a-runbook-from-a-project":
+    "ce40ee6e52aa7420"
   "#from-another-computer":
-    "3dcf50c7e7a414fe"
+    "c3b48cdcab31fb00"
   "#use-the-keyboard":
     "5a468dbc69944e02"
 title: Leitfäden
@@ -36,10 +38,11 @@ Infinitary bringt eigene Leitfäden mit, und du kannst weitere erstellen oder hi
 Öffne **Einstellungen** und dann **Leitfäden**.
 Du kannst in der Befehlssuche auch nach **Leitfäden öffnen** suchen.
 
-Der Bereich hat drei Gruppen:
+Der Bereich hat diese Gruppen:
 
 - **Mitgeliefert** listet die Leitfäden, die mit Infinitary kommen.
 - **Deine** listet die Leitfäden, die du hinzugefügt oder mit deinem ersten Offizier erstellt hast.
+- **Aus deinen Projekten** listet die Leitfäden, die deine Projekte in ihren eigenen Dateien aufbewahren, nach Projekt, sofern eines welche hat.
 - **Eigenen erstellen** enthält **Dein Leitfäden-Ordner** und Beispiele dafür, worum du bitten kannst.
 
 Jede Zeile zeigt den Namen eines Leitfadens, wofür er da ist, und seinen Schalter.
@@ -164,10 +167,22 @@ Ein mitgelieferter Leitfaden, den er ausgeschaltet hat, bleibt aus, bis du ihn w
 
 Ein Leitfaden unter **Deine**, den Infinitary nicht lesen kann, zeigt den Grund, hat keinen Schalter und leitet niemanden an, bis er repariert ist.
 
+## Ein Leitfaden aus einem Projekt {#a-runbook-from-a-project}
+
+Ein Repository kann Leitfäden für sein eigenes Projekt in seinem Ordner `.infinitary` aufbewahren (siehe [Projektdateien](/de/project-files/#runbooks)).
+Jeder davon steht unter **Aus deinen Projekten**, mit dem Repository und der Version, aus der er stammt, und ist zu Beginn aus.
+
+Schaltest du ihn ein, fragt dich zuerst eine Karte, etwa „Release hinzufügen?“.
+Sie nennt das Repository und die Version, worauf er zugreift und jeden mitgelieferten Leitfaden, den er für dieses Projekt ausschaltet.
+**Hinzufügen** schaltet ihn ein; ab dann leitet er deinen ersten Offizier an, und nur die Crew der Aufgaben dieses Projekts.
+
+Eine Änderung daran, die du mit ihrer Karte zum Zusammenführen zusammengeführt hast, gilt von selbst.
+Jede andere Änderung erscheint unter dem Leitfaden mit jeder geänderten Datei, **Vorher** und **Nachher** und **Übernehmen**; die Version, die du hinzugefügt hast, leitet weiter an, bis du die Änderung übernimmst.
+
 ## Von einem anderen Computer {#from-another-computer}
 
 Auf einem Computer, der deinen ersten Offizier von anderswo steuert, ändern die Schalter die Leitfäden dort, wo dein erster Offizier lebt.
-**Ansehen** und **Ordner öffnen** funktionieren nur auf diesem Computer, und die Ordnerzeile nennt ihn.
+**Ansehen** und **Ordner öffnen** zeigen die Dateien auf diesem Computer an, damit du sie in diesem Fenster lesen, aber nicht ändern kannst.
 Siehe [Deine anderen Computer](/de/your-other-computers/).
 
 ## Die Tastatur nutzen {#use-the-keyboard}

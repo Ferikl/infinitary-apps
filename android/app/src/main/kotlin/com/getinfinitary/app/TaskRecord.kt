@@ -171,7 +171,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
 
     suspend fun refresh(crewmate: Boolean) {
         try {
-            val next = PhoneTask.read(session.readDetail(opened))
+            val next = PhoneTask.read(session.readDetail(opened), session.mac.value.name)
             detail = next; readProblem = null
             if (crewmate && next.startedAt != null) {
                 try {
@@ -185,6 +185,18 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
 
     val tabs = task?.let { PhoneRecord.tabs(it, files = PhoneTaskFiles.list(it.cards.orEmpty()).count) }.orEmpty()
     val shown = if (tabs.any { it.id == tab }) tab else "info"
+    // A call's voice opens a tab of the record in front, as the Mac's record tab keys do (`RecordVoiceTabs`).
+    val voiceTab by RecordVoiceTabs.asked.collectAsState()
+    LaunchedEffect(voiceTab, opened, tabs) {
+        val (task, wanted) = voiceTab ?: return@LaunchedEffect
+        if (task == opened && (wanted == "info" || tabs.any { it.id == wanted })) { RecordVoiceTabs.asked.value = null; tab = wanted }
+    }
+    val tabIds = tabs.map { it.id }.ifEmpty { listOf("info") }
+    DisposableEffect(opened, tabIds, shown) {
+        val record = RecordVoiceTabs.Shown(opened, tabIds, shown)
+        RecordVoiceTabs.shown = record
+        onDispose { if (RecordVoiceTabs.shown === record) RecordVoiceTabs.shown = null }
+    }
     // The transcript as the computer last read it, with the person's steers it does not carry yet at its end. The read
     // names `crew` itself, never this, since the computer's revision speaks of the lines it wrote.
     val transcript = crew?.let { PhoneIntentFold.crew(it, intents) }
@@ -224,7 +236,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
         scope.launch {
             try {
                 val answer = PhoneAnswer.read(session.change(PhoneRequest.`run`, args))
-                if (answer.ok) { dropping = false; then() } else problem = answer.text ?: PhoneMessages.`phoneTaskChangeRefused`()
+                if (answer.ok) { dropping = false; then() } else problem = answer.text ?: PhoneMessages.`phoneTaskChangeRefused`(`computer` = session.mac.value.name)
             } catch (error: CancellationException) { throw error } catch (error: Exception) { problem = error.message }
             finally { busy = null }
             refresh(false)
@@ -280,7 +292,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                    Icon(PhoneIcons.chevronLeft, contentDescription = null, tint = palette.accent, modifier = Modifier.size(20.dp))
+                    BackChevron(20.dp, palette.accent)
                 }
                 Text(PhoneMessages.`phoneTabTasks`(), style = PhoneFonts.callout, color = palette.accent)
             }
@@ -360,7 +372,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
                                 PhoneRecord.Next.starting -> {}
                                 PhoneRecord.Next.showCard -> run("show-card", listOf(JsonPrimitive(task.id), JsonPrimitive("show-card"))) {
                                     val card = attempt { PhoneTask.read(session.readDetail(task.id)).waitingCardId }.getOrNull() ?: task.waitingCardId
-                                    if (card != null) { session.show(card); onClose() } else problem = PhoneMessages.`phoneRecordShowCardRefused`()
+                                    if (card != null) { session.show(card); onClose() } else problem = PhoneMessages.`phoneRecordShowCardRefused`(`computer` = session.mac.value.name)
                                 }
                                 PhoneRecord.Next.answerDone -> change(
                                     PhoneIntent.Kind.Finish(task.id, TaskEnding.AnswerDone),
@@ -385,7 +397,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
  * high or low open or active task, then the key; the title under them.
  */
 @Composable
-private fun Head(task: PhoneTask, now: Double) {
+internal fun Head(task: PhoneTask, now: Double) {
     val palette = LocalPalette.current
     val status = PhoneRecord.status(task, now)
     val tone = PhoneRecord.pillTone(task)
@@ -435,7 +447,7 @@ internal fun Tabs(tabs: List<PhoneRecord.Tab>, shown: String, pick: (String) -> 
 }
 
 @Composable
-private fun InfoContent(session: PhoneSession, task: PhoneTask, now: Double, openKey: (String) -> Unit) {
+internal fun InfoContent(session: PhoneSession, task: PhoneTask, now: Double, openKey: (String) -> Unit) {
     val palette = LocalPalette.current
     val board by session.taskBoard.collectAsState()
     val attention = PhoneRecord.attention(task, now)
@@ -1026,7 +1038,7 @@ private fun SteerBox(
 
 /** The Mac's record bar: Drop task or Decline at the leading edge, the next step at the trailing edge. */
 @Composable
-private fun RecordBar(
+internal fun RecordBar(
     task: PhoneTask,
     bar: PhoneRecord.Bar,
     dropping: Boolean,

@@ -97,10 +97,9 @@ struct PhoneConversationSheet: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Picker(PhoneMessages.shellConversationShow(), selection: $model.show) {
-                    Text(PhoneMessages.shellConversationEverything()).tag(PhoneConversationModel.Show.everything)
-                    Text(PhoneMessages.shellConversationCards()).tag(PhoneConversationModel.Show.cards)
-                }.pickerStyle(.segmented).labelsHidden()
+                PhoneSegmentedControl(name: PhoneMessages.shellConversationShow(),
+                                      choices: [PhoneMessages.shellConversationEverything(), PhoneMessages.shellConversationCards()],
+                                      selected: model.show == .everything ? 0 : 1) { model.show = $0 == 0 ? .everything : .cards }
                     .padding(.horizontal, PhoneTheme.space4).padding(.bottom, PhoneTheme.space2)
                     .accessibilityIdentifier("conversation-show")
                 switch model.show {
@@ -306,11 +305,14 @@ private struct PhoneConversationRoundView: View {
                             .fixedSize().accessibilityIdentifier("conversation-reverted")
                     }
                     if !rowsOnly {
-                        Text(words).font(PhoneFont.callout).strikethrough(round.takenBack)
-                            .foregroundStyle(round.takenBack ? PhoneTheme.muted : PhoneTheme.text).textSelection(.enabled)
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            if round.spoken { PhoneSpokenMark() }
+                            Text(words).font(PhoneFont.callout).strikethrough(round.takenBack)
+                                .foregroundStyle(round.takenBack ? PhoneTheme.muted : PhoneTheme.text).textSelection(.enabled)
+                                .accessibilityIdentifier("conversation-you")
+                        }
                             .padding(.vertical, 6).padding(.horizontal, 12)
                             .background(PhoneTheme.text.opacity(round.takenBack ? 0.04 : 0.1), in: PhoneConversationBubble())
-                            .accessibilityIdentifier("conversation-you")
                     }
                 }
                 PhoneSentRows(sent: round.sent, files: round.files)

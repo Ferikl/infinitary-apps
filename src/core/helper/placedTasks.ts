@@ -32,10 +32,12 @@ import {
 } from "@shared/work";
 import { placedSecretReceiptSchema } from "@shared/workSecrets";
 import { z } from "zod";
+import { isCrewSignIn } from "../antigravity/antigravityHomes";
 import { writePiece } from "../files/pieces";
 import { KeyedTurns } from "../keyedTurns";
 import { rm } from "../plainFs";
 import type { JobRowStore } from "../session/conversationRules";
+import { isStaging, removeStaging } from "../session/stagingFolders";
 import { AppendLog } from "../storage/appendLog";
 import { receiveEvidenceFile } from "../tasks/evidenceFile";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
@@ -350,7 +352,8 @@ export class PlacedTasks {
   /**
    * The home checked the close age and live dependencies; protocol state
    * stays here. With `keep` the leftovers move into this computer's
-   * kept-files folder instead of going.
+   * kept-files folder instead of going; the staged skills go either way,
+   * since they are no working files (#1997).
    */
   async removeLeftovers(
     task: string,
@@ -360,6 +363,7 @@ export class PlacedTasks {
     if (!this.state(task).closed)
       throw new Error("This task's conversation is not closed here yet.");
     const root = this.folders(task).root;
+    await removeStaging(this.folders(task).sessions);
     if (keep) {
       const names = await leftoverNames(root, PLACED_KEPT_PARTS);
       if (names.length === 0) return { removedFiles: [], bytes: 0, keptFiles: [], keptBytes: 0 };
@@ -549,17 +553,35 @@ export class PlacedTasks {
   /**
    * The conversation's record, from where the home's copy of each file
    * ends: every file under the task's `sessions` folder by its path there,
-   * at most `PLACED_COPY_CHUNK_BYTES` in all.
+   * at most `PLACED_COPY_CHUNK_BYTES` in all. `withoutStaged` leaves the
+   * staged skills here, never listed: their links led the walk into whole
+   * skill folders, sent home as files, and nothing at the home reads them
+   * (#1997, `record-copy-leaves-staged.md`). The Antigravity folder's
+   * sign-in is never listed, whichever way it is there (`isCrewSignIn`).
    */
   copy(
     task: string,
     from: readonly { name: string; offset: number }[],
+    { withoutStaged = false }: { withoutStaged?: boolean } = {},
   ): WorkOrderResponse<"inf:session:copy"> {
     const dir = this.folders(task).sessions;
     const offsets = new Map(from.map((entry) => [entry.name, entry.offset]));
     let names: string[];
     try {
-      names = (readdirSync(dir, { recursive: true, encoding: "utf8" }) as string[])
+      names = readdirSync(dir)
+        .filter((top) => !withoutStaged || !isStaging(top))
+        .flatMap((top) => {
+          try {
+            const path = join(dir, top);
+            return statSync(path).isDirectory()
+              ? (readdirSync(path, { recursive: true, encoding: "utf8" }) as string[]).map((name) =>
+                  join(top, name),
+                )
+              : [top];
+          } catch {
+            return [];
+          }
+        })
         .filter((name) => {
           try {
             return statSync(join(dir, name)).isFile();
@@ -568,6 +590,7 @@ export class PlacedTasks {
           }
         })
         .map((name) => relative(dir, join(dir, name)).split(sep).join("/"))
+        .filter((name) => !isCrewSignIn(name))
         .sort();
     } catch {
       names = [];

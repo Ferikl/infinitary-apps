@@ -30,7 +30,11 @@ export const PLACEMENT_FIELDS = [
   "placement_wait",
   "start_wait_since",
   "computer_move",
+  "line_kept",
+  "hours_watch",
+  "line_places",
   "model_switch",
+  "effort_switch",
   "move_cancel",
   "home_copy",
   "away_copies",
@@ -54,6 +58,7 @@ export const ROUTING_FIELDS = [
   "kind_detail",
   "rigor",
   "autonomy",
+  "autonomy_direction",
 ] as const satisfies readonly (keyof WorkShape)[];
 
 export type TaskContract = Pick<WorkShape, (typeof CONTRACT_FIELDS)[number]>;

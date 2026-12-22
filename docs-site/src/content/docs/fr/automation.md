@@ -13,7 +13,7 @@ source:
   "#pause-change-or-delete":
     "efd7220e4a5e77e2"
   "#automations-from-a-projects-files":
-    "ae4b4e5a2b0796f5"
+    "b5be092a38a745e0"
   "#when-infinitary-is-closed":
     "75c517d6a88b9a2d"
   "#history":
@@ -23,7 +23,7 @@ source:
   "#notes":
     "5f18c1eb44373f41"
   "#kept-running":
-    "09b619aef95c8a72"
+    "573c0cd70aaa461d"
   "#the-automation-panel":
     "1b9072414d50d0fb"
 title: Automatisation
@@ -114,7 +114,7 @@ Une automatisation récurrente que votre second crée de lui-même attend comme 
 Un projet peut garder des automatisations à côté de son code, dans un dossier `.infinitary` à la racine de son dépôt.
 Chaque automatisation tient en deux fichiers dans `.infinitary/rules` : un fichier `.json` avec son nom et le moment où elle s'exécute, et un fichier `.md` avec sa consigne.
 Infinitary les lit sur la branche par défaut du projet et les affiche ici comme brouillons, qui ne s'exécutent qu'une fois que vous les activez.
-Pour en changer une, modifiez ses fichiers : une modification que vous n'avez pas fusionnée vous-même attend **Appliquer** sur la page de l'automatisation.
+Pour en changer une, modifiez ses fichiers : une modification qu'Infinitary n'a pas fusionnée attend **Appliquer** sur la page de l'automatisation.
 Voir [Fichiers du projet](/fr/project-files/#automations) pour un exemple, chaque horaire et ses limites.
 
 ## Quand Infinitary est fermé {#when-infinitary-is-closed}
@@ -163,7 +163,7 @@ Ce sont des conseils, jamais des instructions.
 
 ## Toujours en marche {#kept-running}
 
-Sous la liste, **Toujours en marche** affiche les programmes qu’un équipier a mis en place à votre demande et qui continuent de tourner après la fermeture de leur tâche.
+Sous la liste, **Toujours en marche** affiche les programmes qu’un équipier a mis en place à votre demande et qui continuent de tourner après la fermeture de leur tâche ou son passage sur un autre ordinateur.
 **Vérifier** regarde si un programme tourne encore, et **Retirer** le supprime.
 
 ## Le panneau Automatisation {#the-automation-panel}

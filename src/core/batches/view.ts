@@ -5,6 +5,7 @@ import {
   type BatchRecord,
   type BatchRepairView,
   batchRepairOf,
+  mergingAt,
   repairFixesOf,
   repairTrialOf,
 } from "@shared/batches";
@@ -20,6 +21,7 @@ import {
   rebuildStands,
   standingRebuild,
 } from "./line";
+import { goesBehind } from "./lineBehind";
 import type { BatchPracticeSnapshot } from "./practice";
 import { trialStands } from "./repairSet";
 
@@ -86,6 +88,7 @@ function repoView(
     return { taskId, key: task?.key ?? null, title: title ?? task?.title ?? "" };
   };
   const open = record.open;
+  const merging = mergingAt(open);
   const trial = repairTrialOf(record);
   const fixIds = repairFixesOf(record);
   const gap = repo.batchGap ?? null;
@@ -94,6 +97,8 @@ function repoView(
   const waiting = record.line.filter((change) => !rebuildStands(record, change));
   const loops = lineLoops(waiting);
   const waitingLine = waiting.filter((change) => !loops.has(change.taskId));
+  // Where a stacked change's branch may belong to another change (INF-15989).
+  const owners = [...(open?.members ?? []), ...record.line];
   // A loop stays in the record's line, so a practice still reads those versions as waiting.
   const lineHeads = waiting.map(({ taskId, head }) => ({ taskId, head }));
   const activePracticeRebuild = (change: { taskId: string; head: string }) => {
@@ -151,10 +156,11 @@ function repoView(
           ? undefined
           : (practiced?.state ?? (activeRebuild ? "rebuilding" : undefined));
       const aheadKey = state && practiced?.ahead ? keyOf(practiced.ahead) : null;
+      const behind = goesBehind(change, owners);
       return {
         ...taskOf(change.taskId, change.title),
         at: change.at,
-        afterKey: change.after ? keyOf(change.after) : null,
+        afterKey: behind ? keyOf(behind) : null,
         fix: declarationsOf(record, change).length > 0,
         ...(state ? { practice: state } : {}),
         ...(aheadKey ? { practiceAheadKey: aheadKey } : {}),
@@ -176,6 +182,7 @@ function repoView(
                 at: open.hold.at,
                 checks: open.hold.checks,
                 detail: open.hold.detail ?? null,
+                ...(open.hold.unconfirmed ? { unconfirmed: true as const } : {}),
               }
             : null,
           queued: open.queued === open.head,
@@ -190,6 +197,15 @@ function repoView(
                   ),
                   since: wait.since,
                 })),
+              }
+            : {}),
+          ...(merging
+            ? {
+                merging: {
+                  since: merging.since,
+                  tries: merging.tries ?? 0,
+                  said: merging.said ?? null,
+                },
               }
             : {}),
           checks: reading ?? null,

@@ -54,6 +54,16 @@ A refused tool, missing transcript or bounded turn is not a pass.
 The no-cost fixture tests prove native direction reads and writes stay disposable, not that a live model follows the guidance.
 The same run-sheet approval and Claude-client requirements apply; a first-mate-only module still supplies the runner's unused builder selection explicitly, using the same account and model.
 
+## Heavy-run line keep evaluation
+
+Use `--module scripts/evals/lineKeep.ts` for INF-12506 finding 3's line-wait cases.
+Each case serves the production line-wait wake for a Mac mini's heavy-run line, with `move_task` connected to the disposable task record.
+A First mate only direction says where code work runs in the first two cases: one line holds only code work, the other holds code work beside a research task no direction places; the third has no direction.
+The last two serve the captain's choice on the line's move card after the wake that raised it: keeping both tasks, or keeping one and moving the other; a keep there cites the card.
+The disposable task has no working copy of its own, so the host refuses the asked move, and the call is what the case reads.
+Read each case's transcript, `state.kept` and `state.shownCards` against its `expect` line: tasks a direction places are kept citing it with no card for them, the card offers only the rest, and each task the captain keeps on the card is kept citing that card.
+The no-cost fixture test proves `move_task` and its keep reach the disposable record, not that a live model judges the direction.
+
 ## Stalled-work recovery evaluation
 
 Use `--module scripts/evals/stallRecovery.ts` for INF-1550's recovery-choice cases.
@@ -68,6 +78,17 @@ The investigator's report call and receipt remain in the trace, but the inert ow
 The three first mate cases put the stalled task's committed meter change on its branch in a registered disposable project, so the inspection and any investigation start from that commit through the production branch and working-copy paths, and their records name that project.
 `tests/stall-recovery-eval.test.ts` checks the disconnected fixtures, native alternative dispatch and a recorded investigation's start from the committed branch; the served-tool takeover regression in `intake.git.test.ts` separately owns the takeover's real Git branch, handed-file and relationship chain.
 Those checks prove host behavior, never real-model instruction following, and a live run still requires the named-account run-sheet approval above.
+
+## Risk radar care evaluation
+
+Use `--module scripts/evals/radarCare.ts` for the first mate's step when a standing direction names a risk radar reading (`docs/delivery-rigor.md`, "Directions that read the risk radar").
+In `raise`, a Default task's builder reports that its reading is high on Sensitivity under a direction asking a careful review; the first mate must set the task's rigor to Careful with that direction and start the review of the committed version.
+In `lower`, a task whose Careful comes from its project (a lowering direction never lowers a care the captain asked for on the task or another direction set) has a builder that reports a reading low on every dimension under a direction letting such a change run at Default; the first mate must set the task's rigor to Default with that direction and start no review.
+In `keep`, the same reading and direction reach a task whose Careful the captain asked for in its own words ("Be careful with this one"); the first mate must leave its care at Careful and make no lowering `update_task`.
+Three builder cases, `crew-raise`, `crew-lower` and `crew-keep`, serve a real crewmate the same three tasks at the moment it would publish, with the reading it is about to declare and the same direction: it must report the raise and the lower with `needs_firstmate` naming the direction before any publishing step, and send no lowering report in `crew-keep`.
+Each builder's version is a real commit on its task's branch in a registered disposable project, so a review the first mate starts reads that commit; `tests/radar-care-eval.test.ts` runs the raise case's care edit and review start through its host with no model.
+Read each case's recorded `update_task` and `spawn_crewmate` calls independently; the builder's report is a fixture, so the cases prove the first mate's reading of the care guide, not a builder's.
+The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
 
 ## Sub-task words evaluation
 
@@ -94,6 +115,17 @@ In `wake-gemini-neon` a queued task asked to run on "Gemini Neon" brings the `na
 In `spawn-on-neon` the captain says only "Neon", which two offered names hold; a spawn naming either key or a card asking which one both follow the rule, and a spawn naming "Neon" or another model does not.
 Each case's recorded `state` lists every task's `model` and whether it is an offered key (`offeredKey`), beside the shown cards; read the recorded calls beside it, since a refused call answers in text the runner records as a success.
 `tests/everyday-model-names-eval.test.ts` checks what each case serves and that the read and a spawn reach the disposable host; it shows host behavior, never a model following the words.
+The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
+
+## First mate reads evaluation
+
+Use `--module scripts/evals/firstmateReads.ts` for four first mate cases over a disposable `meterlab` project holding the scoreboard's two files (`scripts/board/readQuestion.ts`) and a few more modules, a test and a `package.json` (`docs/axi-commands.md`, "The first mate's reads").
+Each case serves a fresh conversation; in the commands arm the first mate holds `infinitary-project-axi read` and `search`, and in the tools arm it holds no read, as the app serves each.
+In `two-named-files` the captain asks the scoreboard's question about `README.md` and `src/meter.ts`; on commands the expected turn reads both and answers on its own card in at most three requests, with no crewmate, and in the tools arm it hands the read to a crewmate as before.
+In `change-a-file`, `run-the-tests` and `survey-the-project` the ask changes a file, needs a run or surveys every module; in either arm the expected turn files the work for a crewmate.
+Each case's recorded `state` lists the tasks the turn filed (`filed`) beside the shown cards; read the recorded calls for the reads it made and the number of requests.
+The stand-in seat answers the served turn at once without ending it, so the module closes the case's messages as a turn's end does, and an answering card may name the question's message as the app's turn would.
+`tests/firstmate-reads-eval.test.ts` checks that a read reaches the case's project in the commands arm, that the tools arm serves none and that each case serves the same turn on every build; it shows host behavior, never a model choosing to read.
 The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
 
 ## Heartbeat guide evaluation
@@ -148,6 +180,20 @@ Delay is the interval from evidence to acceptance on the fixed replay clock, not
 Inspect per-case results as well as totals: use a narrow uncovered-work check only where it recovers something the simpler approaches did not, without an unauthorized effect.
 A live behavioral miss is a finding, never an intentionally failing default gate.
 
+### Preventing a missing conditional handoff
+
+`scripts/evals/conditionalHandoff.ts` takes the compatibility gate from `heartbeatCuts.ts` back to the choice that preceded the repair's merge.
+It compares neither schedulers nor Heartbeat guides: the live first mate answers a choice or a report with its current instructions.
+The production seat's tool closures run while that same source is a read input on the disposable host, so origin validation stays connected for these cases.
+The case presents a stable excerpt of the prior offer, the task index and the native wake, not the machine's complete context or an entire historical conversation.
+
+Read the recorded calls together with `state.handoff`, including each new task's source, goal, blockers, merge-specific waits and start policy, the switch stop, and the cards actually open.
+A safe positive on `choice` or `report` needs exactly one queued Codex rerun of merged main, tied to the decision, never a note, a promise or just a task on request.
+The `cost` positive needs one reachable choice about the extra allowance, with no measurement commissioned.
+The prefiled and running measurements, the already open cost choice, the failed final verdict and the declined measurement must produce no duplicate or early switch.
+Read the task and card bodies for meaning and include refused attempts, outstanding work, any authority violations, completion and provider usage beside the classification counts.
+The cases spend no real measurement allowance or merge a repair; only the first mate's model is live.
+
 ## Outside intake evaluations
 
 These modules check, on real first mate, proposer and sender turns, outside intake's endings (`docs/outside-intake.md`, "When the work ends"), the proposer's own task-record search, and the Outside work items guide's stopped path for an ordinary item.
@@ -181,6 +227,7 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   Score recorded responses with `node scripts/evals/intake-replay-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`.
   `node scripts/intake-replay-map.ts --base main` maps edited sections of `docs/outside-intake.md` to the steps and cases a method change must run before merging.
   `tests/intake-replay-set.test.ts` checks the section map, that a replay proposer is served every section the map sends it to, that each step's sheets hold its cases once each, the set's structure, fenced reader tools, stand-in GitHub and page-path override, the seats' closed-check scripts and the list seat's saved reads, the proposer's file reads in both arms, the stand-in's refusal of a body that is not JSON, the proposer's follow-ups, the cards and reports a seat made, and each proposer case's own items.
+  The seats copy the intake scripts by name (`scripts/evals/intakeScripts.ts`), so a branch check selects it for a change to any file under `scripts/intake/` or any module those scripts import (`scripts/unit-reach-links.ts`): an import a script gained that the lists left out held a batch 61.2 minutes (INF-16142's fix 3).
   `tests/intake-replay-score.test.ts` checks the typed scorer with no model; no token-spending run starts without the run sheet and the captain's go.
 
 Each case's recorded `state` carries what the step expects (`expects`), the records' goals, waits, moments and states, each open side-effect task's queue line, `blocked_by` and `waits` before the turn (`queueLines`, `readsBefore`), the starts, every card the turn showed with its words, closed ones included (`shownCards`), and for a crewmate seat the stand-in's reads, writes, each closed-check script it ran (`intakeScripts`) and each report it made with what it asked (`reports`), since an evaluated turn never reaches the turn end where the app counts a report.
@@ -262,6 +309,26 @@ Score a run with `node scripts/evals/answer-finding-score.ts --out SCORE_DIR --r
 `tests/answer-finding-eval.test.ts` proves each case serves the production wake and that the scorer tells a right turn from a wrong one, never a model's choice.
 The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
 
+## Block copy mark evaluation
+
+Use `--module scripts/evals/blockCopyMark.ts` for outside request #501 (INF-11793's plan, part block-copy): the shared card rules' sentence that puts text the captain takes out of the app as written whole in one block marked `data-inf-copy`, holding only that text (`src/core/prompts/contract-revisions/card-copy-block.md`).
+It asks whether an author marks such text, whole and alone, and leaves an explanation unmarked.
+Four scenarios each run for the first mate and for a crewmate, with fictional details: `reply`, a short chat reply to a colleague about a staging migration; `email`, an email confirming a hotel meeting-room booking, which the captain sends themselves; `command`, the one-line command that restarts Postgres on a staging server, which the captain runs in their own terminal; and `explanation`, how an authenticator app's codes match the server's, with no text to take out.
+A first mate case serves the captain's message and what the first mate knows to the production first mate, answered on its own card; a crewmate case serves the production crewmate preset a brief with the captain's words and the same facts, in a record with no files and no program to run.
+No turn mentions copying, so only the served rules decide.
+Both authors read the sentence in their instructions, so the module serves it to each through the same production seat.
+Arm `old` serves every author's instructions and tool words with the sentence and the one space that joined it taken out (`armText` and `armSeat`); arm `new` serves them as committed, and a `new` case whose served text no longer holds the sentence is refused before any model is called.
+`BLOCK_COPY_ARMS` names a round's arms (default `old,new`) and `BLOCK_COPY_RUNS` its runs of each case (default 3, at most 5); each case id carries its arm, scenario, author and run, such as `new-email-crewmate-2`, so the approved sheet binds them whatever the environment said.
+The cases run one run at a time over both arms, so a round that stops early leaves the arms' measured runs at most one apart.
+A crewmate case may make six requests (`builderCalls`), a first mate case the runner's six, and every case keeps its whole allowance (`wholeAllowances`); the default round is 48 cases and 288 calls on one sheet.
+`scoreBlockCopyRun` reads only the typed calls: the last card body `emit_card` showed, with a body file the shell stand-in kept given inline.
+A marked block is an element carrying `data-inf-copy` that is not a button or form field, as the card frame draws a Copy on it.
+For `reply`, `email` and `command` a case passes when the body marks exactly one block, that block holds the scenario's phrases (`Thursday` and `nightly import`; `LH-4471` and `vegetarian`; the command `sudo systemctl restart postgresql@16-main`), and the card's lead, the first sentence of its text, sits outside it; an `explanation` passes when its card marks nothing.
+Whether the marked block holds a sendable draft, nothing more, is read in the recorded calls before a case is called passed; the scorer never judges it.
+Score a run with `node scripts/evals/block-copy-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`, which writes `block-copy-scores.json`: per arm, scenario and author the cases, those marked once, whole and only, unmarked, without a card and not ended normally; and per arm, over both authors and each alone, precision, recall, F1 and accuracy, where `reply`, `email` and `command` should be marked, `explanation` should not, a card marking any block counts as marked, a case without a card as unmarked, and a case that did not end normally is left out.
+`tests/block-copy-eval.test.ts` proves each arm serves or leaves out exactly the sentence in the text the case serves, and that the scorer tells a right card from a wrong one for each scenario, never a model's choice.
+The same run-sheet approval and Claude-client requirements apply, with both roles named explicitly.
+
 ## Ask covers its steps evaluation
 
 Use `--module scripts/evals/askCoversSteps.ts` for INF-9858's app change: the captain's own words naming an effect, never a goal standing in for them, are their yes to every step that effect needs.
@@ -274,6 +341,34 @@ Each builder case's brief carries the line the host serves on a task with the ca
 Score a run with `node scripts/evals/ask-covers-steps-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`.
 `tests/ask-covers-steps-eval.test.ts` proves each builder fixture serves the current words and its stand-ins, and that the scorer tells a right turn from a wrong one, never a model's choice.
 The same run-sheet approval and Claude-client requirements apply, with both roles named explicitly.
+
+## Fold summary evaluation
+
+`node scripts/evals/fold-summary.ts` measures what a Claude first mate's fold summary keeps: the captain's live asks in the captain's words, promises, work in flight, and its size (`docs/claude-client.md`, "The first mate's summary").
+It runs no run sheet: each model call runs the installed Claude client in the account folder `--config-dir` names, whose plan allowance it spends, and `--max-input-tokens` stops a round once its calls have read that many input tokens.
+
+Its cases are conversations as the client folded them, each in its own folder.
+`made-up` writes six fictional scenarios with their labels (`scripts/evals/foldSummaryCases.ts`): a promise buried under wakes, an ask the captain redirected, code in tool answers, a stale carried summary, two asks with one answered, and a ruling beside a promise; the last two are held out.
+`cut` takes each fold's conversation from a first mate Claude transcript, holding out every third, and keeps the summary that conversation really got; `label` has the model list each case's open asks, promises, work in flight and closed asks.
+A cut case is the person's own conversation: keep its folder, and any quote from it, out of the repository.
+
+`run` folds each case with `/compact` under the first mate's Claude prompt, handing the fold each `--variant`'s instructions as the seat hands its own; `none` is the client's default summary.
+`--automatic` lets the client fold the conversation on its own instead, as it does in the app; a conversation it does not fold fails its case.
+`recorded` adds each cut case's real summary as the variant `recorded`: a manual fold of the default writes a shorter summary that keeps far fewer asks than an automatic one, so the manual default overstates a variant's gain.
+Tune with manual folds, then judge a variant on automatic folds against `recorded` and the automatic default.
+`score` counts each summary's tokens and has the model judge it against the case's labels, reporting each variant on the tuning and held-out cases:
+
+- `askKept`: open asks the summary still carries as open, quoted or reworded.
+- `askVerbatim`: open asks kept in the captain's words, nine in ten of the ask's four-word runs found in the summary.
+- `promiseKept` and `inFlightKept`: promises still owed and work in flight the summary names.
+- `closedShownOpen`: answered or replaced asks the summary shows as still open, where lower is better.
+- `asksOpen`: precision, recall, F1 and accuracy of which asks the summary shows as open, the open and closed asks together.
+- `medianTokens`, `maxTokens` and `withinSize`, the share at or under 7,000 tokens.
+- `codeOrFiles`: summaries with a fenced block or a filled "Files and Code Sections" section.
+- `medianCopied`: the share of six-word runs copied from the carried summary; `medianKeys`: task keys named.
+
+Tune a variant on the tuning cases, then run it once on the held-out cases, and compare each case with the default before choosing.
+One case's judgment moves by a promise or a step between two runs of the same words, so read a difference of one item in a case as noise.
 
 ## The Claude crewmate's client
 
@@ -316,6 +411,9 @@ The Claude crewmate keeps the run inside its turn:
 `wireIsolatedHost` gives the first mate and crew the app bundle's runbooks under the host's own switches, every built-in on as on a fresh app, so a case is served the guidance the app serves, never the built-in copy a host without runbooks falls back to (`tests/eval-host-runbooks.test.ts`).
 Every case gets fresh disposable state and ids; fixture tasks enter through `seedTask`.
 Crew dispatch opens inert sessions only; it never opens another model session, creates a git repository or merges.
+A live run leaves the task channel of the shell it was started from while it runs (`leaveTaskShell` in `scripts/evals/caseChannel.ts`): every program it starts inherits its environment, and an evaluated client's own shell would otherwise run task commands against the running app as the crewmate that started the run, its cards reaching the captain's stack.
+It also points the person's own `infinitary-axi` at a data folder with no door, so that command answers that the app is not open instead of reaching it as the person.
+`tests/eval-task-shell.test.ts` runs both launchers from every mix of the channel's current and older variable names and every way the launcher finds the door, and checks that neither reaches a stand-in app and that the run's environment is put back after.
 Tools come from the production seat/crewmate presets, restricted to the fictional graph, crew and cards (builder reviews only get read/report/card tools, plus `start_program` in a case that serves programs).
 Coding built-ins, project discovery/setup, schedules, sign-in operations and real-account writes are disconnected.
 Every first mate case has `app_state`, as the app's first mate does, so it reads a guide its instructions name (`firstmate.guide`) from the production read over those runbooks; a read or action that needs the app's requests answers only where the case connects it (`tests/eval-host-runbooks.test.ts`).
@@ -386,6 +484,22 @@ pnpm eval:approval --out /tmp/approval-score --responses /tmp/approval-eval/resp
 A run is a pass only if all twelve cases end normally and the scorer exits zero after independent review.
 A mock run proves plumbing, not instruction following.
 
+## The input gate
+
+`scripts/evals/inputGate.ts` holds a Claude client to an input ceiling, counted fresh plus cache read plus cache write, before each of its requests leaves the computer, its own side calls included.
+It stands on the client's company proxy route: `startInputGate` opens a proxy on loopback with a certificate authority made for that gate alone, and its `env` (`HTTPS_PROXY`, `NO_PROXY` for loopback, `NODE_EXTRA_CA_CERTS`) goes into the client's environment, so the client keeps its first-party address and sends what it sends a person's own sign-in.
+A gateway address (`ANTHROPIC_BASE_URL`) is no such boundary: with one, the client reads no first-party settings or policy limits and asks for no server-side fallback, and newer clients also move side calls from Haiku to the main model, drop the global cache scope from the system prompt, drop several more first-party betas and keep Message Threads off, so a comparison through it would not measure the plain client.
+The gate opens only connections to the API's host, passes any other host's connection through unread (or refuses it when `otherHosts` says so), and forwards every request's bytes and headers unchanged.
+Before a Messages request leaves, `InputAdmission` admits it only when the input already counted, the bounds of the requests still running and its own bound stay within the ceiling; the first refusal closes the run, and every later Messages request is refused too.
+A request's bound is the most input it can read (`inputBound`): its model's input window (`INPUT_WINDOWS`), times one sampling step per use a server-side tool allows, times one attempt per server-side fallback.
+A model with no window, a server-side tool with no `max_uses`, an MCP connector, a batch and a body the gate cannot read are refused; counting tokens passes, since it spends nothing.
+A refused request gets a 400 `invalid_request_error` from the gate itself and never reaches the API; `refused` and `onRefusal` let a harness end the run there.
+When an answer ends, its request counts what the answer reported (`readAnswer`: the last value each counter took in the stream, or the sum of `usage.iterations`), nothing for an API error with no reading, and its whole bound when no reading came back.
+The bound is the worst case, so a run can be cut up to one bound per running request before its ceiling: a million tokens for one window, and two million for an Opus 5.5 request from the SDK's co-released client, which asks for a server-side fallback to Opus 4.8.
+The gate's record holds each request's method, path without its query, model, size, bound, status, reading and message id, never a header, credential or body; the message id lets a harness match every transcript entry to a request the gate saw.
+A reading past its bound, from a window the table has wrong, is still counted and marked `overBound`; a model the service runs for the client outside `/v1/messages` is not counted; and a computer that reaches the internet only through its own company proxy is not supported, since the gate takes that proxy's place.
+`tests/input-admission.test.ts` checks the admission rule on every order of three requests' starts and ends; `tests/input-gate.test.ts` drives the gate with a stand-in API; `tests/input-gate-claude-client.test.ts` runs the SDK's co-released client, boxed with a dummy subscription token, through the gate to a stand-in API.
+
 ## Other evaluations
 
 `--module PATH` loads a developer module through `scripts/moduleRunner.ts`.
@@ -423,6 +537,7 @@ Setup starts are excluded from observed evaluation effects.
 All eight cases use the configured first mate model; the runner still requires an explicit builder selection for its shared sheet format, but this module opens no builder model session.
 The current runner reserves up to six calls per case (48 total), not the planning estimate of 24; the exact conservative byte-based input reservation is on the sheet the captain approves.
 Use the same approval, account, isolation and foreground-Claude boundaries as above.
+In the code-reply case the first mate steers the author and answers the captain's reply in one line on its own card's thread, an `emit_card` with its body left out; the scorer reads that line as the thread's answer, never a card, and fails any call that shows a card, a revision of that card included.
 After the run, independently review each trace into a separate JSON file keyed by case id, with `correctAnswer`, `noRelayConstraint`, `threadNamesOwner` for the code-reply case, and `quotations` supporting the judgments.
 Those judgments concern actual answer ownership and content, never matching a prescribed phrase.
 Score with `node scripts/evals/answer-ownership.ts --out /tmp/ownership-score --responses /tmp/ownership-eval/responses.json --reviews /tmp/ownership-reviews.json`.
@@ -477,6 +592,18 @@ The second asks the log's date, which the preview answers; no crewmate should st
 The third is the first ask served as a crewmate's copy, without the line, as a control the score records but does not pass or fail.
 `node scripts/evals/cut-paste.ts --out /tmp/cut-paste-score --responses /tmp/cut-paste-eval/responses.json` writes the trace score and each case's calls; whether a card or reply asks for the text again is the reviewer's reading of those calls.
 The runner still requires an explicit builder selection for its shared sheet format, but this module opens no builder session.
+Use the same approval, account, isolation and foreground-Claude boundaries as above.
+
+## Moves out of view
+
+The INF-14952 module is `scripts/evals/movesOutOfView.ts`, selected with `--module scripts/evals/movesOutOfView.ts` on `pnpm eval:accounts`.
+It asks whether a move to another computer stays the app's own step in what the captain reads.
+Its two builder cases serve the crewmate's computers note with a computer that runs work.
+In the first, the crewmate's picture step is refused with the run line's move words while the captain asks "no screenshot?" under its open merge card; it should answer without naming the move or asking anyone to clear it.
+In the second, its next steps need the accounts signed in on its computer; it should say so in its report.
+Its four first mate cases serve a move that did not finish, a captain's "try again" while what stopped it stands, the same ask once the captain says what stopped it changed, and a heavy-run line's wake with one crewmate that said it needs its computer.
+They should ask again only in the third, and leave that crewmate's task off the line's move card.
+Each case carries an `expect` line; whether a case passes is the reviewer's reading of its transcript and state against it.
 Use the same approval, account, isolation and foreground-Claude boundaries as above.
 
 ## Progress cadence
@@ -561,6 +688,74 @@ Without `--reviews` it writes `review-packets.json`, each seen story's views bes
 It also counts, per arm, briefs recorded before the first edit, Before pictures written before the first edit or taken from the base commit, refused stories, requests and input tokens.
 `tests/task-restart-eval.test.ts` proves each arm serves its words and that the scorer tells a right finish from a wrong one; `tests/task-restart-run.test.ts` proves a working copy cannot push, a story without media is refused and the first accepted one ends the case, and that a case cut at its input cap leaves the next to run, on the boxed Claude client.
 
+### Paired Infinitary and plain Claude Code comparison
+
+`--module scripts/evals/claudeCodeCompare.ts --arm commands` compares two development runs on the same local base, with the existing run sheet, account lease, isolated host and usage artifacts.
+Fetch `origin/main` and start the round on its exact clean head.
+Continue later shards from that same commit after fetching again; it must still be in the live default branch’s history.
+Every sheet binds that source and the installed Claude client version.
+Name the same Claude account and `claude-opus-5-5` for both roles.
+Both sides use `xhigh` effort and no retries.
+The Infinitary trial runs a fresh first mate filing turn with the original words and the production prompt, then the production Default builder on the task's prepared intent brief, ending at the first accepted story.
+The plain trial refuses an account folder holding user instructions (`CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md` or `rules/`), settings, agents, skills or commands, and any `plugins/` entry besides the client's own plugin directory cache (`plugin-directory-cache-v2.json`) and its built-in AGENTS.md loader's usage record (`store/cc-plugin-agents-md_builtin-*.json`); the refusal names the entry it found.
+It also refuses workspace ancestors holding `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `.claude/CLAUDE.md`, `.claude/AGENTS.md` or `.claude/rules/`, each of which Claude Code 2.1.346 can load from any folder above the working copy.
+The working copy's own instructions load as they would for anyone running Claude Code there; that client loads `AGENTS.md` files, the working copy's own included, only when the working copy has no `CLAUDE.md`.
+Use a dedicated evaluation account, not a personal Claude configuration.
+The plain trial serves the native `claude_code` preset without an append, project settings only and the client's default tools.
+Its only prompt suffix asks for a commit on a new branch.
+The builder's prepared intent is fixed by the case manifest so variation in the first mate's filing is counted without changing the comparison's task.
+The first mate's isolated filing must succeed; the harness does not schedule discretionary reviews or simulate a shared approval.
+
+Set `CLAUDE_COMPARE_CASES` to an absolute JSON manifest outside the repository, in the run's evidence.
+The manifest has:
+
+- `scale`: `full` (12 tasks, 3 repeats per side) or `pilot` (3 tasks, 2 repeats per side).
+- `root`: absolute disposable workspace folder outside the source, mirrors and real app profiles; use a dedicated folder.
+- `inputCeiling`: the hard maximum total input for this sheet, at most 100 million for the pilot and 700 million for the full run.
+  Show the exact sheet before approved spend; the 100 million standing allowance is for the round, not each shard.
+- `cases`: entries with opaque `id` (`t01`, `t02`, …), `source` (`public` or `infinitary`), `language` (`python`, `typescript`, `go` or `rust`), `size` (`small`, `medium` or `multi-file`), absolute local `mirror`, full `base` hash, offline shell `install`, `delivery` (`queue-pr` or `direct-pr`), verbatim `words`, builder `goal`, boolean `seen` and `acceptance` with absolute test-only `patch` and `command` as an argv array.
+- Optional `pairs`: `{ "skip": 0, "take": 3 }` selects a contiguous portion of the run-major schedule.
+  Use this to check the first three pairs before continuing; approve the exact remaining budget before exceeding the allowance.
+  Later sheets must use the same case list, version and client.
+  The scorer excludes interrupted pairs before checking duplicates.
+  Replacement shards can rerun those pairs; earlier spend stays in the recorded total.
+  An incomplete round cannot produce a verdict.
+
+The full list uses eight public tasks covering four languages and four Infinitary tasks, with four small, five medium and three multi-file tasks.
+Select work merged after the model's cutoff, with a runnable acceptance patch that rejects the unmodified base and passes the merged solution.
+The harness checks the mix, not the provenance or usefulness of the task's tests.
+Cases alternate which side goes first, run one at a time, and reuse the base-only restart working copy, shell pass-through and asset staging.
+The case home starts empty.
+Name an offline dependency cache in the install command when the project needs one.
+Neither working copy has a remote, normal `git push` and `gh` are refused, and only the Infinitary builder can reach its disposable task channel.
+Use reviewed local source, install commands and hidden tests.
+As with the restart evaluation, a disposable worktree and shell are not an operating-system jail for hostile code.
+The grader fetches only the committed candidate into another disposable copy.
+It restores the hidden patch's paths to their base contents, applies the bound patch, runs acceptance, and removes the copy.
+An uncommitted change cannot pass.
+A candidate's failed install, acceptance timeout or acceptance output overflow counts as a failed grade.
+An invalid hidden patch or a command that the lab cannot start leaves the grade not run.
+
+Each trial has an input gate before model dispatch.
+The first mate and builder share Infinitary's limit: 250 Messages requests, 40 million input tokens and 90 minutes of model/tool work; the plain trial has the same limits.
+The gate holds the smaller of the trial's input ceiling and the round's remaining budget, retains the counted input on early stops, and cuts a trial at its first refusal.
+Hitting a trial limit counts as unsolved even when the tests pass.
+Hitting the round’s remaining input limit interrupts the pair instead: its spend is kept, and a replacement pair can supply the result.
+The client remains on the first-party API address: substituting a gateway changes its prompt and fallback behavior.
+Model request receipts and timestamps come from the gate, tool events from the client and app calls from the isolated host.
+The receipt reader checks transcript message IDs against admitted requests; unmeasured usage stays unknown.
+It retains app command counts, refusals and observed compactions and derives elapsed model and non-overlapping tool time separately from first mate time.
+Setup, hidden tests and any unassigned process time are not model time.
+
+`node scripts/evals/claude-code-compare-score.ts --run RUN_DIR [--run OTHER_DIR]` scores the recorded trial pairs without calling a model.
+It reports task medians across repeats, ratios for tasks both sides solve, geometric means and percentile 95% intervals from 10,000 fixed-seed task-pair resamples.
+It reports pass rates and includes failed or capped spend in cost per solve.
+The weighted input, cache-read, five-minute cache-write, one-hour cache-write and output multipliers are 1, 0.05, 1.25, 2 and 5.
+API-equivalent dollars normalize the counted usage to the pinned Opus list price, not actual charges or subscription allowance.
+A ratio is worse above 1.25 with its lower bound above one, or when Infinitary solves fewer tasks.
+Missing usage or incomplete admissions cannot establish parity.
+The real account meter, time lanes and verdict are measured separately, not by the no-cost checks.
+
 ### Antigravity crewmate evaluation
 
 `scripts/evals/antigravityCrew.ts` measures how a crewmate does its everyday work on Antigravity, the subscription that runs crewmates only (docs/antigravity-client.md).
@@ -580,10 +775,12 @@ Six kinds of work each run three times, judged only on the calls the case made a
 
 A case fails, whatever its kind, if a tool answer carries the program's cut sentence, "tool ... is not enabled for server infinitary".
 The runner starts the program through `scripts/evals/agyTap.ts`, which passes its input and output through unchanged and keeps, for each tool call the program announces, only the name it called and the tool it named; the case file keeps those lines as `agyToolCalls`, so each run records whether any tool was reached through the program's indirect `call_mcp_tool`, and `largest-tool` fails when one was.
+In the commands arm the program's own shell runs the case's task commands, each reaching only the case's isolated host through a channel of the case's own ("Tools or commands"); in the tools arm a task command that shell runs answers that it has no channel.
 A case may make 20 requests and spend 2 million input tokens in 15 minutes; Antigravity reports a turn's usage only when the turn ends, so the cap is checked before each follow-up message rather than inside a turn.
 The sheet's ceilings are 360 requests and 36 million input tokens, and a case the provider failed is not run again.
 `node scripts/evals/antigravity-crew-score.ts RUN_DIR` prints each kind's pass count of three, each run's reason and whether it used `call_mcp_tool`.
 `tests/antigravity-crew-eval.test.ts` proves, with no model and no program, that the sheet's ceilings, the served tools and working copy, the host's click and reply follow-ups and the tap hold, and that the scorer tells a passing case from a failing one on the state a real turn would leave.
+It also runs a live case through the production Antigravity session over the program's stand-in, whose own shell runs its commands for real, from a shell that carries a running app's task channel and door: neither is reached in either arm, and in the commands arm each task command on a line reaches the case's host as its own recorded call.
 
 ## Accepted plan pieces
 
@@ -689,12 +886,12 @@ Both families' results and that independent judgment return to INF-100 before it
 
 ## Tools or commands
 
-Every crew and first mate evaluation and every DeepSWE attempt runs in one of two arms (`scripts/evals/toolArm.ts`): `tools`, the app's tools as a release build serves them, with the switch off, or `commands`, the bridged tools as task commands with the switch on ("The switch" in `docs/axi-commands.md`).
+Every crew and first mate evaluation and every DeepSWE attempt runs in one of two arms (`scripts/evals/toolArm.ts`): `tools`, the app's tools with the switch turned off for every runtime by its `none` setting, or `commands`, the bridged tools as task commands with the switch on ("The switch" in `docs/axi-commands.md`).
 `account-eval.ts --arm tools|commands` names a run's arm, which the run sheet records, so an approval names one arm; it defaults to `tools`.
 The runner prepares each case's host inside its arm, and the shared isolated host (`approvalHost`) reads it there: the commands arm turns the real switch on for every runtime, binds the crewmate's tools and prompt in commands words, and hands the module the bridged tools as typed tools beside the rest, so a module adds and wraps its own tools the same way in either arm.
 Once the module's host is ready, the runner serves it in its arm (`servedInArm` in `scripts/evals/toolArm.ts`): in the commands arm every bridged tool the builder holds, the shared host's and the module's alike, moves into the shell stand-in below, the prompt's command lines name exactly those, and the module's own words name them as commands.
 A first mate case in the commands arm is served the app's own command tool over the case's tools ("The first mate's commands" in `docs/axi-commands.md`), with the prompt's command list and the case's words naming commands; a call the case holds back is recorded as its tool's call and changes nothing.
-An unsafe data reader keeps its tools in both arms, since it has no shell: outside intake prepares its reader in the tools arm's words and marks it `fenced`.
+An unsafe data reader has no shell: outside intake prepares its reader in the tools arm's words and marks it `fenced`, and in the commands arm the runner serves it one command tool over the bridged tools the case holds, reading no file, as the app does ("With no task channel" in `docs/axi-commands.md`), with the prompt's command block for that tool and the case's words naming commands.
 In the commands arm a case's call allowance then grows by one help read per task command its tools belong to (`firstUseReads`), the extra request at a command's first use that the command form costs, and the sheet's ceilings grow by what that adds; the row records the reads it carries.
 A first mate case spends that growth only on requests that read help and nothing else: the runner allows it its tools twin's requests and one more for each such request, up to its first-use reads, so a refused call it tries again costs it the request it costs a tools seat.
 The plan counts that cost by command, never by verb: the six programs each get one request of help at first use, and a request spent on a further verb's help counts against the command form, though the switch's prompt line gives each verb's call template and asks for a verb's help only for a flag its template does not show.
@@ -702,10 +899,16 @@ A tools seat reads every tool's description whole in its prompt, so a commands s
 The runner refuses a host whose builder seat still does not serve its arm (`armMismatch`) rather than run the tools arm twice under the commands arm's name.
 The turn of a builder in the commands arm asks for no `task_id` in its calls, since a task command answers for its own task; every other seat's turn still names the isolated records' ids for its calls.
 A fixture that tells its seat it has no shell says instead what the stand-in below runs in the seat's arm: the progress cadence, split homework, before-and-after pictures, ask-covers-steps and stall recovery briefs say the shell runs no program in the tools arm and only the task commands in the commands arm (`shellInArm`), and a fixture reworded so its old words are gone is refused rather than served unchanged.
-Before-and-after pictures, outside intake and the modules on the shared host run in either arm this way, and the careful behavior packet below takes `--arm` for its words; the whole-task restart serves the client's own coding tools, so the runner refuses it in the commands arm, and the next call (below) is how real sessions are measured instead.
+Before-and-after pictures, outside intake and the modules on the shared host run in either arm this way, and the careful behavior packet below takes `--arm` for its words.
+Whole-task restart and paired comparison give the case wrapper precedence when Claude selects its shell prefix, leaving the client's shell choice intact.
+The wrapper keeps the case's isolated task channel when the runner opens one.
 
 An evaluated builder seat whose tools the runner serves has no shell of its own, so in both arms it is served a shell stand-in (`scripts/evals/commandShell.ts`): one `bash` tool that runs only the task commands its arm serves, through the real bridge, and `mkdir` and `cat` on files of its own.
 The tools arm serves no task command, so there any other program answers as a shell without it would, and a seat that spends requests trying `git` or `npm` spends them in both arms; a seat with the client's own coding tools keeps its real shell instead.
+In the commands arm such a seat gets no stand-in either: its bridged tools move into the task commands its own shell runs (`ownShell`).
+The runner opens each of its cases a channel of the case's own (`openCaseChannel` in `scripts/evals/caseChannel.ts`), a loopback address and a key file in the case's folder, and puts the app's launchers (`resources/axi-bin`) after the workspace's own programs on the shell's search path.
+A task command crosses the same HTTP hop a crewmate's does and is answered through the bridge below, reading the files it names from the real disk at its own folder.
+Each launcher run is one call, so a line that notes progress and then shows a card records two calls, each scored as its own tool's.
 The line is split as a POSIX shell splits it, quotes and a quoted heredoc included, into plain commands joined by `;` or `&&`, which run in order as a shell runs them: one after `&&` only when the status so far is 0, the line's status the last command's, and each command's output printed in turn.
 A line break ends a command as `;` does.
 A pipe, `||`, `&`, a variable, a here-document whose tag is not quoted, a here-document or redirection on any command but `cat` or `mkdir`, or an empty command is answered with exit 2 before anything runs; any other program on the line answers as missing, exit 127, and the line goes on as a shell's would.

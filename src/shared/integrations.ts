@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { useOnSchema } from "./accountUseOn";
 import {
   hostOfServerIntegration,
   isServerIntegration,
@@ -73,6 +74,13 @@ export const INTEGRATION_KIND_NAMES: Record<IntegrationKind, string> = {
 export const integrationEffectSchema = z.enum(["reads", "changes", "sends"]);
 export type IntegrationEffect = z.infer<typeof integrationEffectSchema>;
 
+/**
+ * The effects a group press may set to Always allowed: a send reaches
+ * other people and cannot be taken back, so its group offers Asks you only.
+ */
+export const integrationGroupEffectSchema = z.enum(["reads", "changes"]);
+export type IntegrationGroupEffect = z.infer<typeof integrationGroupEffectSchema>;
+
 /** A connection action asks until the captain chooses Always allow (INF-950). */
 export const integrationRuleSchema = z.enum(["allow", "ask", "never"]);
 export type IntegrationRule = z.infer<typeof integrationRuleSchema>;
@@ -120,6 +128,11 @@ export const integrationActionViewSchema = z
      * (docs/managed-policy.md): every call is refused. Absent otherwise.
      */
     blocked: z.literal(true).optional(),
+    /**
+     * The place marks it destructive (MCP's `destructiveHint`): no group
+     * press sets it and no group rule covers it. Absent otherwise.
+     */
+    destructive: z.literal(true).optional(),
   })
   .strict();
 export type IntegrationActionView = z.infer<typeof integrationActionViewSchema>;
@@ -437,9 +450,53 @@ export const integrationViewSchema = z
      * Absent where nobody but Infinitary asks.
      */
     asker: z.string().min(1).max(64).optional(),
+    /**
+     * X refused its last call for spent credits: Settings names X's billing
+     * page on the row until a call goes through (`x-integration` change).
+     */
+    outOfCredits: z.literal(true).optional(),
+    /**
+     * The effects whose group line the captain set to Always allowed, so a
+     * tool the place adds later takes that rule (docs/integrations.md,
+     * "Group rules"). Present, even empty, only from a home that takes the
+     * group press (`integration-group-rules` change); a view draws group
+     * lines only where it is.
+     */
+    groupRules: z.array(integrationGroupEffectSchema).optional(),
+    /**
+     * The row takes Use on, so Settings offers it; a code host's row and a
+     * row from a home older than the `integration-use-on` change never do,
+     * and such a home refuses the setting.
+     */
+    takesUseOn: z.literal(true).optional(),
+    /**
+     * Use on (docs/integrations.md, "Use on"): the projects whose work may
+     * reach it, by id; absent is All projects. A code host's row never has
+     * one (`integrationTakesUseOn`). Absent from a home older than the
+     * `integration-use-on` change.
+     */
+    useOn: useOnSchema.optional(),
+    /**
+     * The app could not read which projects may use it, so it serves no
+     * work until Use on is saved again; absent otherwise.
+     */
+    useOnUnread: z.literal(true).optional(),
+    /** Another row reaches the same service (docs/integrations.md, "Several accounts"). */
+    several: z.literal(true).optional(),
   })
   .strict();
 export type IntegrationView = z.infer<typeof integrationViewSchema>;
+
+/**
+ * Whether a connection of this kind takes Use on: every kind but a code
+ * host's, whose sign-in is where its projects live, so a limit would cut a
+ * project off from its own repository, and the inbox, whose rule has no
+ * project and which the plan leaves untouched (INF-14501's approved plan,
+ * part 4).
+ */
+export function integrationTakesUseOn(kind: IntegrationKind): boolean {
+  return kind !== "github" && kind !== "inbox" && !isServerIntegration(kind);
+}
 
 export const integrationsViewSchema = z
   .object({
@@ -483,16 +540,32 @@ export const integrationsViewSchema = z
       .optional(),
     /**
      * A sign-in waiting for the person's browser that said which page it
-     * opened (an MCP server's): the name it is for, its attempt and the
-     * page's address. An older home names no attempt.
+     * opened (an MCP server's): the name it is for, its attempt, the page's
+     * address, and the host the person's own app's code and secret go to
+     * when it is not the page's (`mcp-own-app-token-host`). An older home
+     * names no attempt and no such host.
      */
     signingIn: z
       .object({
         name: integrationNameSchema,
         attempt: integrationSignInAttemptSchema.optional(),
         page: z.string().min(1).max(8192),
+        tokenHost: z.string().min(1).max(8192).optional(),
       })
       .strict()
+      .optional(),
+    /**
+     * A sign-in on a row that came back as another account (Google's): the
+     * row stays as it was, and the person adds `account` as a row of its
+     * own or lets it go (`inf:integrations:other-account`). Left out for a
+     * view that does not list `google-accounts`.
+     */
+    otherAccount: z
+      .strictObject({
+        kind: integrationKindSchema,
+        connection: integrationIdSchema,
+        account: z.string().min(1).max(320),
+      })
       .optional(),
   })
   .strict();
@@ -561,6 +634,24 @@ export const integrationPlacesViewSchema = z
           .strict(),
       )
       .max(1024),
+    /**
+     * Each project whose directions heard from the captain can let a
+     * crewmate's outside write go when it names one, and `everywhere` for
+     * those said for every project, with how many (INF-8232 part 3). Absent
+     * from a home without them (`integration-places-directions.md`).
+     */
+    directions: z
+      .array(
+        z
+          .object({
+            scope: z.string().min(1).max(64),
+            name: z.string().max(1024),
+            count: z.number().int().positive(),
+          })
+          .strict(),
+      )
+      .max(1024)
+      .optional(),
   })
   .strict();
 export type IntegrationPlacesView = z.infer<typeof integrationPlacesViewSchema>;
@@ -577,6 +668,8 @@ export const integrationSettingsPatchSchema = z
     name: integrationNameSchema.nullable().optional(),
     paused: z.boolean().optional(),
     actions: z.record(integrationActionNameSchema, z.boolean()).optional(),
+    /** Use on: the projects whose work may reach it, or null for All projects. */
+    useOn: useOnSchema.nullable().optional(),
   })
   .strict();
 export type IntegrationSettingsPatch = z.infer<typeof integrationSettingsPatchSchema>;
@@ -637,6 +730,18 @@ export const integrationOwnAppSchema = z
 export type IntegrationOwnApp = z.infer<typeof integrationOwnAppSchema>;
 
 /**
+ * The app another row of the same server already signed in with, named by
+ * that row's id, whose ID and kept secret a new sign-in uses again, so a
+ * second account needs no app pasted again (the `x-integration` contract
+ * change).
+ */
+export const integrationKeptAppSchema = z.object({ keptFrom: integrationIdSchema }).strict();
+export type IntegrationKeptApp = z.infer<typeof integrationKeptAppSchema>;
+
+/** The app a sign-in uses: one the person typed, or one another row already keeps. */
+export type IntegrationAppChoice = IntegrationOwnApp | IntegrationKeptApp;
+
+/**
  * How Settings adds an MCP server: `signIn` lets a server that asks for a
  * sign-in open it in the person's browser, under the window's own
  * `attempt` when it names one (the `integration-sign-in-attempts` contract
@@ -647,7 +752,7 @@ export const integrationAddHowSchema = z
   .object({
     signIn: z.literal(true),
     attempt: integrationSignInAttemptSchema.optional(),
-    app: integrationOwnAppSchema.optional(),
+    app: z.union([integrationOwnAppSchema, integrationKeptAppSchema]).optional(),
   })
   .strict();
 export type IntegrationAddHow = z.infer<typeof integrationAddHowSchema>;
@@ -1019,6 +1124,19 @@ export const integrationSignInConsentSchema = z
   .strict();
 export type IntegrationSignInConsent = z.infer<typeof integrationSignInConsentSchema>;
 
+/**
+ * Which account a sign-in or a client file is for, on a kind that takes
+ * several (Google's; the `google-accounts` contract change): a signed-in
+ * row's own, by its id, or a new account. Without one, the kind's first
+ * account while it is signed in, otherwise a new one: what a view from
+ * before several accounts means.
+ */
+export const integrationSignInTargetSchema = z.union([
+  z.strictObject({ connection: integrationIdSchema }),
+  z.strictObject({ add: z.literal(true) }),
+]);
+export type IntegrationSignInTarget = z.infer<typeof integrationSignInTargetSchema>;
+
 /** What the notice's accept sends with the sign-in. */
 export const NOTICE_ACCEPTED: IntegrationSignInConsent = { noticeAccepted: true };
 
@@ -1126,6 +1244,10 @@ export const INTEGRATION_ASK_WORDS = {
   /** What Screen approval requests adds to those lines while it is on (INF-7339 piece 6). */
   get stillScreened() {
     return m.integrationsAskStillScreened();
+  },
+  /** Why a card asked under Ask first offers Only this time alone (`IntegrationAsk.once`). */
+  get askFirst() {
+    return m.integrationsAskFirstLine();
   },
 };
 
@@ -1264,7 +1386,7 @@ export function integrationApprovalsButtonLines(
       : [
           {
             choice: "task" as const,
-            words: `The same, and later calls for ${covers} run without asking until the task closes.`,
+            words: `The same, and later calls for ${covers} run without asking for this task and any task that takes over its work.`,
           },
         ]),
     {

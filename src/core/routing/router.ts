@@ -1,4 +1,10 @@
-import { findNamedOffering, offeringKey, type Slot, slotSchema } from "@shared/modelSlots";
+import {
+  findNamedOffering,
+  offeringKey,
+  type ReasoningChoice,
+  type Slot,
+  slotSchema,
+} from "@shared/modelSlots";
 import { providerFencesReaders } from "@shared/providers";
 import {
   type CatalogModelView,
@@ -280,6 +286,11 @@ export class Router {
     return this.options.slots?.reasoningChoice(ref, slot);
   }
 
+  /** The reasoning a session on `ref` asked for `requested` opens at (`ModelSlots.servedReasoning`). */
+  servedReasoning(ref: PiModelRef, requested: ReasoningChoice, quick: boolean) {
+    return this.options.slots?.servedReasoning(ref, requested, quick);
+  }
+
   /**
    * The tier comes from the work-shape policy (S2, `./policy.ts`), never
    * from a judgment: `shape` is what the host established about the work
@@ -500,7 +511,8 @@ export class Router {
       available,
       ...(routable ? { slotted: routable.models, slotNote: routable.note } : {}),
       ...(unowned ? { unowned } : {}),
-      pins: kept(askPin ? [askPin, ...pins] : pins),
+      ...(askPin && kept([askPin]).length > 0 ? { named: askPin } : {}),
+      pins: kept(pins),
       ...(bucket ? { bucket } : {}),
       ...(this.options.capabilityFor ? { capabilityFor: this.options.capabilityFor } : {}),
       ...(options.avoidProvider ? { avoidProvider: options.avoidProvider } : {}),

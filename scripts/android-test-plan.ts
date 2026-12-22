@@ -48,6 +48,8 @@ export type AndroidPartRow = {
    * with their allowance readings, two projects, recorded usage and four automations (`tests/helpers/phoneSettings.ts`).
    */
   settings?: boolean;
+  /** The part calls the first mate, so the runner starts its home with a live voice model picked (`tests/helpers/phoneCall.ts`). */
+  call?: boolean;
 } & (
   | { devices?: undefined; onlyOn?: undefined }
   | { devices: readonly AndroidTier[]; why: string; onlyOn?: true }
@@ -115,6 +117,10 @@ export const ANDROID_PARTS = [
   { name: "cards-run", test: "com.getinfinitary.app.journeys.CardsRunJourney", iphone: "cards-run" },
   // A card's live reads: it reads the shown card's body through `CardBodyJourney`.
   { name: "cards-reads", test: "com.getinfinitary.app.journeys.CardsReadsJourney", iphone: "cards-reads", owns: [CARD_BODY] },
+  // A card shared from its menu, a vote and a note from its link, and End link: it reads the body's counts through `CardBodyJourney`.
+  { name: "cards-share", test: "com.getinfinitary.app.journeys.CardsShareJourney", iphone: "cards-share", devices: ["tablet"], why: "the Share sheet and From the link open beside the sidebar in the wide layout, and Android's share sheet comes up over it", owns: [CARD_BODY] },
+  // A tap on Copy puts a card's whole block of text to take out on the device's clipboard, read in the app's process.
+  { name: "cards-copy", test: "com.getinfinitary.app.journeys.CardsCopyJourney", iphone: "cards-copy" },
   { name: "cards-place", test: "com.getinfinitary.app.journeys.CardsPlaceJourney", iphone: "cards-place" },
   // A card's place through a turn and a new look, each of which makes Android's window again while the iPhone keeps its
   // own: an Android-only device check.
@@ -134,6 +140,8 @@ export const ANDROID_PARTS = [
   // A choice carrying a note and a photo, and the message box's compose, send and take back, share `TalkJourney` too.
   { name: "cards-carried", test: "com.getinfinitary.app.journeys.CardsCarriedJourney", iphone: "cards-carried", owns: [TALK_JOURNEY] },
   { name: "talk-compose", test: "com.getinfinitary.app.journeys.TalkComposeJourney", iphone: "talk-compose", owns: [TALK_JOURNEY], devices: ["tablet"], why: "the composer sits beside the wide layout's sidebar, and the tablet has its own photo picker" },
+  // A call with the first mate (docs/live-voice.md, "From a phone"), whose home answers with the stand-in voice.
+  { name: "call", test: "com.getinfinitary.app.journeys.CallJourney", iphone: "call", call: true, owns: [TALK_JOURNEY], devices: ["tablet"], why: "the call's row sits in the message box beside the wide layout's sidebar, where the box stays in sight on every tab" },
   { name: "project-filter", test: "com.getinfinitary.app.journeys.ProjectFilterJourney", iphone: "project-filter", devices: ["tablet"], why: "on a tablet Tasks narrow under the focus row beside the wide layout's sidebar" },
   { name: "project-filter-cards", test: "com.getinfinitary.app.journeys.ProjectFilterCardsJourney", iphone: "project-filter-cards" },
   { name: "tasks-rest", test: "com.getinfinitary.app.journeys.TasksRestJourney", iphone: "tasks-rest", devices: ["tablet"], why: "a tablet's wider Tasks list lays out each sub-line and its rows at its own width" },
@@ -205,6 +213,7 @@ export const PHONE_GENERATORS = [
 /** The Android check's own files: a change to one checks the check. */
 export const ANDROID_LANE_FILES = [
   ".github/workflows/android.yml",
+  ".github/workflows/android-release-launch.yml",
   "scripts/android-test-plan.ts",
   "scripts/affected-android.ts",
   "scripts/android-part-times.json",
@@ -218,6 +227,7 @@ export const ANDROID_LANE_FILES = [
   "scripts/android-doze-post.sh",
   "scripts/phone-test-home.ts",
   "scripts/android-alignment.ts",
+  "scripts/android-release-launch.ts",
   "scripts/build-android-tailscale.sh",
   ".github/actions/android-tailscale/action.yml",
 ] as const;

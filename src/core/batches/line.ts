@@ -18,7 +18,7 @@ import {
 } from "@shared/batches";
 import { BATCH_WAITING_WORDS } from "../forge";
 import { type Combined, LEFT_OUT_WORDS } from "./combine";
-import { behindNoteWords, type LineBehind, lineBehind } from "./lineBehind";
+import { behindNoteWords, goesBehind, type LineBehind, lineBehind } from "./lineBehind";
 import {
   awaitedJoins,
   clearMemberRefusal,
@@ -131,6 +131,18 @@ export type Standing =
   | { state: "refused"; reason: string; number?: number; url?: string | null };
 
 /**
+ * The receipt a merged batch left for a task's change at `head`, kept while the task is open
+ * (`pruned`): what that change's own merge reads first, and answers merged from (`standing`).
+ */
+export function receiptAt(
+  record: BatchRecord,
+  taskId: string,
+  head: string,
+): BatchReceipt | undefined {
+  return record.receipts.find((entry) => entry.taskId === taskId && entry.head === head);
+}
+
+/**
  * A change's place at `head`; undefined when the record holds none for that version.
  * `closed` says whether a task closed, merged or not; absent, none has.
  */
@@ -140,7 +152,7 @@ export function standing(
   head: string,
   closed: (taskId: string) => boolean = () => false,
 ): Standing | undefined {
-  const receipt = record.receipts.find((entry) => entry.taskId === taskId && entry.head === head);
+  const receipt = receiptAt(record, taskId, head);
   if (receipt) return { state: "merged", receipt };
   const request = {
     ...(record.open?.number !== undefined ? { number: record.open.number } : {}),
@@ -406,18 +418,33 @@ export function enqueue(record: BatchRecord, rawApproved: BatchChange): BatchRec
   if (heldMember) {
     return {
       ...bound,
-      line: [...bound.line.filter((entry) => entry.taskId !== approved.taskId), approved].sort(
-        (a, b) => a.at - b.at,
-      ),
+      line: [
+        ...bound.line.filter((entry) => entry.taskId !== approved.taskId),
+        withJoinTime(bound.line, approved),
+      ].sort((a, b) => a.at - b.at),
       leftOut: bound.leftOut.filter((entry) => entry.taskId !== approved.taskId),
     };
   }
   const without = withdraw(bound, approved.taskId);
   return {
     ...without,
-    line: [...without.line, approved].sort((a, b) => a.at - b.at),
+    line: [...without.line, withJoinTime(bound.line, approved)].sort((a, b) => a.at - b.at),
     leftOut: without.leftOut.filter((entry) => entry.taskId !== approved.taskId),
   };
+}
+
+/**
+ * The approved change as it takes its place in line: the same version already there never
+ * left, so it keeps when it joined, or that the time is unknown for an entry saved before
+ * that was kept (`BatchChange.admitted`); a new version, or one coming back, joins now.
+ */
+function withJoinTime(line: readonly BatchChange[], approved: BatchChange): BatchChange {
+  const same = line.find(
+    (entry) => entry.taskId === approved.taskId && entry.head === approved.head,
+  );
+  if (!same) return approved;
+  const { admitted: _now, ...change } = approved;
+  return same.admitted === undefined ? change : { ...change, admitted: same.admitted };
 }
 
 /**
@@ -429,8 +456,9 @@ export function enqueue(record: BatchRecord, rawApproved: BatchChange): BatchRec
 export function withdraw(record: BatchRecord, taskId: string): BatchRecord {
   const open = record.open;
   const member = open?.members.some((entry) => entry.taskId === taskId);
-  // A member built on the withdrawn change goes back in line and waits for it.
-  const behind = open?.members.filter((entry) => entry.after === taskId) ?? [];
+  // A member built on the withdrawn change, or stacked on its branch, goes back in line: no batch
+  // carries it without that change's work.
+  const behind = open?.members.filter((entry) => goesBehind(entry, open.members) === taskId) ?? [];
   const leaving = new Set([taskId, ...behind.map((entry) => entry.taskId)]);
   const rs = record.repairSet;
   const nextRs =
@@ -631,8 +659,9 @@ export function carried(
 /**
  * The changes of `changes` whose turn has come, in order (docs/forge.md,
  * "Batches of your own"): a change built on another task's approved
- * version (`after`) comes once that task's change is carried ahead of it,
- * whatever order the approvals came in, or once that task closed; the
+ * version (`after`), or stacked on the branch of another change in
+ * `changes` (`goesBehind`), comes once that task's change is carried ahead
+ * of it, whatever order the approvals came in, or once that task closed; the
  * combine checks it builds on the version that merged, or leaves it out
  * while it carries the work of a task that closed without merging. The
  * rest wait in line, with no left-out note, since nothing is wrong with them.
@@ -659,9 +688,13 @@ function inTurn(
   // A member the line holds at the version that batch carried holds the change. One now at
   // another version has left that batch, so it only orders: the change goes behind it, and
   // ahead of it only when nothing else can go, so a loop through it never stalls the line.
-  const waits = (change: BatchChange) =>
-    (change.after !== undefined && !carriedIds.has(change.after) && !closed(change.after)) ||
-    membersToCome(change).some((member) => heads.get(member.taskId) === member.head);
+  const waits = (change: BatchChange) => {
+    const behind = goesBehind(change, changes);
+    return (
+      (behind !== undefined && !carriedIds.has(behind) && !closed(behind)) ||
+      membersToCome(change).some((member) => heads.get(member.taskId) === member.head)
+    );
+  };
   const behindMoved = (change: BatchChange) => membersToCome(change).length > 0;
   const turn: BatchChange[] = [];
   const taken = new Set<BatchChange>();
@@ -690,8 +723,9 @@ function inTurn(
 
 /**
  * Changes in `line` that each wait only on another change still in that set,
- * matched by version for a carried member and by task for `after`.
- * A member at another version is not a wait. The walk is the note's path.
+ * matched by version for a carried member and by task for the change it goes
+ * behind (`goesBehind`). A member at another version is not a wait. The walk
+ * is the note's path.
  */
 export function lineLoops(line: readonly BatchChange[]): Map<string, LineLoop> {
   const byId = new Map(line.map((change) => [change.taskId, change]));
@@ -703,8 +737,8 @@ export function lineLoops(line: readonly BatchChange[]): Map<string, LineLoop> {
       const held = byId.get(member.taskId);
       if (held && held.head === member.head) targets.push(member.taskId);
     }
-    if (change.after && change.after !== change.taskId && byId.has(change.after))
-      targets.push(change.after);
+    const behind = goesBehind(change, line);
+    if (behind && behind !== change.taskId && byId.has(behind)) targets.push(behind);
     edges.set(change.taskId, targets);
   }
   const stuck = new Set(line.map((change) => change.taskId));
@@ -948,11 +982,13 @@ export function hold(
     ...(sameVersion && existing?.awaits !== undefined ? { awaits: existing.awaits } : {}),
     ...(sameVersion && existing?.passed?.head === next.head ? { passed: existing.passed } : {}),
   };
+  // A held batch is no longer merging: a release starts that wait again (`OpenBatch.merging`).
+  const { merging: _merging, ...rest } = open;
   return {
     record: {
       ...record,
       repairSet,
-      open: { ...open, hold: next, holds: (open.holds ?? 0) + 1 },
+      open: { ...rest, hold: next, holds: (open.holds ?? 0) + 1 },
     },
     fresh: true,
   };
@@ -960,11 +996,12 @@ export function hold(
 
 /**
  * End the open batch's hold, any wait for a fix and any early run with one: its checks run
- * again, or it was combined again. Keeps `passed` and declared fixes in `repairSet`.
+ * again, or it was combined again. Keeps `passed` and declared fixes in `repairSet`. Its wait
+ * to merge (`OpenBatch.merging`) starts again from the next pass that finds it unheld.
  */
 export function release(record: BatchRecord): BatchRecord {
   if (!record.open?.hold) return record;
-  const { hold: _hold, ...open } = record.open;
+  const { hold: _hold, merging: _merging, ...open } = record.open;
   const rs = record.repairSet;
   const repairSet: BatchRepairSet | undefined = rs
     ? (() => {

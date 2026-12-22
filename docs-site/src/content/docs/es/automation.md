@@ -13,7 +13,7 @@ source:
   "#pause-change-or-delete":
     "efd7220e4a5e77e2"
   "#automations-from-a-projects-files":
-    "ae4b4e5a2b0796f5"
+    "b5be092a38a745e0"
   "#when-infinitary-is-closed":
     "75c517d6a88b9a2d"
   "#history":
@@ -23,7 +23,7 @@ source:
   "#notes":
     "5f18c1eb44373f41"
   "#kept-running":
-    "09b619aef95c8a72"
+    "573c0cd70aaa461d"
   "#the-automation-panel":
     "1b9072414d50d0fb"
 title: Automatización
@@ -114,7 +114,7 @@ Una automatización que se repite y que tu primer oficial crea por su cuenta esp
 Un proyecto puede guardar automatizaciones junto a su código, en una carpeta `.infinitary` en la raíz de su repositorio.
 Cada automatización son dos archivos en `.infinitary/rules`: un archivo `.json` con su nombre y cuándo se ejecuta, y un archivo `.md` con su indicación.
 Infinitary los lee de la rama predeterminada del proyecto y los muestra aquí como borradores, que solo se ejecutan cuando los activas.
-Para cambiar una, cambia sus archivos: un cambio que no fusionaste tú espera a **Aplicar** en la página de la automatización.
+Para cambiar una, cambia sus archivos: un cambio que no fusionó Infinitary espera a **Aplicar** en la página de la automatización.
 Consulta [Archivos del proyecto](/es/project-files/#automations) para ver un ejemplo, cada horario y sus límites.
 
 ## Cuando Infinitary está cerrado {#when-infinitary-is-closed}
@@ -163,7 +163,7 @@ Son consejos, nunca instrucciones.
 
 ## Sigue en marcha {#kept-running}
 
-Debajo de la lista, **Sigue en marcha** muestra los trabajos que un tripulante configuró a petición tuya y que siguen en marcha después de que su tarea se cerró.
+Debajo de la lista, **Sigue en marcha** muestra los trabajos que un tripulante configuró a petición tuya y que siguen en marcha después de que su tarea se cerró o pasó a otra computadora.
 **Comprobar** mira si un trabajo sigue en marcha, y **Quitar** lo retira.
 
 ## El panel Automatización {#the-automation-panel}

@@ -30,11 +30,14 @@ import { homeFinder } from "../devices/findHome";
 import { JoinedHome } from "../devices/joinedHome";
 import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
+import type { AwakePort } from "../placed/stayAwake";
 import { hostPlatform } from "../platform";
 import { readLocalYes } from "../policy/localYes";
 import { askDoor } from "../policy/localYesDoor";
 import { createManagedPolicy, type ManagedPolicyOwner } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
+import { policyChangeRecordPath } from "../policy/policyChangeRecord";
+import { appCommandFolders } from "../secrets/commandFolders";
 import type { StandbyLockHost } from "../standby/lock";
 import { readStandIns } from "../standIns";
 import { createClientTailscaleDialer, isTailscaleEnabledInDir } from "../tailscale/clientDialer";
@@ -96,7 +99,7 @@ export type CliContext = Pick<
   HostCapabilities,
   "mediaProbe" | "typefaceProbe" | "resourceMemory" | "diskDiscovery" | "setAsideProcess"
 > &
-  Partial<Pick<HostCapabilities, "keychain" | "processesGone">> & {
+  Partial<Pick<HostCapabilities, "keychain" | "processesGone" | "someoneUsing">> & {
     /** The desktop notification that asks for the yes at this computer (docs/managed-policy.md, "A yes on this computer"). */
     notifications?: Pick<HostCapabilities["notifications"], "ask">;
     source?: import("../selfSource/resolve").SelfSourceReader;
@@ -108,7 +111,7 @@ export type CliContext = Pick<
     /** Where its data lives, and whether it runs from a packaged app. */
     place: HelperPlace;
     /** The app's own git helper, which every git it starts answers a host's sign-in with. */
-    gitAskpass?: string;
+    gitHelper?: string;
     /** The app's own automatic fseventsd restart program, on a Mac (`placed/fseventsdAutoRestart.ts`). */
     fseventsdHelper?: string;
     /**
@@ -119,6 +122,8 @@ export type CliContext = Pick<
     appGit?: BundledGitApp;
     /** This computer's own lock for the secrets kept with its copy (`HelperOptions.standbyLock`). */
     standbyLock?: StandbyLockHost;
+    /** This computer's own way to stay awake while work runs there (`StartHelperOptions.awake`). */
+    awake?: AwakePort;
     /**
      * This computer's browser engine, the process a task's command runs in
      * and the launcher's folder: its tasks' own browsers run here
@@ -358,6 +363,7 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
     return runCommand(args, context);
   const owner = await createManagedPolicy({
     env: context.env,
+    changes: policyChangeRecordPath(context.place.dataDir),
     standIns: readStandIns(context.place.packaged, context.env),
     address: {
       folder: join(context.place.dataDir, POLICY_ADDRESS_FOLDER),
@@ -756,13 +762,16 @@ async function runCommand(
         ...(context.source ? { source: context.source } : {}),
         ...(verifier ? { verifier } : {}),
         background: inBackground ? { context: inBackground, env: context.backgroundEnv } : null,
-        ...(context.gitAskpass ? { gitAskpass: context.gitAskpass } : {}),
+        ...(context.gitHelper ? { gitHelper: context.gitHelper } : {}),
         ...(context.fseventsdHelper ? { fseventsdHelper: context.fseventsdHelper } : {}),
+        ...(context.appGit ? { commandFolders: appCommandFolders(context.appGit) } : {}),
         ...(context.keychain ? { keychain: context.keychain } : {}),
         ...(context.standbyLock ? { standbyLock: context.standbyLock } : {}),
+        ...(context.awake ? { awake: context.awake } : {}),
         ...(context.mediaProbe ? { mediaProbe: context.mediaProbe } : {}),
         ...(context.typefaceProbe ? { typefaceProbe: context.typefaceProbe } : {}),
         ...(context.resourceMemory ? { resourceMemory: context.resourceMemory } : {}),
+        ...(context.someoneUsing ? { someoneUsing: context.someoneUsing } : {}),
         ...(context.browser
           ? { browser: { ...context.browser, ...browserLookup(place.packaged) } }
           : {}),

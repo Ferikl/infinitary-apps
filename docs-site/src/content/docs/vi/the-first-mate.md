@@ -14,12 +14,14 @@ source:
     "87bff9dba19626ee"
   "#talk-instead-of-typing":
     "3adc744187b46873"
+  "#call-your-first-mate":
+    "d48caadd371bf438"
   "#answer-it-on-a-card":
     "677d2fa50dbf1d37"
   "#the-whole-conversation":
     "4b139bdd46dd4da0"
   "#choosing-its-model":
-    "72df05391e84e110"
+    "1c170c380fa1cb10"
   "#keep-its-computer-on":
     "08c683de7b7b2fe4"
 title: Thuyền phó
@@ -100,6 +102,38 @@ Những gì bạn nói được chuyển thành chữ ngay trên máy tính củ
 Bạn có thể nói lâu bao nhiêu tùy ý: khoảng mỗi hai phút, những lời đã nói được đưa vào tin nhắn trong khi Infinitary vẫn tiếp tục nghe. Sau 20 phút, nó ngừng nghe, giữ lại mọi lời và báo điều đó dưới ô tin nhắn; lần nhấn phím bạn định dùng để dừng sẽ không bắt đầu gì mới.
 Để đổi phím, hoặc tắt đọc chính tả, hãy dùng **Đọc chính tả** trong [Cài đặt → Chung](/vi/settings/#general).
 
+### Gọi thuyền phó của bạn {#call-your-first-mate}
+
+Trong cuộc gọi, bạn nói chuyện thành tiếng với thuyền phó của bạn, và thuyền phó trả lời thành tiếng.
+Thuyền phó biết thẻ nào đang ở trước mặt bạn và làm những gì bạn yêu cầu, như với một tin nhắn gõ.
+Trong cuộc gọi, thuyền phó còn chuyển giữa các thẻ ngay khi bạn yêu cầu: thẻ tiếp theo, thẻ trước hoặc thẻ mới tiếp theo, một thẻ theo tiêu đề, cuộn thẻ trước mặt, phóng to nó, chuỗi trao đổi của nó và các thẻ con của thẻ tác vụ, đặt thẻ trước mặt sang một bên hoặc đưa mọi thẻ trở lại.
+Nó cũng trả lời thẻ phía trước thay bạn: chọn tùy chọn, gõ vào các ô và ô trả lời, trả lời trong luồng của thẻ, và nhấn nút trong khi đọc tên nút; nút chờ bạn bấm, như hợp nhất, cần bạn đồng ý: thuyền phó làm sáng nút đó, đọc lại cho bạn và hỏi bạn có chắc không, rồi chỉ nhấn khi ngay sau đó bạn nói có.
+Bất cứ điều gì khác xen vào, như một thẻ khác lên phía trước hoặc thẻ thay đổi, sẽ tắt đèn và không nhấn gì cả.
+Một vài nút vẫn phải do chính bạn bấm: luôn cho phép hoặc biến một lần đồng ý thành lâu dài, hợp nhất vượt qua quy tắc của nhánh, một bước bạn chạy trong Terminal, lưu hoặc đưa bí mật vào, và các nút mở Cài đặt.
+Với các mô hình trực tiếp của Gemini và Nova Sonic, vốn không đánh dấu lượt nói của bạn bắt đầu ở đâu, nút chờ bạn bấm vẫn do bạn bấm.
+Trong cuộc gọi từ điện thoại, các nút mở Cài đặt, trao cho bạn trình duyệt của một tác vụ hoặc quyết định một yêu cầu về bí mật sẽ chờ bạn bấm trên máy tính.
+Thẻ bạn gọi theo tiêu đề sẽ ra phía trước dù nó đang ở đâu, kể cả khi bạn đã đặt nó sang một bên hoặc nó hiện bên trong thẻ của một tự động hóa.
+Điều này hoạt động với mọi mô hình giọng nói trực tiếp trừ GPT-Live, vốn chỉ nói chuyện.
+
+Trước tiên, hãy chọn một mô hình giọng nói trực tiếp trong Cài đặt → **Trí tuệ** → **Mô hình** → **Giọng nói trực tiếp**.
+Danh sách gồm các giọng nói mà các đăng nhập của bạn dùng được: Grok Voice với gói đăng ký Grok, các mô hình trực tiếp của Gemini với khóa Gemini bạn thêm tại đó, GPT-Live và GPT-Realtime với một [API tùy chỉnh](/vi/subscriptions-and-quota/#custom-api) dùng khóa OpenAI của bạn tại `https://api.openai.com/v1`, Nova Sonic với tài khoản Amazon Bedrock, và Grok Voice qua OpenRouter.
+Lần đầu bạn chọn một mô hình của mỗi nhà cung cấp, màn hình cho biết những gì được gửi đến nhà cung cấp đó và ai tính phí cuộc gọi.
+Sau đó, mỗi lần chọn sẽ thực hiện một cuộc gọi thử ngắn, và mô hình chỉ được giữ nếu cuộc gọi đó hoạt động.
+**Tắt cuộc gọi** ở cùng chỗ đó sẽ bỏ lựa chọn.
+
+Để gọi, hãy nhấn biểu tượng điện thoại ở cuối ô tin nhắn trống, hoặc nhấn ⌥⌘C (Ctrl+Alt+C trên Linux và Windows).
+Trong lúc gọi:
+
+- Ô tin nhắn có thêm một hàng với **Kết thúc cuộc gọi**, mức âm lượng giọng nói, thời gian cuộc gọi và **Tắt tiếng**, và bạn vẫn có thể gõ.
+- Nhấn nhanh phím đọc chính tả để tắt hoặc bật tiếng; khi đang tắt tiếng, hãy giữ phím đó để nói.
+- Khi Cài đặt hoặc một [thẻ đang phóng to](/vi/cards-and-decisions/#maximizing-a-card) che ô tin nhắn, thanh trên cùng vẫn giữ thời gian cuộc gọi, **Tắt tiếng** và **Kết thúc cuộc gọi**.
+- Những gì bạn đã nói và những gì thuyền phó đáp lại hiển thị phía trên ô tin nhắn, và ở lại trong cuộc trò chuyện dưới dạng chữ; âm thanh không bao giờ được giữ lại.
+
+Nhấn **Kết thúc cuộc gọi**, hoặc nhấn ⌥⌘C lần nữa, để gác máy; Esc không bao giờ kết thúc cuộc gọi.
+Nếu cuộc gọi bị ngắt hoặc không thể bắt đầu, một dòng dưới ô tin nhắn sẽ cho biết lý do, kèm một nút cho bước tiếp theo.
+Ứng dụng iPhone, iPad và Android gọi thuyền phó của bạn theo cùng cách đó, qua máy tính của bạn ([iPhone và iPad](/vi/iphone-and-ipad/#talk-to-your-first-mate)).
+Những gì một cuộc gọi gửi đi, và gửi cho ai, có trong [Những gì rời khỏi máy tính của bạn](/vi/what-leaves-your-computer/#calls-with-your-first-mate).
+
 ### Trả lời trên thẻ {#answer-it-on-a-card}
 
 Đầu thẻ do thuyền phó viết cho biết mô hình nào đã viết phiên bản đó và mức suy luận nếu xác định được.
@@ -135,6 +169,8 @@ Thuyền phó của bạn trả lời qua một trong các gói đăng ký của
 Để chọn mô hình, hãy mở Cài đặt → Trí tuệ và dùng **Mô hình của thuyền phó**.
 **Tự động (từ các gói đăng ký)** để Infinitary chọn từ những gì các gói đăng ký của bạn cung cấp.
 Thay đổi có hiệu lực vào lần tới thuyền phó của bạn rảnh.
+Chuyển giữa hai mô hình của gói đăng ký Claude, hoặc giữa hai gói đăng ký khác của bạn như Codex và GitHub Copilot, vẫn giữ cuộc trò chuyện.
+Chuyển giữa gói đăng ký Claude và một gói đăng ký khác sẽ bắt đầu một cuộc trò chuyện mới tại đó: thuyền phó nhận một bản tóm tắt ngắn về vài lượt gần nhất, và Hoạt động cho biết nó bắt đầu một cuộc trò chuyện mới.
 
 Nếu bạn có hai tài khoản với cùng một nhà cung cấp, hàng đó hiển thị **Mô hình và tài khoản của thuyền phó**, và bạn cũng có thể chọn tài khoản.
 Công việc của thủy thủ đoàn có thể ưu tiên một tài khoản khác: hãy dùng **Ưu tiên cho công việc thủy thủ đoàn** trong menu của tài khoản đó.

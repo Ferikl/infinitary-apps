@@ -13,7 +13,7 @@ source:
   "#pause-change-or-delete":
     "efd7220e4a5e77e2"
   "#automations-from-a-projects-files":
-    "ae4b4e5a2b0796f5"
+    "b5be092a38a745e0"
   "#when-infinitary-is-closed":
     "75c517d6a88b9a2d"
   "#history":
@@ -23,7 +23,7 @@ source:
   "#notes":
     "5f18c1eb44373f41"
   "#kept-running":
-    "09b619aef95c8a72"
+    "573c0cd70aaa461d"
   "#the-automation-panel":
     "1b9072414d50d0fb"
 title: Tự động hóa
@@ -114,7 +114,7 @@ Một tự động hóa lặp lại do thuyền phó tự tạo sẽ chờ dư�
 Một dự án có thể giữ các tự động hóa bên cạnh mã của nó, trong thư mục `.infinitary` ở cấp trên cùng của kho lưu trữ.
 Mỗi tự động hóa là hai tệp trong `.infinitary/rules`: một tệp `.json` chứa tên và thời điểm chạy, và một tệp `.md` chứa yêu cầu của nó.
 Infinitary đọc chúng từ nhánh mặc định của dự án và liệt kê chúng ở đây dưới dạng bản nháp, chỉ chạy khi bạn bật chúng.
-Để thay đổi một tự động hóa, hãy thay đổi các tệp của nó: một thay đổi không do chính bạn gộp sẽ chờ **Áp dụng** trên trang của tự động hóa.
+Để thay đổi một tự động hóa, hãy thay đổi các tệp của nó: một thay đổi không do Infinitary gộp sẽ chờ **Áp dụng** trên trang của tự động hóa.
 Xem [Tệp của dự án](/vi/project-files/#automations) để có một ví dụ, mọi loại lịch và các giới hạn của chúng.
 
 ## Khi Infinitary đang đóng {#when-infinitary-is-closed}
@@ -163,7 +163,7 @@ Chúng là lời khuyên, không bao giờ là chỉ thị.
 
 ## Vẫn đang chạy {#kept-running}
 
-Bên dưới danh sách, **Vẫn đang chạy** hiện các công việc mà một thủy thủ đã thiết lập theo yêu cầu của bạn và vẫn tiếp tục chạy sau khi tác vụ của chúng đóng lại.
+Bên dưới danh sách, **Vẫn đang chạy** hiện các công việc mà một thủy thủ đã thiết lập theo yêu cầu của bạn và vẫn tiếp tục chạy sau khi tác vụ của chúng đóng lại hoặc chuyển sang máy tính khác.
 **Kiểm tra** xem một công việc còn chạy hay không, và **Gỡ bỏ** loại bỏ nó.
 
 ## Bảng Tự động hóa {#the-automation-panel}

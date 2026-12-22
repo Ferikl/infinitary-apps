@@ -130,6 +130,8 @@ export type FirstmateAgentOptions = {
    * available; omitted reads as placed (tests).
    */
   routingRung?: () => RoutingRung;
+  /** Whether Automatic follows a direction's hours now (`readsHours`); omitted reads as it does (tests). */
+  automaticReadsHours?: () => boolean;
   /**
    * Whether a model reads pictures, from its loaded description; undefined
    * when no description is loaded, which counts as reading them, the rule
@@ -184,6 +186,12 @@ export type FirstmateAgentOptions = {
   /** Synchronous acceptance witness; applies to main input and card-thread turns alike. */
   onCaptainTurnAccepted?: () => void;
   correctionCase?: (request: CorrectionCaseRequest) => Promise<unknown>;
+  /**
+   * Hands the first mate's words to a live call as the reply beside message
+   * `askId` (`Calls.say`); whether a spoken request took them. Late-bound:
+   * calls are built after the first mate.
+   */
+  sayOnCall?: (askId: string, words: string) => boolean;
   /** The Firstmate agent's packaged source tree, named for delegated source tasks. */
   selfSourceDir: string;
   selfSourceFacts?: () => import("../selfSource/resolve").SelfSourceFacts;

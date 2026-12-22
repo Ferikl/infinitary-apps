@@ -4,6 +4,7 @@
  * real one over real git, on request), with the helpers its tests share.
  * Each test file that drives a supervisor imports what it needs from here.
  */
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -274,7 +275,11 @@ export type SetupExtras = {
    * "Automatic starts"); nothing asks those computers anything here.
    */
   automatic?: Pick<AutomaticPlacement, "choose">;
+  /** Whether Automatic follows a direction's hours now; absent, not. */
+  automaticReadsHours?: () => boolean;
   reasoningChoice?: import("@core/routing/router").Router["reasoningChoice"];
+  /** The level a session opens at for an asked one; absent, the stand-in router cannot say. */
+  servedReasoning?: import("@core/routing/router").Router["servedReasoning"];
   accounts?: AccountAttachment;
   routedModel?: { provider: string; id: string };
   routeResult?: import("@core/routing/router").RouteResult;
@@ -332,6 +337,10 @@ export type SetupExtras = {
     taskId: string,
   ) => { jobId: string; command: string; startedAt: number } | undefined;
   killJobs?: (taskId: string) => void;
+  /** The purge's holds on folders kept across a quit, over the harness's own database. */
+  purgedFolders?: (
+    db: ReturnType<typeof openInMemoryDatabase>,
+  ) => NonNullable<CrewSupervisorOptions["purgedFolders"]>;
   /** The close's sweep of what a task left running (docs/leftover-programs.md). */
   leftovers?: CrewSupervisorOptions["leftovers"];
   /** The runner that times each part of a task's close (docs/freeze-recorder.md). */
@@ -375,6 +384,8 @@ export type SetupExtras = {
   summaryPoint?: CrewSupervisorOptions["summaryPoint"];
   /** Where the captain's input comes from (docs/devices.md, "Where the captain is"). */
   captainPlaces?: CrewSupervisorOptions["captainPlaces"];
+  /** The captain's time zone a crewmate's turns name; absent, as in most tests, they name none. */
+  captainTimeZone?: CrewSupervisorOptions["captainTimeZone"];
   /** The commit name a crewmate session's shell carries (`workspace/commitName.ts`). */
   commitName?: CrewSupervisorOptions["commitName"];
   /** A panel's held call was answered: the panel hears the choice (`HomeIntegrations`). */
@@ -522,6 +533,10 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
       branch: `fm/task-${taskId}`,
       repoDir: paths.defaultWorkspaceDir,
     })),
+    // A move's rehearsal here refuses nothing, as the stand-in above makes every working copy it is asked for.
+    rehearseMovingWorktree: vi.fn(
+      async () => ({}) as import("@core/workspace/workspaceService").WorktreeRehearsal,
+    ),
     // The branch a computer that runs work is sent, as the stand-in above names it.
     taskBranchName: vi.fn(async (taskId: string) => `fm/task-${taskId}`),
     removeTaskWorktree: vi.fn(async () => {}),
@@ -539,6 +554,11 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     landTaskWork: vi.fn(async () => ({ mode: "fast-forward" as const, into: "main" })),
     taskWorkStatus: vi.fn(async () => ({ dirty: false, unlandedCommits: 0 })),
     ensureDefaultRepo: vi.fn(async () => paths.defaultWorkspaceDir),
+    baseAt: vi.fn(async (_repo: string, ref: string) => ({
+      sha: createHash("sha1").update(ref).digest("hex"),
+      ref,
+      fetch: "none" as const,
+    })),
     installDependencies: vi.fn(async () => ({ outcome: "skipped" as const })),
     listTaskBranches: vi.fn(async () => [] as { branch: string; taskId: string }[]),
     retireTaskBranch: vi.fn(async () => ({ outcome: "removed" as const })),
@@ -606,6 +626,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     (extras.routedModel || extras.routeResult
       ? {
           reasoningChoice: extras.reasoningChoice ?? (() => undefined),
+          ...(extras.servedReasoning ? { servedReasoning: extras.servedReasoning } : {}),
           prepare: preparePolicyOnlyRoute,
           inOrder: orderPolicyOnlyRoute,
           decide: (
@@ -697,6 +718,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.knowledge ? { knowledge: extras.knowledge(repos) } : {}),
     ...(extras.reviewerChooser ? { reviewerChooser: extras.reviewerChooser } : {}),
     ...(router ? { router: router as unknown as import("@core/routing/router").Router } : {}),
+    ...(extras.automaticReadsHours ? { automaticReadsHours: extras.automaticReadsHours } : {}),
     ...(extras.automatic
       ? {
           automaticPlacement: extras.automatic as AutomaticPlacement,
@@ -742,6 +764,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.oldestLineJob ? { oldestLineJob: extras.oldestLineJob } : {}),
     ...(extras.lineRun ? { lineRun: extras.lineRun } : {}),
     ...(extras.killJobs ? { killJobs: extras.killJobs } : {}),
+    ...(extras.purgedFolders ? { purgedFolders: extras.purgedFolders(db) } : {}),
     ...(extras.leftovers ? { leftovers: extras.leftovers } : {}),
     ...(extras.step ? { step: extras.step } : {}),
     ...(extras.mergePullRequest ? { mergePullRequest: extras.mergePullRequest } : {}),
@@ -760,6 +783,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
       : {}),
     ...(extras.sendWriteAsk ? { sendWriteAsk: extras.sendWriteAsk } : {}),
     ...(extras.captainPlaces ? { captainPlaces: extras.captainPlaces } : {}),
+    ...(extras.captainTimeZone ? { captainTimeZone: extras.captainTimeZone } : {}),
     ...(extras.panelAskAnswered ? { panelAskAnswered: extras.panelAskAnswered } : {}),
     ...(extras.checkCi ? { checkCi: extras.checkCi } : {}),
     ...(extras.runbooks ? { runbooks: extras.runbooks } : {}),

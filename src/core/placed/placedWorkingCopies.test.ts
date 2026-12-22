@@ -6,6 +6,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -21,6 +22,7 @@ import {
   commit,
   computerAccount,
   feed,
+  gate,
   gitProject,
   listed,
   MODEL,
@@ -498,6 +500,13 @@ describe("a task that runs on a computer that runs work", () => {
     await expect
       .poll(() => git(project.home, ["rev-parse", branchHere]).catch(() => ""))
       .toBe(main);
+    // The branch is set from a temporary ref the bundle was fetched into,
+    // which still holds main's commits until the landing removes it after.
+    await expect
+      .poll(() => git(project.home, ["for-each-ref", "refs/infinitary/received/"]), {
+        timeout: 15_000,
+      })
+      .toBe("");
     await git(project.home, ["update-ref", "-d", branchHere]);
     await git(project.home, ["reflog", "expire", "--expire=now", "--all"]);
     await git(project.home, ["gc", "--quiet", "--prune=now"]);
@@ -557,6 +566,36 @@ describe("a task that runs on a computer that runs work", () => {
     expect(await git(at.folders("t-release").work, ["rev-parse", to])).toBe(tip);
     expect(await git(project.home, ["for-each-ref", "refs/infinitary/kept/"])).toBe("");
     expect(await git(project.home, ["rev-parse", "release/1.2"])).toBe(tip);
+  });
+
+  // INF-13480: a move of the home left closed tasks' kept refs behind, and
+  // every start built on one failed saying only that the starting ref could
+  // not be bundled. The error names the ref, whose work it is and that the
+  // ref is missing on the computer where the first mate lives.
+  it("refuses starting work whose kept ref the home lacks, naming the ref and whose work it is", async () => {
+    const project = await gitProject();
+    const at = await world(() => project.forge(Buffer.alloc(0)), {
+      changes: ["placed-project-address"],
+    });
+    const home = at.home();
+    const { repo } = await adoptHere(home.repos, project.home);
+    const saved = seedTask(home.tasks, {
+      id: "t-saved",
+      title: "Draft the patent",
+      status: "cancelled",
+      repoId: repo.id,
+    });
+    model([{ text: "Started on the redraft." }]);
+    await at.start("t-redraft", "Redraft the patent.", repo.id);
+    await expect.poll(() => home.tasks.get("t-redraft")?.activity).toBe("idle");
+
+    const kept = keptRefFor(saved.id);
+    await expect(
+      home.placed.sourceRef(at.deviceId, "t-redraft", repo.id, saved.id, kept),
+    ).rejects.toThrow(
+      `Mac mini cannot get ${saved.key}'s work: its starting ref ${kept} is missing on this computer.`,
+    );
+    expect(await git(at.folders("t-redraft").work, ["for-each-ref", "refs/infinitary/"])).toBe("");
   });
 
   // Review INF-2546 R2, under the captain's "Fix it in this change" for
@@ -1046,6 +1085,79 @@ describe("a task that runs on a computer that runs work", () => {
     expect(await git(project.home, ["show", `${kept?.ref}:notes.txt`])).toBe("still thinking");
   });
 
+  it("moves a task back to the computer it left out of reach when only the branch of the copy it left is there", async () => {
+    // Review of INF-15977 (F24): the move removes the copy it left there
+    // before it lands, branch included, so its rehearsal there refuses
+    // nothing of that copy even once a removal cut short took its folder.
+    const project = await gitProject();
+    const at = await world(() => project.forge(Buffer.from("")), {
+      runsHere: true,
+      signedInTo: [computerAccount("acct_placed_there", PROVIDER)],
+      served: [{ accountId: "acct_placed_there", models: [{ provider: PROVIDER, id: MODEL }] }],
+    });
+    const home = at.home();
+    const { repo } = await adoptHere(home.repos, project.home);
+    model([{ text: "Started on the footer." }]);
+    await at.start("t-gone", "Make the footer blue.", repo.id);
+    await expect.poll(() => home.tasks.get("t-gone")?.activity).toBe("idle");
+    const settled = async () => {
+      await expect
+        .poll(() => home.tasks.get("t-gone")?.shape?.computer_move, { timeout: 15_000 })
+        .toBeUndefined();
+    };
+    // Home and back in reach: the project's origin is a folder of this Mac, so
+    // a move there lands in the repository that began empty there
+    // (`local-<repo>`), the one the move back reads, not the clone it started in.
+    for (const to of [RUNS_ON_THIS_MAC, at.deviceId]) {
+      expect(
+        await home.supervisor.moves.requestComputerMove("t-gone", to, "captain"),
+      ).toMatchObject({ ok: true });
+      await settled();
+    }
+    const there = at.folders("t-gone").work;
+    const clone = await git(there, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+    expect(clone).toBe(realpathSync(join(at.dataDir, "repos", `local-${repo.id}`)));
+    writeFileSync(join(there, "footer.html"), "<footer>blue</footer>\n");
+    const tip = await commit(there, "feat: a blue footer");
+    await home.placed.bringBranchHome("t-gone");
+    // A commit only that computer holds, which the task's moved work lacks.
+    writeFileSync(join(there, "header.html"), "<header></header>\n");
+    const onlyThere = await commit(there, "feat: a header only there");
+
+    await home.drop();
+    await expect.poll(() => home.devices.inReach(at.deviceId)).toBe(false);
+    expect(
+      await home.supervisor.moves.requestComputerMove(
+        "t-gone",
+        RUNS_ON_THIS_MAC,
+        "captain",
+        [],
+        true,
+      ),
+    ).toMatchObject({ ok: true });
+    await settled();
+    await home.listen();
+    await expect
+      .poll(() => home.tasks.get("t-gone")?.shape?.away_copies?.at(-1)?.kept, { timeout: 15_000 })
+      .toBeDefined();
+    const kept = home.tasks.get("t-gone")?.shape?.away_copies?.at(-1)?.kept;
+    const branch = home.tasks.get("t-gone")?.branch ?? "";
+    // The folder went and its branch stayed, as an interrupted removal leaves it.
+    rmSync(there, { recursive: true, force: true });
+    await git(clone, ["worktree", "prune"]);
+    expect(existsSync(there)).toBe(false);
+    expect(await git(clone, ["rev-parse", "--verify", `refs/heads/${branch}`])).toBe(onlyThere);
+
+    expect(
+      await home.supervisor.moves.requestComputerMove("t-gone", at.deviceId, "captain"),
+    ).toMatchObject({ ok: true });
+    await settled();
+    expect(home.tasks.get("t-gone")?.deviceId).toBe(at.deviceId);
+    expect(await git(at.folders("t-gone").work, ["rev-parse", "HEAD"])).toBe(tip);
+    expect(home.tasks.get("t-gone")?.shape?.away_copies?.at(-1)?.kept?.removed).toBeDefined();
+    expect(await git(project.home, ["show", `${kept?.ref}:header.html`])).toBe("<header></header>");
+  });
+
   it("says when this Mac brought a task's branch here even when asked while the bring is landing it", async () => {
     // The move picker's left-behind line and the record pane's name the same
     // commit and when it came (tests/e2e/task-move.spec.ts): a read asked
@@ -1096,6 +1208,40 @@ describe("a task that runs on a computer that runs work", () => {
     expect(await git(project.home, ["rev-parse", `refs/heads/${branch}`])).toBe(project.main);
     expect(home.tasks.get("t-landing")?.shape?.home_copy).toEqual(brought);
     expect(await home.placed.homeCopy("t-landing")).toBeUndefined();
+  });
+
+  // INF-15848, after outside issue #2119: a project whose repository uses
+  // SHA-256 names its commits with 64 hex digits. When a task's branch comes
+  // home, the commit its working copy there started from is among the
+  // commits this Mac says it has, as a SHA-1 project's is, so the bundle
+  // leaves it out even once this Mac's main has moved past it.
+  it("names the commit a SHA-256 project's working copy there started from among what this Mac has, once this Mac's main moved on", async () => {
+    const project = await gitProject("sha256");
+    expect(project.main).toMatch(/^[0-9a-f]{64}$/);
+    const at = await world(() => project.forge(Buffer.alloc(0)));
+    const home = at.home();
+    const { repo } = await adoptHere(home.repos, project.home);
+    const turn = gate();
+    model([{ held: turn.held, text: "Committed the footer." }]);
+    const asks = vi.spyOn(home.devices, "ask");
+    await at.start("t-sha256", "Write a footer and commit it.", repo.id);
+    const there = at.folders("t-sha256").work;
+    expect(await git(there, ["rev-parse", "HEAD"])).toBe(project.main);
+    writeFileSync(join(there, "footer.html"), "<footer>blue</footer>\n");
+    const tip = await commit(there, "feat: a blue footer");
+    writeFileSync(join(project.home, "about.html"), "<p>About the website</p>\n");
+    const moved = await commit(project.home, "feat: an about page");
+    await git(project.home, ["push", "--quiet", "origin", "HEAD:main"]);
+
+    turn.open();
+    await expect.poll(() => home.tasks.get("t-sha256")?.shape?.home_copy?.sha).toBe(tip);
+    const branchBundles = asks.mock.calls.flatMap(([, channel, args]) => {
+      const [asked] = args as [{ ref?: string; have?: string[] }];
+      return channel === "inf:working-copy:bundle" && asked.ref === "branch" ? [asked.have] : [];
+    });
+    expect(branchBundles[0]).toEqual([moved, project.main]);
+    const branch = home.tasks.get("t-sha256")?.branch ?? "";
+    expect(await git(project.home, ["rev-parse", `refs/heads/${branch}`])).toBe(tip);
   });
 
   it("removes the copy a task left on a computer out of reach once the task closes, its work saved here first", async () => {

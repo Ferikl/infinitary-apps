@@ -23,6 +23,29 @@ import { PLACED_COPY_CHUNK_BYTES } from "./work";
 /** The contract change's name (`src/shared/contract-changes/home-move.md`). */
 export const HOME_MOVE_CHANGE = "home-move";
 
+/** The lock is a digest of the destination's whole public lock; no key or secret goes to the window. */
+export const moveChallengeSchema = z.strictObject({
+  home: z
+    .string()
+    .min(1)
+    .max(128)
+    .regex(/^[^\r\n]+$/),
+  device: z
+    .string()
+    .min(1)
+    .max(64)
+    .regex(/^[^\r\n]+$/),
+  generation: z.number().int().positive(),
+  revision: z.number().int().nonnegative(),
+  move: z.uuid(),
+  to: z.string().min(1).max(64),
+  name: z.string().min(1).max(160),
+  lock: z.string().regex(/^[a-f0-9]{64}$/),
+  nonce: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+  expires: z.number().int().positive(),
+});
+export type MoveChallenge = z.infer<typeof moveChallengeSchema>;
+
 /**
  * The live frame a home sends every device as its move finishes: where the
  * new home answers, its number, and which device on the list it is. A device
@@ -86,7 +109,14 @@ export const movedProjectSchema = z.object({
   /** The bundle's place among the move's files; absent for a folder that is not a repository. */
   bundle: recordPathSchema.optional(),
   remotes: z
-    .array(z.object({ name: z.string().min(1).max(200), url: z.string().min(1).max(4096) }))
+    .array(
+      z.object({
+        name: z.string().min(1).max(200),
+        url: z.string().min(1).max(4096),
+        /** The branch the remote's HEAD names there (`refs/remotes/<name>/HEAD`); absent when none. */
+        head: z.string().min(1).max(255).optional(),
+      }),
+    )
     .max(32),
 });
 export type MovedProject = z.infer<typeof movedProjectSchema>;

@@ -42,6 +42,7 @@ import {
   homeDialAskSchema,
   homeMoveProgressSchema,
   homeMoveReadySchema,
+  moveChallengeSchema,
 } from "../homeMove";
 import {
   joinAtAnswerSchema,
@@ -53,6 +54,7 @@ import {
 import { managedPolicySchema } from "../managedPolicy";
 import { nearbyMacsViewSchema } from "../nearbyMacs";
 import { phonePushAnswerSchema, phonePushRegistrationSchema } from "../phonePush";
+import { computerDirectedSchema } from "../placement";
 import {
   packageUpdateAddressQuestionSchema,
   remoteLoginAddAnswerSchema,
@@ -65,6 +67,7 @@ import {
 } from "../remoteLogin";
 import { repoViewSchema } from "../repos";
 import { computerResourcesSchema } from "../resources";
+import { remoteProofSchema } from "../secrets";
 import {
   deviceSignInsSchema,
   forgeHostSchema,
@@ -103,6 +106,15 @@ export const deviceChannels = {
     reach: "views",
     request: z.tuple([]),
     response: computerResourcesSchema,
+  },
+  // What the standing directions said of each computer, for its Devices row
+  // (`computer-directions-hours.md`).
+  "inf:computers:directions": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.array(computerDirectedSchema),
   },
   // Devices and pairing (docs/devices.md). A paired view asks them too, as
   // the captain at another computer (`DEVICES_FROM_A_VIEW`): the invite's
@@ -842,6 +854,13 @@ export const deviceChannels = {
     surface: "host",
     request: z.tuple([]),
     response: tailscaleStatusSchema,
+  },
+  // Only the initiating window's program answers over inf:view:ask, never its renderer.
+  "inf:devices:confirm-move": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([moveChallengeSchema]),
+    response: remoteProofSchema.nullable(),
   },
   // Dials the addresses a first mate's computer asks, pinned to the key it
   // names, for your devices' check before it moves its first mate there

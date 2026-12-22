@@ -45,7 +45,13 @@ import { type BriefPart, briefText } from "./intentBrief";
 import { checkBackAsk, checkBackAskOnce } from "./jobWakes";
 import { outageFailedWake } from "./outageWakes";
 import { PlanCritiques } from "./planCritiques";
-import { BACKLOG_STEER_LINE, composePrompt, directionsFor } from "./promptContext";
+import {
+  BACKLOG_STEER_LINE,
+  composePrompt,
+  computersNoteFor,
+  directionsFor,
+  timeZoneNoteFor,
+} from "./promptContext";
 import { closingWords } from "./readerData";
 import { implausibleReport } from "./reportPlausibility";
 import { sortReport } from "./reportSort";
@@ -262,7 +268,12 @@ export class CrewTurns {
     if (options.rows?.some((row) => held.has(row.id)))
       ({ text: laneText, images: laneImages } = laneOf(options.rows));
     const foldsHeard = this.core.facts.foldsHeard(task.id);
-    const compose = (directions?: string, assignment?: string) =>
+    const compose = (
+      directions?: string,
+      computers?: string,
+      timeZone?: string,
+      assignment?: string,
+    ) =>
       composePrompt(this.core, task.id, {
         label: task.key || task.id,
         ...(leading.length > 0 ? { leading: laneTurnText(leading) } : {}),
@@ -272,6 +283,8 @@ export class CrewTurns {
         laneIds,
         ids,
         directions,
+        computers,
+        timeZone,
         assignment,
         holdsPending: (snapshot) =>
           !servesDirections(task.heldPending, task.session?.sessionId, snapshot, foldsHeard),
@@ -283,6 +296,10 @@ export class CrewTurns {
       // turn carries them only when its conversation does not hold the
       // current set (`crewDirections.ts`).
       const directions = directionsFor(this.core, task.id, task);
+      // The captain's computers and time zone ride a turn the same way
+      // (`computersNoteFor`, `timeZoneNoteFor`).
+      const computers = computersNoteFor(this.core, task.id, task);
+      const timeZone = timeZoneNoteFor(this.core, task.id, task);
       // What this very conversation read of its assignment, while it still holds it.
       const heldReview =
         foldsHeard &&
@@ -299,7 +316,7 @@ export class CrewTurns {
       // A limit saved while the review refreshed counts too: nothing is handed over yet.
       if (boundLeftOut(this.core, task.id, task.accountId)) throw new UseOnRefusal(task.id);
       task.servedAssignment = assignment;
-      let { served, lane, pending } = compose(directions, assignment);
+      let { served, lane, pending } = compose(directions, computers, timeZone, assignment);
       // The rows it delivers name the turn, so a conversation on another
       // computer starts it once however often it is asked.
       let order = laneOrder(ids);
@@ -317,7 +334,7 @@ export class CrewTurns {
         laneIds = laneIds.filter((id) => id !== left.id);
         ids = ids.filter((id) => id !== left.id);
         ({ text: laneText, images: laneImages } = laneOf(rows));
-        ({ served, lane, pending } = compose(directions, assignment));
+        ({ served, lane, pending } = compose(directions, computers, timeZone, assignment));
         order = laneOrder(ids);
       }
       // This computer is being updated: the turn never reaches its model,
@@ -330,6 +347,10 @@ export class CrewTurns {
       const conversation = task.session?.sessionId;
       if (directions && conversation)
         task.directions = handedDirections(conversation, directions, served);
+      if (computers && conversation)
+        task.heldComputers = handedDirections(conversation, computers, served);
+      if (timeZone && conversation)
+        task.heldTimeZone = handedDirections(conversation, timeZone, served);
       if (assignment && conversation)
         task.heldAssignment = handedDirections(conversation, assignment, served);
       // The brief or assignment this turn serves becomes what the conversation read, once it reads it.
@@ -622,6 +643,7 @@ export class CrewTurns {
         .recordValidationReport(task, text, summary, declared, responseText)
         .then((receipt) => {
           this.core.cards.closeOut({ kind: "crewmate", taskId: task.id }, "report");
+          this.sorting.noteWorkRuns(task, task.explicitDeclared, false);
           this.relayNow(task);
           return receipt;
         });
@@ -636,6 +658,8 @@ export class CrewTurns {
     // the stage now. A card the captain already had waits for the turn's
     // end, so it comes back once, with the crewmate's last word (INF-926).
     this.core.cards.closeOut({ kind: "crewmate", taskId: task.id }, "report");
+    // Before the relay, whose wake the first mate may read beside the crew status.
+    this.sorting.noteWorkRuns(task, task.explicitDeclared, false);
     this.relayNow(task);
     return receipt;
   }
@@ -1106,6 +1130,9 @@ export class CrewTurns {
       // the feed line names the refusal the stuck count read.
       if (modelRefused) typed = { ...typed, refused: modelRefused };
       if (bypassWithheld) typed = { ...typed, bypassWithheld };
+      // So is the context limit: the line says the crewmate goes on in a new
+      // conversation, which a fresh one or the next wake opens, whatever the words.
+      if (overflowed) typed = { ...typed, contextOverflow: true };
       this.core.options.tasks.turns.recordTurnFailure(
         task.id,
         turnError,
@@ -1352,6 +1379,11 @@ export class CrewTurns {
       // Delivery waits for the look's answer, so a look that awaits
       // anything before it claims the pause never loses that race.
       void this.core.moves.runComputerMove(task.id, deliver);
+    } else if (this.core.options.tasks.get(task.id)?.shape?.effort_switch) {
+      // A change of effort asked mid-turn reopens the same conversation at
+      // the new effort here, after any reopen above that would carry it,
+      // and delivers what waits once reopened (docs/task-record.md).
+      void this.core.moves.efforts.run(task.id, deliver);
     } else {
       deliver();
     }
@@ -1541,11 +1573,12 @@ export class CrewTurns {
       return;
     }
     const ids = this.deliverRows(task.id, rows);
-    const text = laneTurnText(rows);
+    const served = this.core.sessions.withStandingNow(task.id, rows);
+    const text = laneTurnText(served);
     const lead = backlog ? BACKLOG_STEER_LINE : undefined;
     void this.runTurn(task, lead ? `${lead}\n\n${text}` : text, ids, pictures.images, {
       announce,
-      rows,
+      rows: served,
       ...(lead ? { lead } : {}),
     });
   }

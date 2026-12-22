@@ -13,7 +13,7 @@ source:
   "#pause-change-or-delete":
     "efd7220e4a5e77e2"
   "#automations-from-a-projects-files":
-    "ae4b4e5a2b0796f5"
+    "b5be092a38a745e0"
   "#when-infinitary-is-closed":
     "75c517d6a88b9a2d"
   "#history":
@@ -23,7 +23,7 @@ source:
   "#notes":
     "5f18c1eb44373f41"
   "#kept-running":
-    "09b619aef95c8a72"
+    "573c0cd70aaa461d"
   "#the-automation-panel":
     "1b9072414d50d0fb"
 title: 자동화
@@ -114,7 +114,7 @@ description: 정해진 일정에, 또는 무언가 일어날 때 실행되는 �
 프로젝트는 저장소 맨 위의 `.infinitary` 폴더에 코드와 함께 자동화를 둘 수 있어요.
 자동화 하나는 `.infinitary/rules` 안의 파일 두 개예요. 이름과 실행 시점을 담은 `.json` 파일과, 메시지를 담은 `.md` 파일이에요.
 Infinitary는 이 파일들을 프로젝트의 기본 브랜치에서 읽어 여기에 초안으로 보여 주고, 초안은 켜기 전에는 실행되지 않아요.
-바꾸려면 파일을 바꾸세요. 직접 병합하지 않은 변경은 자동화 페이지에서 **적용**을 기다려요.
+바꾸려면 파일을 바꾸세요. Infinitary가 병합하지 않은 변경은 자동화 페이지에서 **적용**을 기다려요.
 예시, 모든 일정과 그 한도는 [프로젝트 파일](/ko/project-files/#automations)을 보세요.
 
 ## Infinitary가 닫혀 있을 때 {#when-infinitary-is-closed}
@@ -163,7 +163,7 @@ Infinitary는 이 파일들을 프로젝트의 기본 브랜치에서 읽어 여
 
 ## 계속 실행 중 {#kept-running}
 
-목록 아래의 **계속 실행 중**은 선장님의 요청으로 선원이 설정해서 작업이 닫힌 뒤에도 계속 실행되는 일을 보여 줘요.
+목록 아래의 **계속 실행 중**은 선장님의 요청으로 선원이 설정해서 작업이 닫히거나 다른 컴퓨터로 옮겨진 뒤에도 계속 실행되는 일을 보여 줘요.
 **확인**은 그 일이 아직 실행되는지 살펴보고, **제거**는 그 일을 없애요.
 
 ## 자동화 패널 {#the-automation-panel}

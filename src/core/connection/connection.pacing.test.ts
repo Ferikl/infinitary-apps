@@ -1,16 +1,19 @@
 import { once } from "node:events";
 import { Readable, Writable } from "node:stream";
 import { cardSchema } from "@shared/cards";
-import { FETCH_SOURCE_PATH } from "@shared/connection";
+import { CONNECTION_CLOSE, FETCH_SOURCE_PATH } from "@shared/connection";
 import type { DeviceGrant } from "@shared/devices";
+import type { TaskBoard } from "@shared/tasks";
 import { describe, expect, it } from "vitest";
+import type { WebSocket } from "ws";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { home, standInCore } from "../../../tests/helpers/connectionHome";
 import { pausedDevice } from "../../../tests/helpers/pausedDevice";
+import { beatOnRunningTime } from "../../../tests/helpers/runningBeat";
 import { slowLink } from "../../../tests/helpers/slowLink";
-import { fetchFromHome } from "../devices/dial";
+import { dialHome, fetchFromHome } from "../devices/dial";
 import type { CoreDispatch } from "../dispatcher";
-import type { ViewDeviceContact } from "./connection";
+import type { ConnectionOptions, ViewDeviceContact } from "./connection";
 import { FRAME_PARTS } from "./frameParts";
 
 /** A card whose body is about `bytes` long, as a long-running computer's grown record holds. */
@@ -30,6 +33,39 @@ function heavyCard(bytes: number) {
     offerId: "harbour-offer",
     seen: true,
   });
+}
+
+type BeatEvery = NonNullable<ConnectionOptions["beatEvery"]>;
+
+/** The heartbeat's timer as the app runs it: an interval on the wall clock. */
+const beatOnWallClock: BeatEvery = (beat, ms) => {
+  const timer = setInterval(beat, ms);
+  return () => clearInterval(timer);
+};
+
+/**
+ * A heartbeat timed by `beatEvery` that holds the whole worker for `ms` just after a beat, once `next` is called
+ * - after its ping is written and before anything has read it - as a long garbage collection does.
+ */
+function stallingBeat(beatEvery: BeatEvery, ms: number) {
+  let armed = false;
+  let held = 0;
+  return {
+    beatEvery: ((beat, every) =>
+      beatEvery(() => {
+        beat();
+        if (!armed) return;
+        armed = false;
+        setImmediate(() => {
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+          held++;
+        });
+      }, every)) as BeatEvery,
+    next: () => {
+      armed = true;
+    },
+    held: () => held,
+  };
 }
 
 // INF-2669: the home's ping waited behind everything it was sending, so a device on a slow link was cut while it
@@ -61,6 +97,76 @@ describe("pacing and liveness", () => {
       expect(received?.body).toBe(card.body);
       expect(heard).toEqual([{ deviceId: grant.deviceId, contact: "in-reach" }]);
       await device.close();
+    } finally {
+      await link.close();
+    }
+  });
+
+  // These devices run in the home's own worker, so a stall of it holds them with the home. On the wall clock the
+  // beat that comes as a stall ends has read nothing from the device since the last beat, not even the pong to a
+  // ping it had no time to read, and cuts it. The test homes beat on the time the worker ran
+  // (`tests/helpers/runningBeat.ts`), so the device answers first.
+  it("keeps a device on a slow link through stalls of their shared worker right after a heartbeat", async () => {
+    const stall = stallingBeat(beatOnRunningTime, 250);
+    const at = await home({
+      heartbeatMs: 100,
+      pieceBytes: 1024,
+      aheadTrips: 0,
+      beatEvery: stall.beatEvery,
+    });
+    const grant = await at.join();
+    const link = await slowLink(at.at, 64 * 1024);
+    try {
+      // One stall while the welcome is still on its way down, one while the push is.
+      const device = await connectClient(grant, {
+        open: async () => {
+          const socket = await dialHome(grant, link.dial);
+          socket.once("open", stall.next);
+          return socket;
+        },
+      });
+      expect(stall.held()).toBe(1);
+      stall.next();
+      const card = heavyCard(20 * 1024);
+      at.events.emit("inf:cards", [card]);
+      const push = await Promise.race([
+        device.push((received) => received.channel === "inf:cards"),
+        device.closed.then((code) => {
+          throw new Error(`The home cut the device (${code}) before the push arrived`);
+        }),
+      ]);
+      expect(stall.held()).toBe(2);
+      const [received] = push.payload as { id: string; body: string }[];
+      expect(received?.body).toBe(card.body);
+      await device.close();
+    } finally {
+      await link.close();
+    }
+  });
+
+  it("fails a device's dial with the home's close when a heartbeat cuts it before its welcome", async () => {
+    // The same stall on the wall clock, as the app's own heartbeat runs.
+    const stall = stallingBeat(beatOnWallClock, 250);
+    const at = await home({
+      heartbeatMs: 100,
+      pieceBytes: 1024,
+      aheadTrips: 0,
+      beatEvery: stall.beatEvery,
+    });
+    const grant = await at.join();
+    const link = await slowLink(at.at, 64 * 1024);
+    try {
+      const dialing = connectClient(grant, {
+        open: async () => {
+          const socket = await dialHome(grant, link.dial);
+          socket.once("open", stall.next);
+          return socket;
+        },
+      });
+      await expect(dialing).rejects.toThrow(
+        "The home closed the connection (1006) before it was caught up",
+      );
+      expect(stall.held()).toBe(1);
     } finally {
       await link.close();
     }
@@ -175,6 +281,150 @@ describe("pacing and liveness", () => {
     } finally {
       await link.close();
     }
+  });
+
+  // INF-14357's report: after the home's process is held for a whole heartbeat, the beat that comes as it wakes ran
+  // before the home read what its devices sent while it was held, so it cut a device whose answer was waiting there.
+  // These devices share the home's worker, so the hold holds them too: the answering one writes its pong to the
+  // beat's ping and is then held, its pong unread as one that arrived while the home was held; the silent one stops
+  // reading at that beat and answers nothing.
+  it("keeps a device whose answer waited unread while the home was held for a heartbeat, and cuts a silent one", async () => {
+    const heartbeatMs = 250;
+    let beats = 0;
+    let atBeat: (() => void) | undefined;
+    const at = await home({
+      heartbeatMs,
+      beatEvery: (beat, every) =>
+        beatOnWallClock(() => {
+          beats++;
+          beat();
+          const run = atBeat;
+          atBeat = undefined;
+          run?.();
+        }, every),
+    });
+    const answering = await at.join("view", "Answering Mac");
+    const silent = await at.join("view", "Silent Mac");
+    const heard: ViewDeviceContact[] = [];
+    at.connection.onViewDevice((contact) => heard.push(contact));
+    let holdOnPing = false;
+    let heldUntilBeat = 0;
+    let pingsAfterHold = 0;
+    let heardTwoBeats = () => {};
+    const twoBeatsAfterHold = new Promise<void>((resolve) => {
+      heardTwoBeats = resolve;
+    });
+    const answeringDevice = await connectClient(answering, {
+      open: async () => {
+        const socket = await dialHome(answering);
+        // ws writes its pong before it emits `ping`.
+        socket.on("ping", () => {
+          if (heldUntilBeat > 0 && ++pingsAfterHold === 2) heardTwoBeats();
+          if (!holdOnPing) return;
+          holdOnPing = false;
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, heartbeatMs * 1.6);
+          heldUntilBeat = beats;
+        });
+        return socket;
+      },
+    });
+    let silentSocket: WebSocket | undefined;
+    const silentDevice = await connectClient(silent, {
+      open: async () => {
+        silentSocket = await dialHome(silent);
+        return silentSocket;
+      },
+    });
+    let silentGoneAtBeat = 0;
+    at.connection.onViewDevice(({ deviceId, contact }) => {
+      if (deviceId === silent.deviceId && contact === "gone") silentGoneAtBeat = beats;
+    });
+    atBeat = () => {
+      silentSocket?.pause();
+      holdOnPing = true;
+    };
+    await Promise.race([
+      twoBeatsAfterHold,
+      answeringDevice.closed.then((code) => {
+        throw new Error(`The home cut the answering device (${code}) after the hold`);
+      }),
+    ]);
+    expect(heard.filter((contact) => contact.deviceId === answering.deviceId)).toEqual([
+      { deviceId: answering.deviceId, contact: "in-reach" },
+    ]);
+    // Silent since the beat before the hold, it is cut by the first beat after it, the second of its silence.
+    expect(silentGoneAtBeat).toBe(heldUntilBeat + 1);
+    await answeringDevice.close();
+    silentSocket?.resume();
+    await silentDevice.closed;
+  });
+
+  // INF-15678: on a long record the window's reload asked the whole board several times at once, about 21.5 MB
+  // each, and the home cut it as behind on those answers, so it read everything again and was cut again, about
+  // twenty times a minute. Scaled down: three answers each three quarters of a 256 KiB limit, and a push behind them.
+  it("keeps a view that asks long reads together past the limit, and answers each whole", async () => {
+    const limit = 256 * 1024;
+    // Each id is 14 bytes in the answer's JSON, quoted and with its comma.
+    const done = Array.from(
+      { length: Math.floor((limit * 0.75) / 14) },
+      (_, i) => `task-${String(i).padStart(6, "0")}`,
+    );
+    const board: TaskBoard = {
+      seq: 1,
+      at: 1,
+      projects: [],
+      tasks: [],
+      links: [],
+      closedLeftOut: { done: { harbour: done } },
+    };
+    const core = standInCore();
+    let answered = 0;
+    const dispatch = (async (channel, args, actor) => {
+      if (channel !== "inf:tasks:board") return core.dispatch(channel, args, actor);
+      answered++;
+      return board;
+    }) as CoreDispatch;
+    const problems: string[] = [];
+    const at = await home({
+      dispatch,
+      maxBufferedBytes: limit,
+      onProblem: (text) => problems.push(text),
+    });
+    const grant = await at.join();
+    const device = await connectClient(grant);
+    const reads = [1, 2, 3].map(() => device.invoke("inf:tasks:board", []));
+    await expect.poll(() => answered).toBe(3);
+    at.events.emit("inf:models:changed", { ok: true });
+    const heard = await Promise.race([
+      device.closed.then((code) => ({ closed: code })),
+      Promise.all(reads).then((answers) => ({ answers })),
+    ]);
+    expect(problems).toEqual([]);
+    expect(heard).toEqual({ answers: [board, board, board] });
+    await device.push((pushed) => pushed.channel === "inf:models:changed");
+    await device.close();
+  });
+
+  // Answers count for nothing toward the limit, so a device is cut as behind only on what the home sends it
+  // unasked, such as these pushes. This heartbeat is too slow to cut it first; past the half the pacing lets go
+  // ahead, the pushes wait in its outbox.
+  it("cuts a device as behind on pushes it does not read, naming what waited", async () => {
+    const problems: string[] = [];
+    const at = await home({
+      heartbeatMs: 60_000,
+      maxBufferedBytes: 256 * 1024,
+      onProblem: (text) => problems.push(text),
+    });
+    const grant = await at.join();
+    const frozen = await pausedDevice(grant);
+    const text = "The pilot boat came in on the evening tide. ".repeat(800);
+    for (let i = 0; i < 40 && problems.length === 0; i++)
+      at.events.emit("inf:event", { type: "firstmate_reply", text });
+    expect(problems).toEqual([
+      expect.stringMatching(/^cut a view connection from a view device as behind: .*pushes/),
+    ]);
+    frozen.ws.resume();
+    expect(await frozen.closed).toBe(CONNECTION_CLOSE.behind);
   });
 
   it("still cuts a device that stops reading, though the home has more to send it", async () => {

@@ -150,7 +150,27 @@ class CardsSwipeJourney : CardBodyJourney() {
 
         deckOrder()
         heldDeck()
+        discardQuestion()
         planCritique()
+    }
+
+    /** #1316: neither the swipe menu nor a tap sends Discard without confirmation. */
+    private fun discardQuestion() {
+        val title = home("swipe-discard-fixture").getString("title")
+        showCard(title)
+        bodyDrawn()
+        picture("merge-choices")
+        throwCard(main = false, title = title)
+        requireVisible(By.res("swipe-menu-row-discard"), "the menu's Discard")
+        SystemClock.sleep(MENU_WAKE_MS)
+        tap(By.res("swipe-menu-row-discard"))
+        requireVisible(By.res("card-discard-cancel"), "the safe choice")
+        picture("merge-discard")
+        tap(By.res("card-discard-cancel"))
+        assertNull("Cancel sends no choice", swipeState().past["buoy-merge"])
+        tap(By.res("card-action-discard"))
+        tap(By.res("card-discard-confirm"))
+        waitForAction("buoy-merge", "discard")
     }
 
     /**
@@ -343,6 +363,7 @@ class CardsSwipeJourney : CardBodyJourney() {
 
     private fun openTheSwitch(): UiObject2 {
         tap(By.res("settings-button"))
+        showThisPhoneSide()
         tapSettingsRow("settings-appearance")
         repeat(MOST_SCROLLS) {
             switch()?.let { return it }

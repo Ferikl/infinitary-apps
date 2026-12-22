@@ -19,6 +19,8 @@ import type { ContractChangeName } from "../connection/contractChanges";
  */
 export const SIGNED_SECRET_REMOVALS = "signed-secret-removals" as ContractChangeName;
 
+export const MOVE_FROM_A_VIEW = "move-from-a-view" as ContractChangeName;
+
 export const PAIRED_SECRET_COPY = "paired-secret-copy" as ContractChangeName;
 
 export const SECRETS_FROM_A_VIEW = "secrets-from-a-view" as ContractChangeName;
@@ -41,7 +43,7 @@ export function fromAnotherWindow(): boolean {
  * What only the first mate's own window does (INF-7970's approved plan, part
  * 1): Copy value writes that computer's clipboard, backup, restore and Start
  * over replace the whole store under its own confirmation, and a phone's
- * switch can add authority. Unlock is not here: a window elsewhere sends it
+ * switch and a secret's Always allowed (`always-on`) can add authority. Unlock is not here: a window elsewhere sends it
  * with the keyring password to a GNOME Keyring home, and the controller
  * refuses any other Unlock from there itself, since only that computer's
  * screen shows the store's prompt (docs/secrets.md, "From a window on
@@ -60,6 +62,7 @@ export const ONLY_IN_ITS_OWN_WINDOW: ReadonlySet<SecretAction["kind"]> = new Set
   "start-over",
   "ask-phone",
   "cancel-phone",
+  "always-on",
 ]);
 
 /**

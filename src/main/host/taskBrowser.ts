@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { GUARD_SIGN_IN_HOST } from "@core/browser/connectionGuard";
 import {
   FORM_RESEND,
+  FRESH_PROFILES_FOLDER,
   type HostBrowserCookies,
   type HostBrowserOpen,
   type HostBrowserPage,
@@ -20,6 +21,7 @@ import {
   type InstalledBrowser,
 } from "@core/host";
 import { hostEnv } from "@core/hostEnv";
+import { keptBrowserFolder } from "@core/keptProfiles";
 import { hostPlatform } from "@core/platform";
 import { systemPolicyIo } from "@core/policy/readPolicy";
 import { settingFrom } from "@shared/envSettings";
@@ -34,11 +36,17 @@ import {
   type WebContents,
 } from "electron";
 import { deferCoreDisposal } from "../lifecycle";
-import { type ChromeEngine, ChromeUnavailable, createChromeEngine } from "./chrome/chromeEngine";
+import {
+  type ChromeEngine,
+  ChromeUnavailable,
+  createChromeEngine,
+  removeCachesOutside,
+} from "./chrome/chromeEngine";
 import { readInstalledBrowserPolicy } from "./chrome/chromePolicy";
 import { findInstalledBrowser, ownBrowserArguments } from "./chrome/findChrome";
 import { installedEngineOrder, openInEngine } from "./engineChoice";
 import { systemClipboard } from "./pageClipboard";
+import { givePagePrompt } from "./pagePrompt";
 import {
   AskGrants,
   cookieUrl,
@@ -281,6 +289,34 @@ const PAGE_PREFERENCES = {
   navigateOnDragDrop: false,
   safeDialogs: true,
 } as const;
+
+/**
+ * Leave a page's alert and confirm to its protocol alone (docs/task-browser.md,
+ * "The page itself"). Electron answers each with a message box of its own,
+ * attached to the page's window: a Mac shows the hidden window to hold it,
+ * every system disables the window under it, and the box stays after the
+ * protocol's answer reached the page. Electron's handler listens on a private
+ * event, so the dialog journey, which checks that the page's window stays
+ * hidden, is what tells an Electron that renamed it.
+ *
+ * Chromium tells the protocol of a dialog before Electron, in the same call,
+ * so a dialog the protocol did not hear by then, such as one a second page
+ * raises before its protocol is enabled, would wait for nobody: it is
+ * answered Cancel at once. Returns what the protocol calls on hearing one.
+ */
+function leaveDialogsToProtocol(contents: WebContents): () => void {
+  let heard = false;
+  // Electron's typing lists only its public events.
+  const emitter = contents as unknown as NodeJS.EventEmitter;
+  emitter.removeAllListeners("-run-dialog");
+  emitter.on("-run-dialog", (_info: unknown, answer: (accept: boolean, text: string) => void) => {
+    if (!heard) answer(false, "");
+    heard = false;
+  });
+  return () => {
+    heard = true;
+  };
+}
 
 /**
  * Each page in the built-in engine's kept profile (`KEPT_PARTITION`), by its
@@ -668,6 +704,7 @@ async function drivePage(
     );
   });
 
+  const dialogHeard = leaveDialogsToProtocol(contents);
   const protocol = contents.debugger;
   protocol.attach("1.3");
   const shared: ProtocolPage = {
@@ -693,9 +730,12 @@ async function drivePage(
       void state.frames.onEvent(method, params, sessionId || undefined).catch(() => undefined);
       return;
     }
+    // A page leaving goes to Electron's own beforeunload handler instead.
+    if (method === "Page.javascriptDialogOpening" && params.type !== "beforeunload") dialogHeard();
     protocolMessage(shared, state, method, params, sessionId || undefined);
   });
   await prepareProtocolPage(shared, state);
+  await givePagePrompt(shared.sendTo);
 
   let lastStatus: number | undefined;
   const watchAgain = (): void => {
@@ -887,6 +927,19 @@ export function createTaskBrowserHost(
   // Leftovers of browsers' own profiles from a run that ended without
   // closing them go before any browser makes its own there.
   const cleared = rm(freshProfiles(), { recursive: true, force: true }).catch(() => undefined);
+  // So does each profile's folder in the cache folder, where an older version
+  // left Chrome's disk cache, outside the profile the files command refuses.
+  void removeCachesOutside(
+    [
+      ...(["chrome", "edge"] as const).flatMap((browser) => [
+        emptyBrowserProfile(browser),
+        keptBrowserProfile(browser),
+      ]),
+      freshProfiles(),
+    ],
+    hostPlatform(),
+    hostEnv(),
+  );
   deferCoreDisposal(app, async () => {
     await Promise.all([...freshEngines].map((engine) => engine.stop()));
   });
@@ -940,14 +993,19 @@ export function createTaskBrowserHost(
   };
 }
 
+/** The profile folder of an installed browser's empty contexts under the app's data. */
+function emptyBrowserProfile(browser: InstalledBrowser): string {
+  return join(app.getPath("userData"), `task-browser-${browser}`);
+}
+
 /** An installed browser's kept profile folder under the app's data (docs/task-browser.md, "Signed-in sites"). */
 function keptBrowserProfile(browser: InstalledBrowser): string {
-  return join(app.getPath("userData"), `task-browser-${browser}-kept`);
+  return join(app.getPath("userData"), keptBrowserFolder(browser));
 }
 
 /** Where each browser's own profile under the managed key is made, under the app's data. */
 function freshProfiles(): string {
-  return join(app.getPath("userData"), "task-browser-profiles");
+  return join(app.getPath("userData"), FRESH_PROFILES_FOLDER);
 }
 
 /**
@@ -1031,7 +1089,6 @@ function chromeEngine(
     fresh?: { stopped: () => void };
   } = {},
 ): ChromeEngine {
-  const data = app.getPath("userData");
   const executable = (): string | undefined =>
     findInstalledBrowser(browser, hostPlatform(), process.env, homedir());
   const engine = createChromeEngine({
@@ -1040,7 +1097,7 @@ function chromeEngine(
     platform: hostPlatform(),
     profileDir:
       options.profileDir ??
-      (options.kept ? keptBrowserProfile(browser) : join(data, `task-browser-${browser}`)),
+      (options.kept ? keptBrowserProfile(browser) : emptyBrowserProfile(browser)),
     downloadsDir:
       options.downloadsDir ??
       join(

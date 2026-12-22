@@ -1,4 +1,3 @@
-import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { type CardMutation, isRoutineMergeCard, mergeEffectOf } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
@@ -19,18 +18,17 @@ import {
 import { RIGOR_WORDS } from "@shared/vocabulary";
 import type { AppToolWordsMode } from "../axi/appToolWords";
 import { resolveFirstmateCardId } from "../pi/cardTool";
-import { crewmateToolsFor } from "../pi/crewmateTaskTools";
 import type { PlacedHost } from "../placed/crewMachines";
+import type { HoursEnd } from "../placed/hoursEnd";
 import { CrewPrograms, ProgramRunner } from "../program/programRunner";
 import { JobEnds, memoryJobRows } from "../session/conversationRules";
 import type { WritingModel } from "../session/session";
 import { LOCAL_MACHINE_ID } from "../session/session";
-import { bindTools, type EmittedCardInput } from "../session/tools";
+import type { EmittedCardInput } from "../session/tools";
 import type { DuplicateResult } from "../storage/cardStore";
 import { currentChange } from "../storage/changeProjection";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { CompletionOffer, TaskRecord } from "../storage/taskRecords";
-import { carryOnWords } from "../tasks/recordActivity";
 import { TaskService } from "../tasks/taskService";
 import { type AskEnding, askEndingOf } from "./askEnding";
 import { BuildRows } from "./buildRows";
@@ -43,8 +41,9 @@ import { CrewBrief } from "./crewBrief";
 import type { CrewCore } from "./crewCore";
 import { CrewFacts, serveabilityOf } from "./crewFacts";
 import { CrewmateCards } from "./crewmateCards";
-import { QUIT_SETTLE_MS, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
+import { PURGE_SETTLE_MS, QUIT_SETTLE_MS, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
 import { crewSignInCardId } from "./crewServing";
+import { CrewSessionPlacement } from "./crewSessionPlacement";
 import { CrewSessions } from "./crewSessions";
 import { CrewSteer } from "./crewSteer";
 import type { CrewSupervisorOptions, FirstmateHooks } from "./crewSupervisorOptions";
@@ -53,9 +52,11 @@ import { CrewTurns } from "./crewTurns";
 import { CrewUpdates } from "./crewUpdates";
 import { CrewWatch } from "./crewWatch";
 import { mergeCardBehindWake } from "./deliveryWakes";
+import { ForgeSignInWaits } from "./forgeSignInWaits";
 import { HoldRules } from "./holdRules";
 import { premiumRetryPossible } from "./holds";
 import { HostOps } from "./hostOps";
+import { hoursEndOf } from "./hoursEndHost";
 import { IdleLadder } from "./idleLadder";
 import { InPlaceWork } from "./inPlaceWork";
 import { TaskIntake } from "./intake";
@@ -64,14 +65,15 @@ import { oldestBoundJob } from "./jobWakes";
 import { mergeHold, standingAuthorization } from "./mergeAuthorization";
 import { MergeDirections } from "./mergeDirections";
 import { approvalOwner } from "./mergeIssuerWords";
+import { momentsUnsaid } from "./momentsUnsaid";
 import {
+  checkPlanDeclaration,
   type PlanStartHost,
-  refuseStepWhen,
   remindUnfiledPlans,
   startApprovedPlan,
 } from "./planStarts";
-import { premiumWaitServed } from "./premiumHold";
 import { publicationRepo } from "./publicationRepo";
+import { removePurgedFolders } from "./purgedFolders";
 import { ReportIntake } from "./reportIntake";
 import { RepositoryMoves } from "./repositoryMoves";
 import { RestartWatch } from "./restartWatch";
@@ -115,7 +117,8 @@ import { deliverableOf } from "./workShape";
  *
  * It is the crew's composition root: it builds the owners that do the work
  * and the `CrewCore` they share, and keeps only the first mate's card
- * writes, the review facts, the policy changes and the placed entry points.
+ * writes, the review facts and the policy changes. It delegates its placed
+ * entry points to `CrewSessionPlacement`.
  */
 export class CrewSupervisor {
   private readonly tasks = new Map<string, TaskRuntime>();
@@ -142,6 +145,8 @@ export class CrewSupervisor {
   readonly placement: TaskPlacement;
   /** A started task's moves: to another provider between turns, and to another computer at a safe pause. */
   readonly moves: TaskMoves;
+  /** Work already on a computer once the hours in a standing direction end; absent without its option. */
+  readonly hoursEnd: HoursEnd | undefined;
   /** A started task with no commits of its own, moved to another repository of its project. */
   readonly repositoryMoves: RepositoryMoves;
   /** The captain's overrides of a soft hold: declared, withdrawn, and the words they cite. */
@@ -152,6 +157,7 @@ export class CrewSupervisor {
   readonly costLimits: CostLimits;
   /** The crew a restart or an update cut, watched until each carries on or stops. */
   private readonly restarts: RestartWatch;
+  private readonly placedSessions: CrewSessionPlacement;
   /** A crewmate's own cards: its emit_card, the completion card the host finishes, and its refusals. */
   readonly crewmateCards: CrewmateCards;
   /** Integration calls held for the captain: their approval cards and what came of them. */
@@ -209,12 +215,20 @@ export class CrewSupervisor {
   private readonly storyNotes: StoryNoteReads;
   private readonly stopAllowedLinks: () => void;
   private readonly stopDirectionWatch: () => void;
+  /** Takes a sign-in card where projects live down once nothing waits on it (#2089). */
+  readonly forgeSignInWaits: ForgeSignInWaits;
   /** A rule's notes as a file: bound once the Scheduler exists, which is built after the crew. */
   private ruleNotes: RuleNotes | undefined;
 
   constructor(private readonly options: CrewSupervisorOptions) {
     this.mergeDirections = options.mergeDecision
-      ? new MergeDirections(options, options.mergeDecision)
+      ? new MergeDirections(options, {
+          ...options.mergeDecision,
+          rule: (ruleId) => {
+            const found = this.ruleNotes?.ruleById(ruleId);
+            return found ? { name: found.name, spec: found.rule.spec } : undefined;
+          },
+        })
       : undefined;
     const now = options.now;
     this.now = now ? () => now() : () => Date.now();
@@ -304,6 +318,9 @@ export class CrewSupervisor {
       get moves() {
         return supervisor.moves;
       },
+      get hoursEnd() {
+        return supervisor.hoursEnd;
+      },
       get overrides() {
         return supervisor.overrides;
       },
@@ -343,6 +360,7 @@ export class CrewSupervisor {
       reviewBuilderOf: (record) => this.reviewReads.reviewBuilderOf(record),
       reviewToReread: (builder, head) => this.reviewReads.reviewToReread(builder, head),
       routeCrewEvent: (taskId, wake, origin) => this.routeCrewEvent(taskId, wake, origin),
+      watchDeclaredSteps: () => this.holdRules.watchDeclaredSteps(),
     };
     const sessions = new CrewSessions(core);
     const turns = new CrewTurns(core);
@@ -363,6 +381,9 @@ export class CrewSupervisor {
     this.facts = facts;
     this.toolHooks = toolHooks;
     this.restarts = new RestartWatch(options, { now: this.now });
+    this.placedSessions = new CrewSessionPlacement(core, (taskId, held) =>
+      this.placedLetGo(taskId, held),
+    );
     this.costLimits = new CostLimits(options, {
       now: this.now,
       runtimes: () => this.tasks.values(),
@@ -407,6 +428,7 @@ export class CrewSupervisor {
         this.settling.declared.closeAnsweredTask(card, resolved, by, carried),
       settleFacts: (taskId, part, target) => this.settleFacts.strip(taskId, part, target),
       mergeLabel: (card) => this.cardActions.merges.mergeLabel(card),
+      sendOnlyRound: (card) => this.cardActions.merges.sendOnlyRound(card),
       mergeAnyway: (card) => this.cardActions.merges.mergeAnyway(card),
       mergeBehind: (card) => this.cardActions.merges.mergeBehind(card),
       mergeFellBehind: (cardId, behind) => this.mergeFellBehind(cardId, behind),
@@ -468,10 +490,12 @@ export class CrewSupervisor {
       (id) => {
         const line = options.inbox.answeredLine(id);
         const message = line === undefined ? undefined : options.cardStore.messageById(line);
-        // A closed card's dated clarification is off the captain's stack, so it
-        // ends no message, as the first mate's own clarification ends none.
+        // A closed card's dated clarification is off the stack, so a relayed
+        // response ends no message here. The first mate's line naming the
+        // newest message ends that message as a reply fact instead.
         return message?.clarification ? undefined : message?.cardId;
       },
+      (cardId) => options.cardStore.newestCaptainMessage(cardId)?.id,
     );
     this.placement = new TaskPlacement(options, {
       now: this.now,
@@ -510,7 +534,9 @@ export class CrewSupervisor {
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
       stopForSwitch: (taskId) => this.steer.interruptFromCrewmateTab(taskId, { switching: true }),
       carryOn: (task) => this.turns.carryOn(task),
+      tellFirstmate: (taskId, wake) => this.routeCrewEvent(taskId, wake, "agent"),
     });
+    this.hoursEnd = options.hoursEnd && hoursEndOf(options.hoursEnd, options, this);
     const runbooks = options.runbooks;
     this.settling = createSettleOwners({
       now: this.now,
@@ -540,6 +566,7 @@ export class CrewSupervisor {
       ...(options.copiesOf ? { copiesOf: options.copiesOf } : {}),
       endLiveTask: (taskId) => options.personal?.endLiveTask(taskId),
       ...(options.mergePullRequest ? { mergePullRequest: options.mergePullRequest } : {}),
+      ...(options.checkCi ? { readChecks: options.checkCi } : {}),
       ...(options.removeQueuedApproval
         ? { removeQueuedApproval: options.removeQueuedApproval }
         : {}),
@@ -635,7 +662,7 @@ export class CrewSupervisor {
         ...(machines?.retireMoved
           ? {
               retireThere: (deviceId: string, taskId: string) =>
-                machines.retireMoved?.(deviceId, taskId) ?? Promise.resolve(),
+                machines.retireMoved?.(deviceId, taskId, this.now()) ?? Promise.resolve(),
             }
           : {}),
         moving: (taskId) => this.moves.isMoving(taskId),
@@ -652,6 +679,15 @@ export class CrewSupervisor {
       runtime: (taskId) => this.tasks.get(taskId),
       sweepTaskLane: (taskId, at) => this.watch.sweepTaskLane(taskId, at),
       captainCaption: (cardId, messageId) => options.cardStore.captainCaption(cardId, messageId),
+    });
+    this.forgeSignInWaits = new ForgeSignInWaits({
+      tasks: options.tasks,
+      repos: options.repos,
+      cards: {
+        values: () => this.cards.values(),
+        withdraw: (id, reason) => this.cards.hostCards.withdrawHostCard(id, reason),
+      },
+      disposed: () => this.disposed,
     });
     // A task that now carries on earlier work reads that work's yeses too (INF-3170 piece 2).
     // The notice writes, so it runs after the change notification, never inside it.
@@ -694,6 +730,7 @@ export class CrewSupervisor {
       startTask: (spec) => this.starts.startTask(spec),
       reviewBuilderOf: (record) => this.reviewReads.reviewBuilderOf(record),
       heldModel: (deviceId, bucket) => this.starts.spent.held(deviceId, bucket),
+      mergeQuestionOn: () => this.mergeDirections?.enabled() === true,
     });
     this.crewmateCards = new CrewmateCards(options, {
       mergeDirections: this.mergeDirections,
@@ -710,6 +747,7 @@ export class CrewSupervisor {
       validationHead: (record) => this.reportIntake.validationHead(record),
       keepOffer: (taskId, offers, offer) => this.keepOffer(taskId, offers, offer),
       eventRefusal: (event) => this.holdRules.eventRefusal(event),
+      notifyOp: (wake, origin, ref) => this.hooks.notifyOp(wake, origin, ref),
     });
     this.integrationAsks = new IntegrationAsks(options, {
       cards: this.cards,
@@ -823,7 +861,7 @@ export class CrewSupervisor {
       oldestBoundJob: (taskId, now) =>
         oldestBoundJob(this.starts.oldestJob(taskId), options.oldestLineJob?.(taskId, now)),
       openCards: () => this.cards.values(),
-      stackHold: (id) => this.cards.stackHold(id),
+      place: (id) => this.cards.place(id),
       heldMerge: (record) => heldMergeFact(record, this.cards, this.facts),
       answerNoteForTask: (taskId) => this.cards.answerNoteForTask(taskId),
       threadsAwaitingAuthor: (taskId) => this.cards.threadsAwaitingAuthor(taskId),
@@ -922,13 +960,18 @@ export class CrewSupervisor {
       // override that cited it now.
       this.directionsChanged();
       this.holdRules.wakePathReady();
+      // Once after the update that asks every outside action for its moment.
+      const unsaid = momentsUnsaid(this.options.tasks);
+      if (unsaid) this.hooks.notifyOp(unsaid, "agent");
     });
   }
 
   /**
    * `CaptainOverrides.directionsChanged`, and each kept approval a direction
-   * issued that asks its question again (`KeptMerge.directionsChanged`), run
-   * from a hook or at start where a throw would be lost.
+   * issued that asks its question again (`KeptMerge.directionsChanged`), and
+   * the risk radar reading of each direction whose words have none kept
+   * (`MergeDirections.readAhead`), run from a hook or at start where a throw
+   * would be lost.
    */
   private directionsChanged(): void {
     try {
@@ -941,6 +984,9 @@ export class CrewSupervisor {
     } catch (caught) {
       console.warn("[crew] approvals issued under a direction could not be checked:", caught);
     }
+    this.mergeDirections?.readAhead().catch((caught) => {
+      console.warn("[crew] directions' risk radar readings could not be read ahead:", caught);
+    });
   }
 
   /**
@@ -980,14 +1026,21 @@ export class CrewSupervisor {
   }
 
   addFirstmateCard(input: EmittedCardInput, written?: OwnCardWrite, writer?: WritingModel): string {
-    refuseStepWhen(input.requiredActions);
     if (input.requiredActions !== undefined) {
       const priorSource = input.id
         ? this.options.tasks.capture.taskForCard(resolveFirstmateCardId(input.id))
         : undefined;
-      this.options.tasks.delivery.validateRequiredActions(
+      // Every step of the first mate's files, at its merge or now, so each says its moment.
+      checkPlanDeclaration(
+        this.options,
         input.taskId ?? priorSource?.id ?? "",
-        input.requiredActions,
+        false,
+        {
+          requiredActions: input.requiredActions,
+          stepsNow: input.requiredActions.map((step) => step.id),
+        },
+        this.holdRules,
+        input.actions.some((action) => mergeEffectOf(action)),
       );
     }
     const gapQuestion = firstmateGapQuestion(
@@ -1087,7 +1140,12 @@ export class CrewSupervisor {
       : origin && repoId && record
         ? { repoId, origin, branch: currentChange(record.delivery, record.branch).branch }
         : undefined;
-    offer = { ...offer, destination, ...(previous?.retired ? { retired: true } : {}) };
+    offer = {
+      ...offer,
+      destination,
+      ...(previous?.sendRound ? { sendRound: previous.sendRound } : {}),
+      ...(previous?.retired ? { retired: true } : {}),
+    };
     const all = [
       ...offers.filter((entry) => entry.cardId !== offer.cardId || entry.offerId !== offer.offerId),
       offer,
@@ -1389,167 +1447,44 @@ export class CrewSupervisor {
     });
   }
 
-  /**
-   * A task that runs on a computer that runs work, whose conversation no
-   * crewmate here holds - this Mac restarted, and that computer runs its
-   * turn or asks about it first - opens here now (src/core/placed/).
-   */
-  async adoptPlaced(taskId: string): Promise<void> {
-    if (this.tasks.get(taskId)?.session) return;
-    const record = this.options.tasks.get(taskId);
-    if (!record?.deviceId || !TaskService.isResumable(record))
-      throw new Error(`Task ${taskId} does not run on another computer.`);
-    await this.sessions.resumeTask(taskId);
+  adoptPlaced(taskId: string): Promise<void> {
+    return this.placedSessions.adoptPlaced(taskId);
   }
 
-  /**
-   * A task's conversation opened again on the computer that runs it, after
-   * that computer restarted (src/core/placed/), in the session this crewmate
-   * holds: one that started over there is carried into its new
-   * conversation as an open carries it, before its lane goes on.
-   */
   placedReopened(taskId: string): void {
-    // What it holds there now took words: nothing there is refused any more.
-    this.moves.openedThere(taskId);
-    const task = this.tasks.get(taskId);
-    if (task?.session) {
-      // The conversation there may have started over, or folded while that
-      // computer could not say so, under the session held here: its next
-      // turn is told its directions again (`crewDirections.ts`).
-      task.directions = undefined;
-      task.heldAssignment = undefined;
-      task.heldReview = undefined;
-      task.heldPending = undefined;
-      if (task.turn.busy && !this.restarts.observing(taskId)) {
-        this.restarts.observe(taskId);
-        this.restarts.recordRestartOutcome(
-          taskId,
-          "waiting",
-          "its computer reopened and has not confirmed a new request yet",
-        );
-        this.options.broadcastEvent({
-          type: "firstmate_note",
-          text: carryOnWords([{ key: task.key, title: task.title }]),
-        });
-      }
-      this.sessions.carryRestart(task, this.facts.machineOf(taskId), task.session);
-    }
+    this.placedSessions.placedReopened(taskId);
   }
 
-  /**
-   * The model a conversation opening again on `machine` - after that
-   * computer restarted, or a turn ended that an open found running there -
-   * asks for, when the one it had left every level: routed again among
-   * that computer's models, with the move recorded only once a
-   * conversation opened on it (`TaskMoves.routeAgainIfLeft`), "wait" when
-   * none can take it and "stale" when the task is no longer that
-   * computer's. Undefined keeps the one it opened with.
-   */
   reopenModel(
     taskId: string,
     machine: string,
     attach: boolean,
   ): ReturnType<NonNullable<PlacedHost["reopenModel"]>> {
-    // A part's named model now at premium without its program's ask opens no new conversation.
-    if (premiumWaitServed(this.options, taskId)) return Promise.resolve("wait");
-    // Answered at once when nothing can have left, so a reopen that keeps
-    // its model sends its open as soon as it would have without routing.
-    if (!this.moves.mayRouteAgain(taskId)) return undefined;
-    return this.moves.routeAgainIfLeft(taskId, { machine, attach }).then((routed) => {
-      if (!routed || routed === "wait" || routed === "stale") return routed;
-      return {
-        model: routed.model,
-        ...(routed.binding ? { accountId: routed.binding } : {}),
-        thinking: { level: routed.thinkingLevel, ...(routed.quick ? { quick: true } : {}) },
-        commit: routed.commit,
-        passOver: routed.passOver,
-      };
-    });
+    return this.placedSessions.reopenModel(taskId, machine, attach);
   }
 
-  /**
-   * A task's conversation did not open again on its computer in the
-   * session this crewmate holds (`PlacedHost.letGo`): the crewmate lets it
-   * go, so its next turn opens a new one by the ordinary resume, once a
-   * turn it was in has ended.
-   */
   placedLetGo(taskId: string, held?: TaskRuntime, now?: boolean): void {
-    const task = this.tasks.get(taskId);
-    if (!task || task.turn.closing || (held && task !== held)) return;
-    // A turn still out ends first through its own end - taken, failed or
-    // given back to the lane - so none of its rows is lost with the session;
-    // it goes as that turn ends, before words given back start another on it.
-    // Asked to go only now, it stays held instead.
-    if (task.turn.busy) {
-      if (!now) this.turns.atTurnOver(task, () => this.placedLetGo(taskId, task));
-      return;
-    }
-    this.sessions.releaseSession(task);
-    this.tasks.delete(taskId);
-    this.facts.broadcastCrewCounts();
-    // Words its turn gave back unspent go to the conversation the task opens next.
-    void this.watch.sweepTaskLane(taskId, this.now());
+    this.placedSessions.placedLetGo(taskId, held, now);
   }
 
-  /**
-   * How the task's open conversation's served text names the app's tools
-   * (`TaskRuntime.appToolWords`), which its computer's answers to its tool
-   * calls speak in too; tools while none is open.
-   */
   appToolWordsOf(taskId: string): AppToolWordsMode {
-    return this.tasks.get(taskId)?.appToolWords ?? "tools";
+    return this.placedSessions.appToolWordsOf(taskId);
   }
 
-  /**
-   * The tool names this task's crewmate binds now. Read at a reopen, so a
-   * computer that restarted on a newer contract is given a version-gated
-   * tool the conversation opened without.
-   */
   toolsNow(taskId: string): readonly string[] | undefined {
-    const task = this.tasks.get(taskId);
-    if (!task) return undefined;
-    const personal = this.facts.isPersonalTask(taskId) ? this.options.personal : undefined;
-    return bindTools(crewmateToolsFor(), this.toolHooks.crewmateHooks(task, personal)).map(
-      (tool) => tool.name,
-    );
+    return this.placedSessions.toolsNow(taskId);
   }
 
-  /**
-   * A closed task's work came home from the computer that ran it
-   * (`PlacedCopies.retire`): the ready sweep starts any task that waited to
-   * branch from it (`heldForSourceHome`).
-   */
   placedWorkHome(): void {
-    void this.watch.sweepGates(this.now());
+    this.placedSessions.placedWorkHome();
   }
 
-  /**
-   * These tasks' computer is in reach again and caught up: what waited on
-   * their lanes goes now, and a start that waited for it may start.
-   */
   placedCaughtUp(taskIds: readonly string[]): void {
-    // An open settling after the home quit: the task record may be closed already.
-    if (this.disposed) return;
-    for (const taskId of taskIds) {
-      if (this.options.tasks.get(taskId)?.status !== "active") continue;
-      // Rows a restart here left in flight that no turn there took: the
-      // computer never started them, so they go again.
-      const holding = new Set(this.tasks.get(taskId)?.turn.rows ?? []);
-      const stranded = this.options.inbox
-        .inFlight(taskId)
-        .filter((row) => !holding.has(row.id))
-        .map((row) => row.id);
-      this.options.inbox.reparkUndelivered(stranded);
-      void this.watch.sweepTaskLane(taskId, this.now());
-    }
-    void this.watch.sweepGates(this.now());
-    this.facts.broadcastCrewCounts();
+    this.placedSessions.placedCaughtUp(taskIds);
   }
 
-  /** One task's conversation finished opening while its computer is caught up (`PlacedHost.settled`). */
   placedSettled(taskId: string): void {
-    if (this.disposed || this.options.tasks.get(taskId)?.status !== "active") return;
-    void this.watch.sweepTaskLane(taskId, this.now());
+    this.placedSessions.placedSettled(taskId);
   }
 
   /** Resume work paused by a typed askpass/auth refusal once that host's sign-in is ready. */
@@ -1578,23 +1513,37 @@ export class CrewSupervisor {
   /**
    * The retention purge control (D-13): the one destructive control. Every
    * task, its worktree, its session JSONL, its cards, lane, timeline and
-   * links go; projects stay.
+   * links go; projects stay. A task folder that refused removal is the
+   * answer's `refusal`, once every task has gone (`removePurgedFolders`).
    */
-  async purgeAllTasks(): Promise<number> {
+  async purgeAllTasks(): Promise<{ purged: number; refusal?: unknown }> {
     const records = this.options.tasks.list();
+    const closing = new Map<string, Promise<void>>();
     for (const record of records) {
       this.options.killJobs?.(record.id);
       const runtime = this.tasks.get(record.id);
-      if (runtime) {
-        runtime.turn.request("cancel");
-        await runtime.session?.abort().catch(() => {});
-        this.sessions.releaseSession(runtime, true);
-        this.tasks.delete(record.id);
-      }
-      await rm(join(this.options.paths.crewmatesDir, record.id), {
-        recursive: true,
-        force: true,
-      });
+      if (!runtime) continue;
+      runtime.turn.request("cancel");
+      const session = runtime.session;
+      await session?.abort().catch(() => {});
+      this.sessions.releaseSession(runtime, true);
+      this.tasks.delete(record.id);
+      if (session) closing.set(record.id, session.closed());
+    }
+    const refusals = await removePurgedFolders(
+      records.map((record) => {
+        const closed = closing.get(record.id);
+        return {
+          taskId: record.id,
+          dir: join(this.options.paths.crewmatesDir, record.id),
+          ...(closed ? { closed } : {}),
+        };
+      }),
+      this.sessions.releases(),
+      PURGE_SETTLE_MS,
+      this.options.purgedFolders,
+    );
+    for (const record of records) {
       if (record.worktreeDir && record.workspaceState !== "removed") {
         await this.options.workspace
           .removeTaskWorktree({
@@ -1621,7 +1570,7 @@ export class CrewSupervisor {
     this.options.tasks.archive.purge();
     this.cards.scheduleBroadcast();
     this.facts.broadcastCrewCounts();
-    return records.length;
+    return { purged: records.length, ...(refusals.length > 0 ? { refusal: refusals[0] } : {}) };
   }
 
   /** The corner only puts a card aside (INF-2794); it never reaches the card's author. */
@@ -1674,6 +1623,7 @@ export class CrewSupervisor {
     this.cards.dispose();
     this.stopAllowedLinks();
     this.stopDirectionWatch();
+    this.forgeSignInWaits.dispose();
     // Each program runs again from its record at the next start.
     this.programs.dispose();
     this.watch.stopWatchdog();

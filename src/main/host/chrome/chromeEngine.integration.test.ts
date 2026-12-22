@@ -1,6 +1,13 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { createServer as createSecureServer } from "node:https";
 import { connect } from "node:net";
@@ -15,7 +22,9 @@ import {
   type HostBrowserOpen,
   type HostBrowserPage,
   type HostBrowserRefusal,
+  type HostDialogAnswer,
   type HostDownloadOutcome,
+  type HostPageDialog,
   type HostPopup,
 } from "@core/host";
 import { createOrgTelemetry } from "@core/usageReport/createOrgTelemetry";
@@ -23,6 +32,7 @@ import { type BrowserRules, NO_BROWSER_RULES } from "@shared/browserRules";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { chromiumTempEnv } from "../../../../tests/helpers/browserChromiumTemp";
 import { customApiCaFixture } from "../../../../tests/helpers/customApiCaFixture";
+import { writeNodeStandIn } from "../../../../tests/helpers/nodeStandIn";
 import {
   closeCollectors,
   collector,
@@ -91,6 +101,7 @@ document.getElementById('facts').textContent = JSON.stringify({
 });</script>`,
   "/picture": `<!doctype html><title>Picture</title><img src="/refused.png"><img src="/allowed.png">`,
   "/dialog": `<!doctype html><title>Dialog</title><button id="ask" onclick="document.getElementById('said').textContent = String(confirm('Pay now?'))">Ask</button><p id="said"></p>`,
+  "/dialogs": `<!doctype html><title>Dialogs</title><button onclick="document.getElementById('said').textContent = 'confirm ' + confirm('Are you sure you have reviewed all information?')">Confirm</button><button onclick="document.getElementById('said').textContent = 'prompt ' + prompt('Your name?', 'Sam')">Prompt</button><p id="said"></p>`,
   "/file": `<!doctype html><title>File</title><input type="file" id="f">`,
   "/opens": `<!doctype html><title>Opener</title><button id="open" onclick="window.open('/second')">Open</button><button id="other" onclick="window.open('/refused-window')">Other</button>`,
   "/second": `<!doctype html><title>Second</title><p>second page</p>`,
@@ -202,6 +213,12 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
   if (path === "/sent") {
     response.writeHead(200, { "content-type": "text/html" });
     response.end("<title>Sent</title><p>sent</p>");
+    return;
+  }
+  // A page the site lets the browser keep for an hour, as an account page may.
+  if (path === "/kept-an-hour") {
+    response.writeHead(200, { "content-type": "text/html", "cache-control": "max-age=3600" });
+    response.end("<!doctype html><title>Account</title><p>your account</p>");
     return;
   }
   if (path.endsWith(".png")) {
@@ -322,7 +339,13 @@ function engine(
 
 /** A browser open as the core asks for one: its policy refuses `/refused` paths. */
 async function opening(
-  options: { popups?: boolean; downloads?: string; ask?: (kind: HostAskKind) => boolean } = {},
+  options: {
+    popups?: boolean;
+    downloads?: string;
+    ask?: (kind: HostAskKind) => boolean;
+    /** The core's answer to a page's dialog; Cancel when absent. */
+    dialog?: (dialog: HostPageDialog) => Promise<HostDialogAnswer>;
+  } = {},
 ): Promise<{ open: HostBrowserOpen; recorded: Recorded }> {
   const recorded: Recorded = {
     refused: [],
@@ -354,7 +377,10 @@ async function opening(
   const events = (sink: string[]) => ({
     onNavigated: (url: string) => sink.push(url),
     onLoadFailed: () => undefined,
-    onDialog: (kind: string, message: string) => recorded.dialogs.push(`${kind}: ${message}`),
+    onDialog: async (dialog: HostPageDialog): Promise<HostDialogAnswer> => {
+      recorded.dialogs.push(`${dialog.kind}: ${dialog.message}`);
+      return options.dialog?.(dialog) ?? { accept: false };
+    },
     onFileChooser: () => {
       recorded.choosers += 1;
     },
@@ -684,6 +710,47 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     page.close();
   });
 
+  // A page's confirm and prompt wait on the captain's own answer (INF-14662: a site's
+  // Next opened a confirm the browser answered Cancel, so the captain's press did nothing).
+  it("holds a page's dialog until the core answers, and gives the page that answer", async () => {
+    const held: HostPageDialog[] = [];
+    const answers: ((answer: HostDialogAnswer) => void)[] = [];
+    const { open } = await opening({
+      dialog: (dialog) => {
+        held.push(dialog);
+        return new Promise((resolve) => answers.push(resolve));
+      },
+    });
+    const page = await engine().open(open);
+    await page.load(local("/dialogs"));
+    // The press goes on only once the dialog it opened is answered.
+    const confirmed = captainPress(page, "Confirm");
+    await until(() => answers.length === 1 || undefined);
+    expect(held[0]).toMatchObject({
+      kind: "confirm",
+      message: "Are you sure you have reviewed all information?",
+      url: local("/dialogs"),
+    });
+    answers[0]?.({ accept: true });
+    await confirmed;
+    expect(await until(() => textOf(page, "confirm"))).toBe("confirm true");
+    const prompted = captainPress(page, "Prompt");
+    await until(() => answers.length === 2 || undefined);
+    expect(held[1]).toMatchObject({ kind: "prompt", message: "Your name?", text: "Sam" });
+    answers[1]?.({ accept: true, text: "Ada Lovelace" });
+    await prompted;
+    expect(await until(() => textOf(page, "prompt"))).toBe("prompt Ada Lovelace");
+    // A dialog nobody answered ends with its page.
+    void captainPress(page, "Confirm").catch(() => undefined);
+    await until(() => answers.length === 3 || undefined);
+    let ended = false;
+    void held[2]?.ended.then(() => {
+      ended = true;
+    });
+    page.close();
+    expect(await until(() => ended || undefined)).toBe(true);
+  });
+
   it("asks the core before a site's permission, grants a yes in Chrome, and takes it back", async () => {
     let allow = true;
     const { open, recorded } = await opening({ ask: (kind) => allow && kind === "notifications" });
@@ -967,6 +1034,49 @@ describe.skipIf(!chrome)("the person's own browser, never a task browser's Chrom
     page.close();
   });
 
+  // Outside request #1988: on a Mac, Chrome reads a zoomed window as
+  // maximized even in the Dock, and so every later window of a profile that
+  // kept a zoomed window's frame, and the person's own Chrome opened every
+  // 3 s with no click (a lab counted 10 in 30 s in the kept profile).
+  it.runIf(process.platform === "darwin")(
+    "leaves a zoomed task window in the Dock handing the person's own browser nothing, and opens it once for a Dock click",
+    { timeout: 30_000 },
+    async () => {
+      const dir = scratchDir("chrome-engine-");
+      // A person zooms a task window out of the Dock; Chrome keeps its frame
+      // in the profile as the window closes.
+      const before = engine(dir, { kept: true });
+      const first = await before.open((await opening()).open);
+      const zoomed = before.pages()[0];
+      await zoomed?.undock();
+      await until(async () => (await zoomed?.windowState()) === "normal" || undefined);
+      await zoomed?.zoom();
+      await until(async () => (await zoomed?.windowState()) === "maximized" || undefined);
+      first.close();
+      await until(() => before.pages().length === 0 || undefined);
+      await before.stop();
+
+      const handed: (string | undefined)[] = [];
+      const kept = engine(dir, { kept: true }, undefined, (url) => handed.push(url));
+      const page = await kept.open((await opening()).open);
+      await page.load(local("/"));
+      const reading = kept.pages()[0];
+      expect(await reading?.windowState()).toBe("maximized");
+      // The watcher holds for 1.5 s after a page opens, then looks every 0.3 s.
+      await new Promise((resolve) => setTimeout(resolve, 3_000));
+      expect(handed).toEqual([]);
+      expect(await reading?.shown()).toBe(false);
+
+      await reading?.undock();
+      await until(() => handed.length > 0 || undefined);
+      expect(handed).toEqual([undefined]);
+      expect(await until(async () => (await reading?.shown()) === false || undefined)).toBe(true);
+      // Still zoomed: the window that came out read maximized too.
+      expect(await reading?.windowState()).toBe("maximized");
+      page.close();
+    },
+  );
+
   it("opens a page's own second page and new tab as the browser's, handing the person's own browser nothing", async () => {
     secondPages.length = 0;
     const handed: (string | undefined)[] = [];
@@ -1219,7 +1329,7 @@ require("node:fs").createReadStream(null, { fd: 3 }).on("data", (chunk) => {
   }
 });`
       : "process.exit(3);";
-    writeFileSync(path, `#!${process.execPath}\n${answer}\n`, { mode: 0o755 });
+    writeNodeStandIn(path, `${answer}\n`);
     return path;
   }
 
@@ -1254,10 +1364,9 @@ require("node:fs").createReadStream(null, { fd: 3 }).on("data", (chunk) => {
     const executable = join(dir, "chrome");
     const closed = join(dir, "closed");
     // Answers as a current Chrome, refuses to make a browser, and marks Browser.close.
-    writeFileSync(
+    writeNodeStandIn(
       executable,
-      `#!${process.execPath}
-const fs = require("node:fs");
+      `const fs = require("node:fs");
 const out = fs.createWriteStream(null, { fd: 4 });
 fs.createReadStream(null, { fd: 3 }).on("data", (chunk) => {
   for (const text of chunk.toString().split("\\0").filter(Boolean)) {
@@ -1273,7 +1382,6 @@ fs.createReadStream(null, { fd: 3 }).on("data", (chunk) => {
   }
 });
 `,
-      { mode: 0o755 },
     );
     const refusing = createChromeEngine({
       executable: () => executable,
@@ -1503,5 +1611,102 @@ describe.skipIf(!chrome)("the audit stream through Google Chrome", () => {
       telemetry.stop();
       await telemetry.spool.running()?.catch(() => undefined);
     }
+  });
+});
+
+/**
+ * Where Chrome keeps a profile's disk cache (docs/task-browser.md, "Installed
+ * browser engines"; INF-16035): inside the profile folder. For a profile under
+ * the app data folder, as the app's are on a Mac and on Linux, Chrome would
+ * otherwise keep it in the cache folder, which the files command does not
+ * refuse and a fresh profile's stop left behind. Each profile sits under a
+ * scratch home's app data folder: Chrome takes its home from
+ * CFFIXED_USER_HOME on a Mac and its folders from XDG_CONFIG_HOME and
+ * XDG_CACHE_HOME on Linux.
+ */
+describe.skipIf(!chrome)("the disk cache of a profile under the app data folder", () => {
+  function underAppData(): { env: () => NodeJS.ProcessEnv; data: string; caches: string } {
+    const mac = process.platform === "darwin";
+    // Chrome reads a Mac profile by its real path, `/private/var/...` under the
+    // temporary folder, and CoreFoundation's home as `/var/...`, so there the
+    // two never match and Chrome keeps the cache inside the profile unasked.
+    // The data volume's own path for the same folder reads the same to both.
+    const home = mac
+      ? join("/System/Volumes/Data", realpathSync(scratchDir("chrome-home-")))
+      : scratchDir("chrome-home-");
+    return {
+      env: () => ({
+        ...chromiumTempEnv(),
+        CFFIXED_USER_HOME: home,
+        XDG_CONFIG_HOME: join(home, ".config"),
+        XDG_CACHE_HOME: join(home, ".cache"),
+      }),
+      data: join(home, ...(mac ? ["Library", "Application Support"] : [".config"]), "infinitary"),
+      caches: join(home, ...(mac ? ["Library", "Caches"] : [".cache"]), "infinitary"),
+    };
+  }
+
+  /** Every file under a folder, none when it is not there: Chrome leaves empty folders behind. */
+  function filesUnder(dir: string): string[] {
+    if (!existsSync(dir)) return [];
+    return readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => join(entry.parentPath, entry.name));
+  }
+
+  it("keeps the kept profile's cache inside its folder", async () => {
+    const { env, data, caches } = underAppData();
+    const profileDir = join(data, "task-browser-chrome-kept");
+    const kept = createChromeEngine({
+      kept: true,
+      executable: () => chrome,
+      platform: process.platform,
+      profileDir,
+      downloadsDir: join(data, "downloads"),
+      env,
+      clipboard: NO_CLIPBOARD,
+      log: () => undefined,
+    });
+    engines.push(kept);
+    const { open } = await opening();
+    const page = await kept.open(open);
+    await page.load(local("/kept-an-hour"));
+    expect(await until(() => textOf(page, "your account"))).toBe("your account");
+    page.close();
+    // Chrome writes what is left of its cache as it exits.
+    await kept.stop();
+    expect(filesUnder(join(profileDir, "Default", "Cache", "Cache_Data"))).not.toEqual([]);
+    expect(filesUnder(caches)).toEqual([]);
+  });
+
+  it("leaves nothing of a fresh profile's cache once its browser closes", async () => {
+    const { env, data, caches } = underAppData();
+    const profileDir = join(data, "task-browser-profiles", "chrome-1");
+    let stop: () => void = () => undefined;
+    const stopped = new Promise<void>((resolve) => {
+      stop = resolve;
+    });
+    const fresh = createChromeEngine({
+      kept: true,
+      fresh: { stopped: () => stop() },
+      policy: async () => ({ debugging: true, extensions: [] }),
+      executable: () => chrome,
+      platform: process.platform,
+      profileDir,
+      downloadsDir: join(data, "downloads"),
+      env,
+      clipboard: NO_CLIPBOARD,
+      log: () => undefined,
+    });
+    engines.push(fresh);
+    const { open } = await opening();
+    const page = await fresh.open({ ...open, installedOnly: true });
+    await page.load(local("/kept-an-hour"));
+    expect(await until(() => textOf(page, "your account"))).toBe("your account");
+    page.close();
+    await stopped;
+    expect(existsSync(profileDir)).toBe(false);
+    expect(existsSync(join(caches, "task-browser-profiles", "chrome-1"))).toBe(false);
+    expect(filesUnder(caches)).toEqual([]);
   });
 });

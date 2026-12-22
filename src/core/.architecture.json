@@ -153,7 +153,7 @@
     {
       "name": "forge",
       "path": "src/core/forge",
-      "about": "Where projects live: pull requests, checks and merges",
+      "about": "Where projects live: pull requests, checks, merges and the endpoint git reaches them through",
       "group": "Projects"
     },
     {
@@ -339,8 +339,13 @@
     {
       "name": "sharing",
       "path": "src/core/sharing",
-      "about": "Diagnostics and contribution: what leaves the computer",
+      "about": "Diagnostics, contribution and a phone's report of a model's words: what leaves the computer",
       "group": "The app's upkeep"
+    },
+    {
+      "name": "cardLinks",
+      "path": "src/core/cardLinks",
+      "about": "Cards shared as links: the Share panel's copy, sealing, the first mate's fingerprint and the open links"
     },
     {
       "name": "usageReport",
@@ -430,6 +435,10 @@
     {
       "name": "policy addresses",
       "about": "The HTTPS address an organization's administrator serves its signed policy from"
+    },
+    {
+      "name": "share service",
+      "about": "Infinitary's service that keeps sealed shared cards and relays their votes and notes"
     }
   ],
   "links": [
@@ -581,7 +590,7 @@
     {
       "from": "claude",
       "to": "axi",
-      "why": "names the program its client runs each shell command through"
+      "why": "names the program its client runs each shell command through, and serves a crewmate the app's command tool under a sandbox policy"
     },
     {
       "from": "claude",
@@ -701,7 +710,7 @@
     {
       "from": "devices",
       "to": "storage",
-      "why": "reads a retired data folder's mark"
+      "why": "reads a retired data folder's mark and starts Windows' own PowerShell with its own modules"
     },
     {
       "from": "devices",
@@ -729,6 +738,11 @@
       "why": "checks hand-over files"
     },
     {
+      "from": "files",
+      "to": "standby",
+      "why": "refuses the sign-ins and keys in a kept copy of the record"
+    },
+    {
       "from": "folderMove",
       "to": "claude",
       "why": "moves Claude's session folders"
@@ -742,6 +756,11 @@
       "from": "folderMove",
       "to": "storage",
       "why": "locks and checks the data folder"
+    },
+    {
+      "from": "forge",
+      "to": "secrets",
+      "why": "keeps each sign-in's lasting value as a hidden entry, spent through its broker"
     },
     {
       "from": "forge",
@@ -806,7 +825,7 @@
     {
       "from": "helper",
       "to": "forge",
-      "why": "keeps sign-ins where projects live"
+      "why": "keeps sign-ins where projects live and opens its own git endpoint"
     },
     {
       "from": "helper",
@@ -836,7 +855,7 @@
     {
       "from": "helper",
       "to": "placed",
-      "why": "measures its load and disk space, can pause a disk writer offline, and answers placement facts"
+      "why": "measures its load and disk space, can pause a disk writer offline, answers placement facts and stays awake while its turns and background runs continue"
     },
     {
       "from": "helper",
@@ -856,7 +875,7 @@
     {
       "from": "helper",
       "to": "storage",
-      "why": "checks the data folder's lock"
+      "why": "checks the data folder's lock and starts Windows' own PowerShell with its own modules"
     },
     {
       "from": "helper",
@@ -1026,7 +1045,7 @@
     {
       "from": "orchestrator",
       "to": "placed",
-      "why": "places work on other computers and reads declared runs for supervision"
+      "why": "places work on other computers, moves or pauses it when a direction's hours end, and reads declared runs for supervision"
     },
     {
       "from": "orchestrator",
@@ -1176,7 +1195,7 @@
     {
       "from": "pi",
       "to": "workspace",
-      "why": "reads a change's files from a version"
+      "why": "reads a change's files from a version, and a project's folder for the first mate"
     },
     {
       "from": "placed",
@@ -1211,7 +1230,7 @@
     {
       "from": "placed",
       "to": "the system",
-      "why": "reads file change service footprint, asks macOS to authorize a sampled restart, and installs and reads the opt-in root job that restarts it"
+      "why": "reads file change service footprint, asks macOS to authorize a sampled restart, and installs and reads the opt-in root job that restarts it, on Linux reads what the kernel and systemd-oomd did in each task's memory group, and on Windows holds crew shells in one named job under a memory limit, reopened after a restart, and reads its refusals"
     },
     {
       "from": "placed",
@@ -1230,6 +1249,11 @@
     },
     {
       "from": "placed",
+      "to": "prompts",
+      "why": "formats the local time the computer question reads"
+    },
+    {
+      "from": "placed",
       "to": "routing",
       "why": "places work on the computer pool"
     },
@@ -1241,12 +1265,12 @@
     {
       "from": "placed",
       "to": "storage",
-      "why": "reads timelines and session calls, and keeps resource warnings from repeating"
+      "why": "reads timelines and session calls, keeps resource warnings from repeating, and saves the one wake a moved task's crewmate is owed"
     },
     {
       "from": "placed",
       "to": "tasks",
-      "why": "records leftovers, hand-over files and disk pauses, and forgets a closed task's shell groups"
+      "why": "records leftovers, hand-over files, disk pauses and the line places a moved task's runs keep, and forgets a closed task's shell groups"
     },
     {
       "from": "placed",
@@ -1471,7 +1495,7 @@
     {
       "from": "workspace",
       "to": "forge",
-      "why": "refuses work that needs a sign-in"
+      "why": "refuses work that needs a sign-in, and names the refs each push may move"
     },
     {
       "from": "workspace",
@@ -1710,8 +1734,13 @@
     },
     {
       "from": "runbooks",
+      "to": "runbook files",
+      "why": "lists a built-in runbook and reads its files for a controlling window"
+    },
+    {
+      "from": "runbooks",
       "to": "shared",
-      "why": "reads runbook manifests"
+      "why": "reads runbook manifests and the size of a file piece"
     },
     {
       "from": "runbooks",
@@ -1756,7 +1785,7 @@
     {
       "from": "sharing",
       "to": "shared",
-      "why": "reads the diagnostic events and data terms"
+      "why": "reads the diagnostic events, data terms and provider catalog"
     },
     {
       "from": "sql",
@@ -1910,6 +1939,11 @@
     },
     {
       "from": "axi",
+      "to": "storage",
+      "why": "names the Claude seat's tool server for a crewmate's command tool"
+    },
+    {
+      "from": "axi",
       "to": "session",
       "why": "checks an app tool's arguments against its schema and pages the first mate's command answers"
     },
@@ -1966,7 +2000,12 @@
     {
       "from": "forge",
       "to": "GitHub, GitLab and Bitbucket",
-      "why": "opens changes, reads checks and merges"
+      "why": "opens changes, reads checks, merges, and passes git on with the sign-in added"
+    },
+    {
+      "from": "git",
+      "to": "forge",
+      "why": "sends crew and app fetches and pushes through the git endpoint"
     },
     {
       "from": "forge",
@@ -2116,7 +2155,7 @@
     {
       "from": "update",
       "to": "storage",
-      "why": "finds Windows' own PowerShell"
+      "why": "starts Windows' own PowerShell with its own modules"
     },
     {
       "from": "devices",
@@ -2600,6 +2639,11 @@
     },
     {
       "from": "policy",
+      "to": "integrations",
+      "why": "passes the integrations command, whose writes the one consent check holds to the crew's mode"
+    },
+    {
+      "from": "policy",
       "to": "connection",
       "why": "reads whether a computer lists the policy change"
     },
@@ -2626,7 +2670,7 @@
     {
       "from": "policy",
       "to": "storage",
-      "why": "names the Claude seat's tool server"
+      "why": "names the Claude seat's tool server and starts Windows' own PowerShell with its own modules"
     },
     {
       "from": "policy",
@@ -2746,12 +2790,17 @@
     {
       "from": "homeMove",
       "to": "secrets",
-      "why": "carries the Secrets approvers' keys"
+      "why": "confirms the transfer locally or by a signed window reply and carries the approving devices"
     },
     {
       "from": "homeMove",
       "to": "shared",
       "why": "reads the move's orders, schemas and device words"
+    },
+    {
+      "from": "homeMove",
+      "to": "forge",
+      "why": "seals the code-host sign-ins Secrets keep before the record leaves"
     },
     {
       "from": "homeMove",
@@ -2892,6 +2941,51 @@
       "from": "releaseNotes",
       "to": "shared",
       "why": "compares versions and reads release tracking words"
+    },
+    {
+      "from": "cardLinks",
+      "to": "share service",
+      "why": "sends a sealed card on Create link and Update link, closes voting and ends links"
+    },
+    {
+      "from": "cardLinks",
+      "to": "shared",
+      "why": "reads the shared card's shape, sealing and which cards may be shared"
+    },
+    {
+      "from": "cardLinks",
+      "to": "storage",
+      "why": "keeps open links and the fingerprint in the first mate's database"
+    },
+    {
+      "from": "cardLinks",
+      "to": "tasks",
+      "why": "reads a card's task to find its pictures"
+    },
+    {
+      "from": "cardLinks",
+      "to": "orchestrator",
+      "why": "reads whether a task keeps a consent on a card"
+    },
+    {
+      "from": "cardLinks",
+      "to": "policy",
+      "why": "reads whether the administrator turned sharing off"
+    },
+    {
+      "from": "storage",
+      "to": "cardLinks",
+      "why": "runs its tables' migration"
+    },
+    {
+      "from": "dispatcher",
+      "to": "cardLinks",
+      "why": "answers the Share panel and Settings, and ends links on a purge"
+    },
+    {
+      "from": "reset",
+      "to": "cardLinks",
+      "why": "ends every open link before a reset"
     }
   ],
   "machines": [
@@ -3437,6 +3531,7 @@
       "states": [
         "in line",
         "checking",
+        "merging",
         "waiting for its merge",
         "verifying delivered version",
         "held",
@@ -3452,24 +3547,54 @@
         },
         {
           "from": "checking",
+          "to": "merging",
+          "why": "its checks pass with nothing holding it, so the merge is sent once the host reads it mergeable",
+          "by": "batches"
+        },
+        {
+          "from": "merging",
+          "to": "merging",
+          "why": "the host fails the merge with an error the app treats as passing, so the next pass sends it again, and half an hour after its checks passed the first mate hears it once",
+          "by": "batches"
+        },
+        {
+          "from": "merging",
+          "to": "held",
+          "why": "a check fails on a new reading, a rule where it lives blocks it, the project allows no merge that keeps its commits, the host refuses the merge or removes it from the branch's merge queue",
+          "by": "batches"
+        },
+        {
+          "from": "merging",
+          "to": "checking",
+          "why": "its checks run again, an approval is withdrawn, a change's commit words are revised or the default branch moved, so it is combined again",
+          "by": "batches"
+        },
+        {
+          "from": "merging",
+          "to": "withdrawn",
+          "why": "every change in it lost its approval",
+          "by": "batches"
+        },
+        {
+          "from": "merging",
           "to": "merged",
-          "why": "the checks pass and the host confirms delivery of the approved batch version, directly or through its merge queue",
+          "why": "the host takes the merge and confirms delivery of the approved batch version, directly or through its merge queue",
           "by": "batches"
         },
         {
           "from": "checking",
           "to": "held",
-          "why": "a check fails, the project allows no merge that keeps its commits, a rule where it lives blocks it, or the host removes it from the branch's merge queue",
+          "why": "a check fails or a rule where it lives blocks it",
           "by": "batches"
         },
         {
-          "from": "checking",
+          "from": "merging",
           "to": "waiting for its merge",
-          "why": "the host took the merge and still reads it as running, so nothing is sent again",
+          "why": "the host took the merge and still reads it as running or could not say how it ended, so nothing is sent again",
           "by": "batches"
         },
         {
-          "from": "checking",
+          "from": "merging",
           "to": "verifying delivered version",
           "why": "a successful write retains its source, endpoint and sent members read-only until confirmation and receipt preparation succeed",
           "by": "batches"
@@ -3507,7 +3632,7 @@
         {
           "from": "waiting for its merge",
           "to": "held",
-          "why": "the host says the merge failed",
+          "why": "the host says the merge failed, or gave no way to read it and the pull request is still open",
           "by": "batches"
         },
         {
@@ -3809,6 +3934,32 @@
           "to": "asked",
           "why": "the device asks again",
           "by": "policy"
+        }
+      ]
+    },
+    {
+      "name": "a card link",
+      "in": "cardLinks",
+      "about": "One card shared as a link, from Create link until it ends",
+      "states": ["open", "decided", "ended"],
+      "moves": [
+        {
+          "from": "open",
+          "to": "decided",
+          "why": "the author answers the card, which closes voting",
+          "by": "orchestrator"
+        },
+        {
+          "from": "open",
+          "to": "ended",
+          "why": "End link, a reset, a purge of its card, or its days pass",
+          "by": "cardLinks"
+        },
+        {
+          "from": "decided",
+          "to": "ended",
+          "why": "End link, a reset, a purge of its card, or its days pass",
+          "by": "cardLinks"
         }
       ]
     }

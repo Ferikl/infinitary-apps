@@ -32,9 +32,16 @@ import {
 import { type CrewStop, crewStopSchema, isUnstartedWork } from "@shared/tasks";
 import type { TaskEventActor } from "../storage/taskEventStore";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
+import {
+  noticeWithoutRoom,
+  roomRetryDue,
+  type SavedStartNotice,
+  type StartRoom,
+  triedBefore,
+} from "./roomRetry";
 import { START_AGAIN_KEY, TaskGraphRefusal } from "./taskGraph";
 import { TaskService } from "./taskService";
-import { keyOrId, type TaskWriter } from "./taskWriter";
+import { keyOrId, START_GO_REF, type TaskWriter } from "./taskWriter";
 
 /** Who gave a task's first start a go that outlasts a wait (`TaskStarts.recordGo`). */
 export type StartGo = "captain" | "firstmate" | "as-is";
@@ -45,13 +52,6 @@ export const REQUESTED_GO_LINES = {
   captain: saidLine(said("recordGoCaptain")),
   firstmate: saidLine(said("recordGoFirstmate")),
 } as const;
-/**
- * The ref every go carries, so one indexed read finds it: the captain's
- * queue's line, a requested start's line when it ended short of its claim,
- * the start as is, and a claim's starting line, since a claim follows only
- * a go.
- */
-const START_GO_REF = "start-go";
 
 /** The record's status line when a start whose outcome is unknown goes back to the queue. */
 export const UNCONFIRMED_START_RETURNED = "returned to the queue - the start was not confirmed";
@@ -88,7 +88,7 @@ export type StartReturn =
   | { kind: "lost"; text: string; step: string; keepWorkspace: boolean }
   | { kind: "behind"; text: string; said: Said }
   | { kind: "held"; gate: TaskGate }
-  | { kind: "failed"; reason: string; feed?: true };
+  | { kind: "failed"; reason: string; feed?: true; room?: Omit<StartRoom, "tried"> };
 
 export type DispatchInput = {
   workspace: {
@@ -421,7 +421,10 @@ export class TaskStarts {
         if (!waits) return { ok: false, text: captainStopRefusal(keyOrId(record)) };
         if (this.stoppedByCaptain(record)) return { ok: true, changed: false };
         const at = this.writer.now();
-        this.writer.patch(id, { updatedAt: at });
+        this.writer.patch(id, {
+          startNotice: noticeWithoutRoom(record.startNotice),
+          updatedAt: at,
+        });
         this.writer.addEvent({
           taskId: id,
           at,
@@ -438,6 +441,92 @@ export class TaskStarts {
   }
 
   /**
+   * A failed start whose computer now has room for it starts again by itself
+   * (docs/task-graph.md, "A start that found no room"): it is queued, so the
+   * ready sweep starts it on the go it already had, and one line says why.
+   * `model` is the model a start there would take now. The rule
+   * (`roomRetryDue`) is weighed inside this write against the record as it
+   * stands, so a stop or a start that came first wins. True when it queued.
+   */
+  retryForRoom(id: string, device: string, model: string | undefined): boolean {
+    const run = this.writer.write(() => {
+      const record = this.writer.store.get(id);
+      if (!record) return false;
+      const key = roomRetryDue({
+        record,
+        device,
+        stopLine: this.writer.events.latestStopLine(id),
+        hadGo: this.hadGo(id),
+        starting: this.startAttempts.has(id),
+        model,
+      });
+      if (key === undefined) return false;
+      const at = this.writer.now();
+      const line = saidLine(said("taskRecordStartAgainRoom"));
+      this.writer.patch(id, { startPolicy: "when-ready", startNotice: null, updatedAt: at });
+      this.writer.addEvent({
+        taskId: id,
+        at,
+        actor: "host",
+        kind: "status",
+        text: line.text,
+        data: {
+          said: line.said,
+          startPolicy: "when-ready",
+          roomRetry: { device, key },
+          news: true,
+        },
+        feed: false,
+      });
+      return true;
+    });
+    return run();
+  }
+
+  /**
+   * The captain's stop on a task held behind other work ends once that work
+   * has closed (docs/task-graph.md, "A hold behind another task"): the task
+   * waited on the captain's word (`stoppedByCaptain`), every task it waits on
+   * is closed, and the last of them closed after the stop, so the stop was
+   * made while it still waited on them. One line ends the stop; the caller
+   * tells the first mate, who asks the captain. Undefined when no hold ended.
+   */
+  endCaptainHold(id: string): { stopAt: number; behind: TaskRecord[] } | undefined {
+    const run = this.writer.write(() => {
+      const record = this.writer.store.get(id);
+      if (!record || !this.stoppedByCaptain(record)) return undefined;
+      const behind = this.tasks.graph.blockers(id);
+      if (behind.length === 0 || behind.some((task) => !TaskService.isClosed(task)))
+        return undefined;
+      const stop = this.writer.events.latestStopLine(id);
+      const lastClose = Math.max(...behind.map((task) => task.closedAt ?? 0));
+      if (!stop || lastClose < stop.at) return undefined;
+      const at = this.writer.now();
+      const line = saidLine(
+        said("taskRecordHoldEnded", { tasks: behind.map((task) => keyOrId(task)).join(", ") }),
+      );
+      this.writer.patch(id, { startNotice: noticeWithoutRoom(record.startNotice), updatedAt: at });
+      this.writer.addEvent({
+        taskId: id,
+        at,
+        actor: "host",
+        kind: "note",
+        text: line.text,
+        // The policy it keeps makes this a stop line, which ends the captain's stop.
+        data: {
+          said: line.said,
+          startPolicy: record.startPolicy,
+          holdEnded: behind.map((task) => task.id),
+          news: true,
+        },
+        feed: false,
+      });
+      return { stopAt: stop.at, behind };
+    });
+    return run();
+  }
+
+  /**
    * The crew's stop holding this started task in the backlog (INF-10347's
    * plan, part crew-stop): its current stay began with its crewmate's or its
    * review's stop and no line has moved it since. Undefined for a task the
@@ -446,7 +535,7 @@ export class TaskStarts {
   crewStopOf(record: TaskRecord): CrewStop | undefined {
     if (record.kind !== "work" || record.status !== "active" || record.backlogSince == null)
       return undefined;
-    const line = this.writer.events.latestStopLine(record.id);
+    const line = this.writer.latestStopLine(record.id);
     if (!line || line.at < record.backlogSince || line.data?.backlog !== "entered")
       return undefined;
     const stop = crewStopSchema.safeParse(line.data?.crewStop);
@@ -455,7 +544,7 @@ export class TaskStarts {
 
   /** When the newest line that stopped or started this task was written, if any. */
   latestStopAt(id: string): number | undefined {
-    return this.writer.events.latestStopLine(id)?.at;
+    return this.writer.latestStopLine(id)?.at;
   }
 
   /**
@@ -481,7 +570,7 @@ export class TaskStarts {
     const open = record.status === "open" && record.startPolicy === "on-request";
     const parked = record.status === "active" && record.backlogSince != null;
     if (!open && !parked) return false;
-    const line = this.writer.events.latestStopLine(record.id);
+    const line = this.writer.latestStopLine(record.id);
     if (!line) return false;
     if (parked && line.at < (record.backlogSince ?? 0)) return false;
     if (line.data?.captainStop === true) return true;
@@ -596,11 +685,12 @@ export class TaskStarts {
 
   /** Whether a go for the task's first start is on its timeline (`recordGo`). */
   hadGo(id: string): boolean {
-    const events = this.writer.events;
-    return (
-      events.latestAtForRef(id, "note", START_GO_REF) !== undefined ||
-      events.latestAtForRef(id, "status", START_GO_REF) !== undefined
-    );
+    return this.goAt(id) !== undefined;
+  }
+
+  /** When the go for the task's first start was written (`recordGo`), if one was. */
+  goAt(id: string): number | undefined {
+    return this.writer.startGoAt(id);
   }
 
   /** The attempt is claimed, refused, or no longer the thing the board should preview. */
@@ -669,9 +759,25 @@ export class TaskStarts {
       // Only a claimed start this Mac ended goes back in line as lost or behind.
       if ((outcome.kind === "lost" || outcome.kind === "behind") && record.status !== "active")
         return;
+      // A failure for want of room keeps the room it already tried, so the
+      // app starts it again only once something new has room (`roomRetryDue`).
+      const tried =
+        outcome.kind === "failed" && outcome.room
+          ? triedBefore(this.writer.events.latestStopLine(id), outcome.room.device)
+          : undefined;
+      const notice: SavedStartNotice | undefined =
+        outcome.kind === "failed"
+          ? {
+              reason: outcome.reason,
+              at,
+              ...(outcome.room
+                ? { room: { ...outcome.room, ...(tried === undefined ? {} : { tried }) } }
+                : {}),
+            }
+          : undefined;
       const unclaimed =
         outcome.kind === "failed"
-          ? { gate: null, startNotice: JSON.stringify({ reason: outcome.reason }) }
+          ? { gate: null, startNotice: JSON.stringify(notice) }
           : outcome.kind === "held"
             ? { gate: outcome.gate }
             : outcome.kind === "lost" || outcome.kind === "behind"
@@ -727,7 +833,7 @@ export class TaskStarts {
                 : {
                     text: `could not start - ${outcome.reason}`,
                     // Back on request: the next-move check reads it as a new stay.
-                    data: { startNotice: { reason: outcome.reason }, startPolicy: "on-request" },
+                    data: { startNotice: notice, startPolicy: "on-request" },
                     feed: outcome.feed ?? false,
                   }),
       });

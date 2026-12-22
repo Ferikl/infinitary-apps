@@ -1,4 +1,6 @@
 import { createPrivateKey, randomUUID, sign } from "node:crypto";
+import { moveDecision } from "@core/secrets/moveApproval";
+import type { MoveChallenge } from "@shared/homeMove";
 import * as m from "@shared/i18n/messages.generated";
 import type { CoreInvokeChannel } from "@shared/ipc";
 import type { SecretBringAnswer, SecretBringInput } from "@shared/secretBring";
@@ -131,6 +133,8 @@ const CONFIRM_HERE = "secret-enroll-confirm-here";
 export class MacApprover {
   private held: HeldApproverKey | null | undefined;
   private reading: Promise<void> | null = null;
+  /** A refresh was asked while a read was out, so another read follows it. */
+  private again = false;
   private native: MacApproverHost | null | undefined;
   private signing: ApproverSigner | undefined;
   private touchIdSigning: ApproverSigner | undefined;
@@ -190,13 +194,32 @@ export class MacApprover {
   /**
    * Read this Mac's standing on the home and offer its key once the captain
    * asked for it, and read which waiting brings hand kept keys to their
-   * program, in a window with no approver too.
+   * program, in a window with no approver too. Settles once a read that
+   * started after this call has ended.
    */
   refresh(): Promise<void> {
-    this.reading ??= this.read().finally(() => {
-      this.reading = null;
-    });
+    if (this.reading) {
+      // The read now out may have been answered before the home changed: the
+      // home raises the setup card and pushes from inside this Mac's own key
+      // offer (#1253). One more read follows, however many pushes arrive
+      // meanwhile.
+      this.again = true;
+      return this.reading;
+    }
+    this.reading = this.reads();
     return this.reading;
+  }
+
+  private async reads(): Promise<void> {
+    try {
+      do {
+        this.again = false;
+        await this.read();
+      } while (this.again);
+    } finally {
+      // Cleared in the same step that saw no more asked, so a later refresh starts a read of its own.
+      this.reading = null;
+    }
   }
 
   /**
@@ -686,6 +709,36 @@ export class MacApprover {
         },
       },
     };
+  }
+
+  private move: { destination: string; asked: boolean } | undefined;
+
+  /** A live ask on its own must never raise a prompt. Only a foreground Move now arms one answer. */
+  async startingMove<T>(destination: string, send: () => Promise<T>): Promise<T> {
+    if (this.move) throw new Error(m.settingsDevicesMoveSecretsNotSigned());
+    this.move = { destination, asked: false };
+    try {
+      return await send();
+    } finally {
+      this.move = undefined;
+    }
+  }
+
+  async confirmMove(challenge: MoveChallenge, paired: string) {
+    const move = this.move;
+    if (!move || move.asked || move.destination !== challenge.to || Date.now() >= challenge.expires)
+      return null;
+    move.asked = true;
+    const held = await this.key(false).catch(() => undefined);
+    if (!held || held.device !== challenge.device || this.move !== move) return null;
+    const signature = await this.sign(
+      held,
+      moveDecision(challenge, paired),
+      m.secretsMoveReasonApprovers({ device: challenge.name }),
+    );
+    if (!signature || this.move !== move) return null;
+    const { device, generation, nonce } = challenge;
+    return { kind: "remote" as const, device, generation, nonce, signature };
   }
 
   async canSignRemoval(view: SecretsView, paired: string): Promise<boolean> {

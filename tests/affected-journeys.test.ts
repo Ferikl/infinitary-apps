@@ -1208,6 +1208,22 @@ describe("complete journey selection", () => {
       ]);
   });
 
+  // The supervisor split keeps its host-card journey coverage, including the batch-only case.
+  it("keeps the supervisor's host-card journeys for edits to the placed session owner alone", () => {
+    const changed = ["src/core/orchestrator/crewSessionPlacement.ts"];
+    const reached = select({ changed, sourceDiff: "", specs: actualSpecs, read: actualRead });
+    const branch = requested(reached);
+    expect([...branch.keys()]).toEqual(
+      expect.arrayContaining([
+        "tests/e2e/secret-ask.spec.ts",
+        "tests/e2e/secret-bring.spec.ts",
+        "tests/e2e/devices-work-setup.spec.ts",
+      ]),
+    );
+    expect(reached.has("tests/e2e/card-leave.spec.ts")).toBe(true);
+    expect(branch.has("tests/e2e/card-leave.spec.ts")).toBe(false);
+  });
+
   // The weekly audit of Nov 30 to Dec 7 (INF-10224, the captain's choice "Five
   // journey request rows for flows no import reaches"): each journey broke in
   // the swept batch on the file named here, and no request had run it.
@@ -1254,6 +1270,29 @@ describe("complete journey selection", () => {
       ["package.json", "decision-models.spec.ts"],
     ];
     for (const [file, spec] of unmatched) expect(pick([file]).has(`tests/e2e/${spec}`)).toBe(false);
+  });
+
+  it.each([
+    ["INF-10101", "src/core/orchestrator/sourceFactsRead.ts", "bedrock-provider.spec.ts"],
+    ["INF-10422", "src/core/integrations/service.ts", "reader-integrations.spec.ts"],
+    ["INF-10419", "src/core/orchestrator/firstmateTools.ts", "custom-context-compaction.spec.ts"],
+    [
+      "INF-10419",
+      "src/core/orchestrator/firstmateTaskTools.ts",
+      "custom-context-compaction.spec.ts",
+    ],
+    ["INF-10609", "src/core/orchestrator/promptContext.ts", "dependency-wait.spec.ts"],
+    ["INF-11732", "src/core/tasks/taskDetail.ts", "card-action-feedback.spec.ts"],
+    ["INF-10092", "src/renderer/src/app/language.ts", "knowledge-directions.spec.ts"],
+    ["INF-10092", "src/shared/i18n/start.ts", "knowledge-directions.spec.ts"],
+    ["INF-10092", "src/shared/i18n/load.ts", "knowledge-directions.spec.ts"],
+  ])("requests the Dec 14 audit's late journey for %s when %s changes", (_fault, file, spec) => {
+    const chosen = requested(
+      select({ changed: [file], sourceDiff: "", specs: actualSpecs, read: actualRead }),
+    );
+    expect(chosen.get(`tests/e2e/${spec}`)).toContain(
+      `targeted fallback a request runs for ${file}`,
+    );
   });
 
   it("does not request the journeys one import further from a module more journeys than the cap reach", () => {

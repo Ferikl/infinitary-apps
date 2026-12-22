@@ -55,12 +55,14 @@ import { crewRefusedOf } from "./refusedAccounts";
 import { REQUIRED_ACTION_TERMINAL } from "./requiredActionCard";
 import { describeStatus } from "./settleService";
 import { planUnfiledWake } from "./startWakes";
+import type { ChoiceSource } from "./voiceClickOnly";
 
 function startWaitRefusal(
   record: TaskRecord,
   handle: string,
   blockers: TaskRecord[],
   audience: "tool" | "captain",
+  backlog = false,
 ): string {
   const named = blockers.map(
     (blocker) =>
@@ -70,6 +72,10 @@ function startWaitRefusal(
   if (audience !== "tool") return waits;
   const plural = (list: TaskRecord[]) => (list.length === 1 ? "" : "s");
   const dead = blockers.filter((blocker) => blocker.status === "dropped");
+  if (dead.length === 0 && backlog) {
+    // i18n-exempt: served to the first mate's start tools, never shown to a person
+    return `${waits} It waits in the backlog, so nothing starts it by itself: when that work closes done you are told, and ${seatTool("update_task")} start_now with reason naming that close starts it. When only part of that work gives what it needs, split that part into its own task; remove a wait with ${seatTool("link_tasks")} remove only when it names the wrong task. Dropping a blocker never clears its wait.`;
+  }
   if (dead.length === 0) {
     return `${waits} It starts when that work closes, or on batched pull requests when the work it builds on is approved to merge, unless its needs_merge names that work. When only part of that work gives what it needs, split that part into its own task or fold this task into it; remove a wait with ${seatTool("link_tasks")} remove only when it names the wrong task. Dropping a blocker never clears its wait. ${seatWords(softHoldWords("start-waits", "firstmate"))}`;
   }
@@ -193,11 +199,13 @@ export class HostOps {
   checkFseventsdPress(
     card: { id: string; author: string },
     effect: HostEffect,
-    source: "chrome" | "frame",
+    source: ChoiceSource,
   ): void {
     const restart = effect.op === FSEVENTSD_RESTART_OP || effect.op === FSEVENTSD_AUTO_RESTART_OP;
     if (!restart && effect.op !== FSEVENTSD_AUTO_OFF_OP) return;
-    if (source !== "chrome" || card.author !== "host" || effect.arg !== card.id)
+    // A call's voice may press it after its read-back and the captain's yes:
+    // the Mac's own administrator prompt still asks before anything runs.
+    if (source === "frame" || card.author !== "host" || effect.arg !== card.id)
       throw new CardChoiceUnavailableError("undeclared");
     if (restart) this.checkFseventsd(card.id, effect.op === FSEVENTSD_AUTO_RESTART_OP);
     else this.checkFseventsdOff(card.id);
@@ -231,10 +239,11 @@ export class HostOps {
    */
   checkTerminalStep(
     chosen: CardAction,
-    source: "chrome" | "frame",
+    source: ChoiceSource,
     cardTaskId: string | undefined,
   ): void {
     if (chosen.effect?.kind !== "host" || chosen.effect.op !== TERMINAL_STEP_OP) return;
+    // Only the captain's own click runs a step in their terminal; a call's voice never does (`clickOnlyForVoice`).
     if (source !== "chrome" || chosen.id !== REQUIRED_ACTION_TERMINAL)
       throw new CardChoiceUnavailableError("undeclared");
     const refusal: TerminalStepRefusal | undefined = this.terminalSteps
@@ -875,6 +884,20 @@ export class HostOps {
    * makes before its first await. `handle` names the task as the one the
    * answer goes to reads it.
    */
+  /**
+   * Why the first mate's start of started work in the backlog is refused:
+   * an uncleared wait holds it, as it holds open work's start (INF-15889,
+   * part backlog-waits). The captain's own Start is never refused here.
+   */
+  backlogStartRefusal(record: TaskRecord, handle: string): string | undefined {
+    const blockers = this.core.options.tasks.graph
+      .blockers(record.id)
+      .filter((blocker) => !TaskService.blockerCleared(blocker));
+    return blockers.length > 0
+      ? startWaitRefusal(record, handle, blockers, "tool", true)
+      : undefined;
+  }
+
   startRefusal(
     record: TaskRecord,
     audience: "tool" | "captain",
@@ -902,10 +925,18 @@ export class HostOps {
     const blockers = this.core.options.tasks.graph
       .blockers(record.id)
       .filter((blocker) => !TaskService.blockerCleared(blocker));
-    if (blockers.length > 0) return startWaitRefusal(record, handle, blockers, audience);
+    // The ready query starts a part whose only waits are its approved prerequisite and what that
+    // base carries (`approvedBase`). Refused here, the ready-start wake's start_now could not
+    // start it, and the turn's end started it without the captain's directions (INF-16076).
+    if (blockers.length > 0 && !this.core.options.tasks.graph.approvedBase(record))
+      return startWaitRefusal(record, handle, blockers, audience);
     if (!this.core.options.tasks.graph.tagStartable(record))
       return tagWaitRefusal(handle, audience);
     return undefined;
+  }
+
+  private automaticReadsHours(): { automaticReadsHours?: true } {
+    return this.core.options.automaticReadsHours?.() ? { automaticReadsHours: true } : {};
   }
 
   private tellFirstmate(
@@ -932,6 +963,7 @@ export class HostOps {
             : {}),
           ...(from ? { from } : {}),
           ...(panel ? { panel } : {}),
+          ...this.automaticReadsHours(),
         },
       },
       "agent",
@@ -978,6 +1010,7 @@ export class HostOps {
           task: { id: record.id, key: record.key || record.id, title: record.title },
           at: this.core.now(),
           waits,
+          ...this.automaticReadsHours(),
         },
       },
       "agent",

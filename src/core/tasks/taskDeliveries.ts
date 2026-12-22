@@ -13,6 +13,7 @@ import {
   type CaptainAllowance,
 } from "@shared/captainAllowances";
 import type { ChangePresentationRecord, PresentationReceipt } from "@shared/changePresentation";
+import * as m from "@shared/i18n/messages.generated";
 import { englishOf, type Said } from "@shared/i18n/said";
 import {
   checkYesCovers,
@@ -31,6 +32,7 @@ import {
   type RequiredActionOffer,
   type RequiredActionText,
   requiredActionSchema,
+  stepWayBackWords,
 } from "@shared/requiredActions";
 import { shortTaskTitle } from "@shared/taskTitle";
 import { cutText } from "@shared/textCut";
@@ -48,6 +50,7 @@ import { zodRefusal } from "@shared/zodRefusal";
 import {
   branchStories,
   currentChange,
+  MERGE_RESET,
   type StoryRequest,
   storyKeptFor,
   storyLedgerOf,
@@ -71,11 +74,12 @@ import { AfterMergeSteps } from "./afterMergeSteps";
 import { decideValidation, recordValidation } from "./liveValidation";
 import { captainMergeCard, clickedShownRevision } from "./mergeClick";
 import { moveOwnBranch, type OwnBranchMove } from "./ownBranchMove";
-import { keptStepTag, stepWaits } from "./stepWaits";
+import { isWorkWait } from "./sideEffectMoment";
+import { keptStepTag, stepWaits, stepWayBack } from "./stepWaits";
 import { deliveryRetiredAtOrigin } from "./taskDeliveryRetire";
 import { TaskGraphRefusal } from "./taskGraph";
 import { TaskService } from "./taskService";
-import { type DeliveryObservation, keyOrId, type TaskWriter } from "./taskWriter";
+import { type DeliveryObservation, keyOrId, type TaskWriter, withShapeKey } from "./taskWriter";
 
 export { captainMergeCard, clickedShownRevision };
 
@@ -400,6 +404,7 @@ export class TaskDeliveries {
       ciStartedAt: undefined,
       ciFinishedAt: undefined,
       mainChecks: undefined,
+      ...MERGE_RESET,
     });
   }
 
@@ -985,8 +990,10 @@ export class TaskDeliveries {
   /**
    * Called inside successful close's transaction; receipts make restart/retry
    * recovery idempotent. `given` files that offer instead of the kept one.
+   * `atMerge` says the source's merge raised them, so each step waits on
+   * that merge (docs/required-actions.md, "A step's waits").
    */
-  activateRequiredActions(sourceId: string, given?: RequiredActionOffer): void {
+  activateRequiredActions(sourceId: string, given?: RequiredActionOffer, atMerge = false): void {
     const source = this.writer.mustGet(sourceId);
     const offer = given ?? source.delivery?.requiredActionOffer;
     if (!offer) return; // Historical offers are unknown, not an empty declaration.
@@ -1085,6 +1092,7 @@ export class TaskDeliveries {
           throw new Error(`Required action prerequisite ${prerequisite} does not exist.`);
         this.tasks.graph.insertLink(prerequisite, id, "blocks", "host", this.writer.now(), true);
       }
+      if (changed) this.fileStepWait(id, sourceId, action, atMerge);
       this.writer.addEvent({
         taskId: id,
         at: this.writer.now(),
@@ -1095,6 +1103,50 @@ export class TaskDeliveries {
         feed: false,
       });
     }
+  }
+
+  /**
+   * A step that waits on work files as a side-effect task with the moment
+   * its author declared (docs/task-graph.md, "A side-effect task"): a tag,
+   * which on a step its source's merge raised holds that merge, so the source
+   * becomes its wait; the merge itself; or an outside event, which holds its
+   * card with no time until the event's rule lifts it (`HoldRules.watchStart`,
+   * reached by the ready sweep's `watchDeclaredSteps`). The event holds its
+   * card whatever the step waits on, a step on nothing included; only the
+   * side-effect marks need work. A step that declared none keeps today's
+   * filing, as a saved offer does.
+   */
+  private fileStepWait(
+    id: string,
+    sourceId: string,
+    action: RequiredAction,
+    atMerge: boolean,
+  ): void {
+    const moment = action.moment === "tag" ? "tag" : action.at_merge ? "merge" : undefined;
+    if (!moment && !action.waits_for) return;
+    const waitsOnWork =
+      atMerge ||
+      action.prerequisites.some((prerequisite) => isWorkWait(this.tasks.resolve(prerequisite)));
+    if (waitsOnWork && atMerge && moment === "tag")
+      this.tasks.graph.insertLink(sourceId, id, "blocks", "host", this.writer.now(), true);
+    const row = this.writer.mustGet(id);
+    let shape = row.shape;
+    if (waitsOnWork) {
+      shape = withShapeKey(shape, "side_effect", true);
+      shape = withShapeKey(shape, "side_effect_moment", moment);
+      shape = withShapeKey(
+        shape,
+        "side_effect_tag",
+        moment === "tag" ? action.moment_tag : undefined,
+      );
+    }
+    this.writer.patch(id, {
+      shape,
+      ...(action.waits_for
+        ? { gate: { kind: "at-time", reason: cutText(action.waits_for.why, 120) } }
+        : {}),
+      updatedAt: this.writer.now(),
+    });
   }
 
   /**
@@ -1360,6 +1412,17 @@ export class TaskDeliveries {
     this.writer.writeDeliveryRecords(id, {
       captainAction: { ...action, state: "deferred", ...to },
     });
+    // The captain's Not now: the timeline says what brings the card back, or
+    // that nothing is set to (docs/required-actions.md, "A step's way back").
+    // Every path a Not now takes reaches here, so only the first one notes it.
+    if (!to && action.state !== "deferred") {
+      const back = stepWayBackWords(stepWayBack(this.tasks.graph, this.tasks.get(id)));
+      this.tasks.note(id, back ? m.taskNoteStepPutOff({ back }) : m.taskNoteStepPutOffNothing(), {
+        news: false,
+        feed: false,
+        actor: "host",
+      });
+    }
   }
 
   /**
@@ -1390,7 +1453,10 @@ export class TaskDeliveries {
       if (!completionAllowed(action, generation, mode, ran)) return false;
       const kept = mode === "ran" && ran ? { ran } : {};
       const state = mode === "checked" ? "checked" : "confirmed";
-      const next: CaptainAction = { ...action, state, completedAt: this.writer.now(), ...kept };
+      // A run still out when the captain's word finishes the step is awaited no
+      // more: its end only adds its line to the thread (`TerminalSteps.heard`).
+      const { opened: _outstanding, ...finished } = action;
+      const next: CaptainAction = { ...finished, state, completedAt: this.writer.now(), ...kept };
       this.writer.writeDeliveryRecords(id, { captainAction: next });
       this.tasks.close(id, {
         status: "done",

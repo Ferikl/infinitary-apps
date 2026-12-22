@@ -45,6 +45,7 @@ import {
 import type { StartingCommit } from "./changePresentations";
 import type { DraftReadiness } from "./draftReadiness";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
+import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords";
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
 
@@ -873,14 +874,30 @@ export class ChangePublication {
       }
       // A project whose merges need a review gets the crew's own pull request
       // as a draft, so no teammate is asked before the captain's click
-      // (docs/forge.md, "A project whose merges need a review").
+      // (docs/forge.md, "A project whose merges need a review"). Its record is
+      // kept the moment the host answers the opening, before the story's
+      // read-back can fail. An opening whose answer never came kept no number,
+      // and an update always names one, so a draft found under such a story
+      // is this opening's and gets its record once the story is reconciled.
+      const unansweredOpening =
+        existing?.draft === true &&
+        ledger?.publication !== undefined &&
+        ledger.publication.state !== "confirmed" &&
+        ledger.publication.number === undefined &&
+        !ledger.published;
       const reviewDraft =
         own &&
-        !existing &&
+        (!existing || unansweredOpening) &&
         !prerequisite &&
         !contributesUpstream(current.delivery?.contribution) &&
         hasChangeRequests(forge.kind) &&
         (await this.reviewGated(current, located.repo, forge, base));
+      const keepReviewDraft = (opened: ForgeChange) => {
+        if (opened.number !== undefined)
+          this.options.tasks.delivery.recordChangeEvidence(taskId, {
+            reviewDraft: { number: opened.number, draft: opened.draft === true },
+          });
+      };
       let change: ForgeChange;
       let described = "";
       if (usesStory) {
@@ -903,7 +920,7 @@ export class ChangePublication {
                   ...(prerequisite && !existing ? { draft: hasChangeRequests(forge.kind) } : {}),
                 }
               : {}),
-            ...(reviewDraft ? { draft: true } : {}),
+            ...(reviewDraft ? { draft: true, opened: keepReviewDraft } : {}),
             ...(selectedRequest !== undefined ? { selectedRequest } : {}),
             ...(base ? { onto: { base, number: existing?.number } } : {}),
             ...(known ? { known: known.number } : {}),
@@ -967,10 +984,29 @@ export class ChangePublication {
           { head: validationHead ?? "" },
         );
       change = await this.readiness.readyPrerequisite(record.id, forge, change);
-      if (reviewDraft && change.number !== undefined)
+      if (reviewDraft) keepReviewDraft(change);
+      const origin = this.context.approvedOrigin(taskId);
+      if (
+        own &&
+        !prerequisite &&
+        !reviewDraft &&
+        selectedRequest === undefined &&
+        origin &&
+        !contributesUpstream(current.delivery?.contribution) &&
+        change.number !== undefined &&
+        change.url &&
+        change.branch === record.branch
+      ) {
         this.options.tasks.delivery.recordChangeEvidence(taskId, {
-          reviewDraft: { number: change.number, draft: change.draft === true },
+          ownPublishedPull: {
+            origin,
+            branch: change.branch,
+            number: change.number,
+            head: change.headSha,
+            url: change.url,
+          },
         });
+      }
       // The change it opened or answered becomes current only once it is
       // there: a refused call leaves the current change as it was (INF-3717).
       if (own && this.options.tasks.get(taskId)?.delivery?.checkTarget)
@@ -1271,15 +1307,19 @@ export class ChangePublication {
     // INF-497: nothing was sent, or what the host shows; the words carry the current text.
     if (caught instanceof PresentationAroundError) return message;
     const place = forge.place ?? "the project's host";
+    const facts = caught instanceof ForgeWriteError ? caught.facts : undefined;
+    // Ahead of the 403 words: a sign-in held at a limit needs no write access to contribute.
+    const limited = openLimitWords(place, message, facts);
+    if (limited) return limited;
     if (caught instanceof ForgeError && caught.failure === "permission") {
       this.options.onNote?.(
         `${place} did not allow the change on ${repo?.name ?? record.title} - ask its owner for write access.`,
         record.id,
       );
-      return `${place} did not allow opening the change: ${message}. Report this as a blocker: the captain needs write access to the project there.`;
+      return `${place} did not allow opening the change: ${asSentence(message)} Report this as a blocker: the captain needs write access to the project there.`;
     }
     if (caught instanceof ForgeError && caught.failure === "refused") {
-      return `${place} refused to open the change: ${message}. Push your branch first (git push) if you have not, then call ${appTool("open_change")} again.`;
+      return refusedOpenWords(place, message, facts);
     }
     return `Could not open the pull request: ${message}`;
   }
@@ -1395,7 +1435,8 @@ export class ChangePublication {
 
   /**
    * A change open_change opened from an existing branch (INF-2184) becomes
-   * the task's current change, selected the way a named pull request is.
+   * the task's current change, selected the way a named pull request is,
+   * by a review that says the task opened it (`MergeReview.opened`).
    * A host with no pull requests keeps no selection: its branch is read by
    * name. One opened in another managed project names that project
    * (INF-2510).
@@ -1425,7 +1466,7 @@ export class ChangePublication {
         { host: origin.host, owner: origin.owner, name: origin.name },
         { ...change, number: change.number, base },
         this.context.now(),
-        elsewhere ? { repoId: elsewhere.id } : {},
+        { opened: true, ...(elsewhere ? { repoId: elsewhere.id } : {}) },
       ),
     );
   }

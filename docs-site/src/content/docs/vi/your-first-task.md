@@ -11,7 +11,7 @@ source:
   "#4-the-merge-card":
     "e2cebaa298c2fa5b"
   "#5-merge-it":
-    "6f767099af980a34"
+    "a002dae10d49ad94"
   "#6-after-the-merge":
     "77229c584df7e6f0"
   "#merging-without-asking":
@@ -79,15 +79,19 @@ Xem [Thẻ và quyết định](/vi/cards-and-decisions/) để biết thêm v�
 Đọc thẻ, rồi chọn:
 
 - **Gộp pull request** gộp thay đổi tại nơi lưu trữ dự án của bạn.
-  Với dự án được giữ trên máy tính này, nút ghi **Gộp nhánh**.
+  Với dự án chỉ được giữ trên máy tính nơi thuyền phó của bạn sống, nút ghi **Gộp nhánh**.
 - **Rà soát kỹ**, trên một pull request, yêu cầu một lần rà soát độc lập trước.
   Một thẻ gộp mới sẽ quay lại khi lần rà soát đạt.
-- **Hủy bỏ** bỏ đi công việc.
+- **Hủy bỏ** yêu cầu bạn xác nhận trước khi kết thúc tác vụ mà không gộp.
+  Công việc của bạn vẫn được lưu.
 
 Nếu các kiểm tra vẫn đang chạy, nút ghi **Gộp khi các kiểm tra đạt**.
 Nhấn vào đó, và Infinitary gộp ngay khi các kiểm tra đạt.
 Nếu các kiểm tra thất bại, nút ghi **Gộp sau khi sửa các sự cố**.
 Nhấn vào đó, và Infinitary gộp khi các sự cố đã được sửa và các kiểm tra đạt.
+
+Đối với thay đổi sắp vào một lô, **Vẫn gộp** cho phép bạn chấp nhận các kiểm tra thất bại ghi trên thẻ, chỉ cho phiên bản này của nhánh.
+Lô vẫn chạy các kiểm tra riêng.
 
 Để yêu cầu một thay đổi thay vào đó, hãy gõ vào ô của thẻ, ô ghi “có gì muốn thêm không?”, rồi nhấn **TrÃ² chuyá»n**.
 Thủy thủ trả lời trong một chuỗi trao đổi bên cạnh thẻ, và cập nhật thẻ khi đã xong.

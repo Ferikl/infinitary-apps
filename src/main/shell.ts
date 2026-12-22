@@ -27,7 +27,8 @@ import { runsWorkHere, ShellJoins } from "./shellJoin";
 import { SwitchablePreferences } from "./shellLooks";
 import type { BesideMode, HomeMode, ShellOptions, ViewMode } from "./shellOptions";
 import { ShellTailscale } from "./shellTailscale";
-import { VIEW_PUSHES, ViewBackend, WINDOW_LOOK } from "./view/viewBackend";
+import { VIEW_PUSHES, ViewBackend } from "./view/viewBackend";
+import { settingsNowWithLook, WINDOW_LOOK } from "./view/windowLook";
 import { sizeCommands } from "./windowSize";
 import { WorkGrant } from "./workGrant";
 
@@ -35,15 +36,12 @@ export type { ShellOptions } from "./shellOptions";
 
 /**
  * The pushes about a first mate's own work - the ones a view shows from the
- * first mate it controls, an open card's draft, and its standby copies and
- * home move, which Settings -> Devices takes from any push - kept out of a
+ * first mate it controls and an open card's draft - kept out of a
  * window showing another first mate.
  */
 const FIRST_MATE_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
   ...VIEW_PUSHES,
   "inf:cards:draft",
-  "inf:standby:views",
-  "inf:home-move:progress",
 ]);
 
 /**
@@ -62,7 +60,8 @@ const FIRST_MATE_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
  * it always has: the core stops and the window starts over as the other
  * Mac's. Leaving the last first mate, or being removed there, switches back:
  * the core starts - once per process, so a second start means relaunching
- * the app.
+ * the app, as a window opened beside a command does, since its own profile
+ * is not the data folder.
  */
 export class Shell {
   readonly preferences = new SwitchablePreferences();
@@ -463,6 +462,13 @@ export class Shell {
     // Another first mate shown: its requests go over its link, but for this
     // computer's one look and the own list it shows, which its own first mate keeps.
     const shown = mode.kind === "view" ? null : mode.shown;
+    // A panel reads the look as the window draws it, and asks the shown one only the rest.
+    if (shown && channel === "inf:settings:current")
+      return (await settingsNowWithLook(
+        rawArgs,
+        (rest) => shown.view.dispatch("inf:settings:current", [rest], viewer),
+        (look) => this.dispatch(look, [], viewer),
+      )) as InvokeResponse<C>;
     if (shown && !WINDOW_LOOK.has(channel)) return shown.view.dispatch(channel, rawArgs, viewer);
     if (shown && channel === "inf:shell:preferences")
       return this.preferences.get() as InvokeResponse<C>;
@@ -815,11 +821,13 @@ export class Shell {
   /**
    * The window was focused: a stale allowance reading is refreshed on the
    * Mac that holds it. That reading observes any login switched meanwhile.
+   * The personal workspace is read again for a save its folder watch missed.
    */
   windowFocused(): void {
     if (this.mode?.kind === "beside") this.mode.beside.focused();
     const core = this.core();
     core?.services.quota.onWindowFocus();
+    core?.services.personal.windowFocused();
   }
 
   /**
@@ -880,6 +888,8 @@ export class Shell {
     // Each computer out of reach over this Mac's own SSH is tried at once.
     core?.services.sshConnections.resume();
     core?.services.resetFarewells.resume();
+    // Each shared card's owner connection opens again and reads what came in while asleep.
+    core?.services.cardLinkInput.resumed();
   }
 
   /** The Mac goes to sleep: no SSH connection is tried until it wakes. */

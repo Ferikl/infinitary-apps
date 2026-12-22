@@ -77,6 +77,39 @@ What you say is turned into text on your computer, and you can edit it before se
 You can talk for as long as you need: every two minutes or so, the words so far go into the message while Infinitary keeps listening. After 20 minutes it stops listening, keeps every word and says so under the message box; the press you meant as stop starts nothing new.
 To change the key, or turn dictation off, use **Dictation** in [Settings → General](/settings/#general).
 
+### Call your first mate
+
+On a call you talk with your first mate out loud, and it answers out loud.
+It knows which card is in front of you and does what you ask, as it would for a typed message.
+On a call, it also moves through your cards the moment you ask: the next, previous or next new card, a card by its title, scrolling the card in front, maximizing it, its thread and a task card's tabs, and putting the card in front aside or bringing every card back.
+It also answers the card in front for you: it picks options, types into its fields and reply box, replies in its thread, and presses a button, saying the button's words as it does.
+A button that waits for your click, such as a merge, needs your yes: your first mate lights the button, reads it back and asks if you are sure, and presses it only when you say yes next.
+Anything else in between, such as another card coming to the front or the card changing, puts the light out and presses nothing.
+A few buttons stay your own click even then: **Always allow**, **Yes, make it standing**, a merge past the branch rules, a step you run in Terminal, keeping or bringing secrets, and buttons that open Settings.
+On a call from a phone, buttons that open Settings, hand you a task's browser or decide a request for secrets wait for your click on your computer.
+With Gemini's live models and Nova Sonic, which do not mark where your turns start, a button that waits for your click stays your click.
+A card you name by its title comes to the front wherever it is, even when you put it aside or it is shown inside an automation's card.
+This works with every live voice model but GPT-Live, which only talks.
+
+First pick a live voice model in Settings → **Intelligence** → **Models** → **Live voice**.
+It lists the voices your sign-ins reach: Grok Voice with a Grok subscription, Gemini's live models with a Gemini key you add there, GPT-Live and GPT-Realtime with a [custom API](/subscriptions-and-quota/#custom-api) that uses your OpenAI key at `https://api.openai.com/v1`, Nova Sonic with an Amazon Bedrock account, and Grok Voice through OpenRouter.
+Your first pick from each provider shows what goes to it and who bills the call.
+Each pick then holds one short test call, and the model is kept only if that call works.
+**Turn calls off** in the same place forgets the pick.
+
+To call, press the phone at the end of the empty message box, or press ⌥⌘C (Ctrl+Alt+C on Linux and Windows).
+While the call is on:
+
+- The message box grows a row with **End call**, the voice level, the call's time and **Mute**, and you can still type.
+- Tap the dictation key to mute or unmute; while muted, hold it to talk.
+- When Settings or a [maximized card](/cards-and-decisions/#maximizing-a-card) covers the message box, the top bar keeps the call's time, **Mute** and **End call**.
+- What you said and what your first mate says back show above the message box, and stay in the conversation as text; the sound is never kept.
+
+Press **End call**, or ⌥⌘C again, to hang up; Esc never ends a call.
+If a call drops or cannot start, a line under the message box says why, with a button for what to do next.
+The iPhone, iPad and Android apps call your first mate the same way, through your computer ([iPhone and iPad](/iphone-and-ipad/#talk-to-your-first-mate)).
+What a call sends, and to whom, is in [What leaves your computer](/what-leaves-your-computer/#calls-with-your-first-mate).
+
 ### Answer it on a card
 
 The header of a card your first mate writes names the model that wrote that version and, when known, its reasoning level.
@@ -112,6 +145,8 @@ Your first mate answers through one of your subscriptions.
 To choose which model, open Settings → Intelligence and use **First mate model**.
 **Auto (from subscriptions)** lets Infinitary pick from what your subscriptions offer.
 A change applies the next time your first mate is idle.
+Moving between two models of your Claude subscription, or between two of your other subscriptions such as Codex and GitHub Copilot, keeps its conversation.
+Moving between your Claude subscription and another one starts a new conversation there: your first mate gets a short summary of its last few turns, and the Activity panel says it starts a new conversation.
 
 If you have two accounts with the same provider, the row reads **First mate model and account**, and you can pick the account too.
 Your crew's work can prefer another account: use **Prefer for crew work** in that account's menu.

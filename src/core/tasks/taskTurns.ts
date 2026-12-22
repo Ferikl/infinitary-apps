@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { CrewResponse } from "@shared/crewResponses";
+import type { CrewStopOwner } from "@shared/crewStopOwners";
 import { reportSummary } from "@shared/feed";
 import type { KeptValidationInput } from "@shared/liveValidation";
 import { providerOutageFold, type TypedFailure } from "@shared/plainProblem";
@@ -96,9 +97,10 @@ export type ReportDeclaration = {
    * project's instructions, a check asking for a person or the captain's
    * words said to pause or ask, named in `why`, with what it waits until.
    * The task - for a review, the change it reads - goes to the backlog
-   * until a recorded start (`HostOps.crewStop`).
+   * until a recorded start (`HostOps.crewStop`). `owner` says who ends the
+   * wait; a task owner is named in `waitsOn`.
    */
-  stop?: { why: string; until: string };
+  stop?: { why: string; until: string; owner?: CrewStopOwner };
 };
 
 /**
@@ -628,6 +630,7 @@ export class TaskTurns {
           ...(typed?.access ? { access: typed.access } : {}),
           ...(typed?.refused ? { refused: typed.refused } : {}),
           ...(typed?.bypassWithheld ? { bypassWithheld: true } : {}),
+          ...(typed?.contextOverflow ? { contextOverflow: true } : {}),
           ...(serverReason ? { serverReason } : {}),
           ...(retry ? { retry, feedOnce: providerOutageFold(retry.since) } : {}),
         },

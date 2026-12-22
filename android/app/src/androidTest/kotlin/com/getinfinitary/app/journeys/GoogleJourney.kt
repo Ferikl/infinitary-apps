@@ -194,6 +194,37 @@ class GoogleJourney : Journey() {
         assertEquals("Calendar is on.", wordsOf(By.res("google-client-cleared"), "The follow-up check clears the line", 60_000))
         picture("google-service-cleared")
 
+        // INF-14501's approved plan, part 2: another Google account is its own row, set up with the client its own person
+        // made; signing it out asks first, saying the other accounts' saved content goes too, and leaves the first row.
+        val second = home("google-second-account")
+        val secondWho = second.getString("account")
+        press(By.res("google-add-account"))
+        reveal(By.res("google-setup-file"), "Another account starts at its own setup")
+        typeInto(By.res("google-setup-file"), second.getString("file"), hidden = true)
+        press(By.res("google-setup-keep").enabled(true))
+        press(By.res("google-accept"))
+        awaitPage(3)
+        returnToApp()
+        reveal(By.res("google-waiting"), "The new row waits for the browser")
+        val secondApproved = home("google-approve")
+        assertEquals("The browser hears the second sign-in's own page", 200, browse(secondApproved.getString("address")))
+        if (!waitUntil(30_000) { googleState().getJSONArray("rows").length() == 2 }) fail("The second account never got its row\n${dump()}")
+        val rows = googleState().getJSONArray("rows")
+        assertEquals(listOf(who, secondWho), (0 until rows.length()).map { rows.getJSONObject(it).getString("account") })
+        val secondRow = "google-row-${rows.getJSONObject(1).getString("id")}"
+        val secondSays = wordsOf(By.res("google-account").hasAncestor(By.res(secondRow)), "The second row names its account", 30_000)
+        assertTrue(secondSays, secondSays.contains(secondWho))
+        picture("google-two-accounts")
+        press(By.res("google-sign-out").hasAncestor(By.res(secondRow)))
+        reveal(By.text("Removing $secondWho also deletes the Google content your first mate and crew read through your other Google accounts."),
+               "The confirm says the other accounts' saved content goes too")
+        picture("google-remove-others")
+        press(By.res("google-sign-out-confirm"))
+        if (!waitForGone(By.res(secondRow), 20_000)) fail("The second row stayed\n${dump()}")
+        val left = googleState().getJSONArray("rows")
+        assertEquals(listOf(who), (0 until left.length()).map { left.getJSONObject(it).getString("account") })
+        assertTrue(wordsOf(account, "The first row still names its account").contains(who))
+
         press(By.res("google-sign-out"))
         press(By.res("google-sign-out-confirm"))
         // Removing Google forgets the person's own client too (docs/integrations.md), so the row offers Set up again.
@@ -209,7 +240,7 @@ class GoogleJourney : Journey() {
     /**
      * INF-4012's direction 1 (docs/android.md, "Updating the computer"), which the iPhone checks inside talk-drafts:
      * reading only, the phone still brings the older computer up to date. The test home stands in for an updater with a
-     * newer version out, and Update asks first, naming the running work. A phone that only reads re-reads the update
+     * newer version out, and Update checks it, then asks first, counting the running work. A phone that only reads re-reads the update
      * every few seconds, so the line follows each change to the home in place.
      */
     private fun checkUpdateFromAfar() {
@@ -218,14 +249,18 @@ class GoogleJourney : Journey() {
             body = """{"version":"0.7.2-alpha.585","channel":"alpha","offered":"0.7.2-alpha.590","step":"offered","waitingFor":[],"stops":{"tasks":["Check the phone connection"],"jobs":0},"problem":null}""",
         )
         switchHome("older-home")
-        updateLineSays("Test Mac mini has 0.7.2-alpha.590 ready.")
+        updateLineSays("Version 0.7.2-alpha.590 is available.")
         val update = { By.res("home-update").hasDescendant(By.text("Update Test Mac mini")) }
         requireVisible(update(), "Update names the computer", 20_000)
         picture("home-update-offered")
         tap(update())
         requireVisible(By.res("home-update-confirm"), "Update asks first")
         assertTrue("The question names the computer and the version", exists(By.text("Update Test Mac mini to 0.7.2-alpha.590?")))
-        assertTrue("The question names the running work that finishes first", exists(By.textContains("Check the phone connection")))
+        assertTrue(
+            "The question counts the running work that finishes first, its names closed under What stops",
+            exists(By.textContains("1 running task finishes what it is running")) && exists(By.res("home-update-stops-toggle")) &&
+                !exists(By.res("home-update-stops-list")) && !exists(By.textContains("Check the phone connection")),
+        )
         picture("home-update-confirm")
         tap(By.res("home-update-confirm"))
         if (!waitUntil(20_000) { textOf(By.res("home-update-line"))?.startsWith("Saving work on Test Mac mini.") == true }) {
@@ -237,7 +272,11 @@ class GoogleJourney : Journey() {
         requireVisible(update(), "Update later keeps the version, and Update is offered again", 20_000)
         val asks = home("home-update-state", method = "GET").getJSONArray("asks")
         val sent = (0 until asks.length()).map { asks.getString(it) }.filter { it != "inf:home-update:status" }
-        assertEquals("The older home took Update, then Update later", listOf("inf:home-update:install", "inf:home-update:later"), sent)
+        assertEquals(
+            "Update checked the older home's release source first (INF-14651's plan, part 2), then the home took Update, then Update later",
+            listOf("inf:home-update:check", "inf:home-update:install", "inf:home-update:later"),
+            sent,
+        )
         home("home-update", body = "")
         // Back on the computer's own updater, nothing is offered from afar; the phone reads it on its next poll.
         updateLineSays("This copy is updated at the computer itself, not from afar.")

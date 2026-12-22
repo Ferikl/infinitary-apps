@@ -1,31 +1,35 @@
 ---
 source:
   start:
-    "7d355e401c08d859"
+    "387883508b51896f"
   "#the-folder":
-    "ee948bf540b9dd06"
+    "3c560b0722f4484d"
   "#settings":
     "410f90d783108b00"
   "#automations":
     "1138c603a2a9f618"
+  "#runbooks":
+    "d998c3272bc3872e"
+  "#panels":
+    "7966bc843c8f83d6"
   "#when-a-change-takes-effect":
-    "d245630863d6f852"
+    "835bd4a6d485728e"
   "#what-stays-in-settings":
     "7f09783d1a143859"
   "#when-a-file-has-a-problem":
     "a0f7f73d81d41b2d"
   "#check-a-file-as-you-write-it":
-    "1623d7f40c75c64b"
+    "82d785a704dcf902"
   "#next":
     "d3a924d5333736bd"
 title: Arquivos do projeto
-description: Guarde as automações de um repositório e alguns dos seus ajustes ao lado do código, numa pasta .infinitary, para que todos que trabalham nele os compartilhem.
+description: Guarde as automações, os manuais, os painéis e alguns dos ajustes de um repositório ao lado do código, numa pasta .infinitary, para que todos que trabalham nele os compartilhem.
 ---
 
-Um repositório pode guardar alguns dos próprios ajustes e as suas automações ao lado do código, numa pasta `.infinitary` na raiz.
-Todos que adicionam o repositório ao Infinitary passam a compartilhar esses ajustes e automações, e uma mudança neles é revisada e mesclada como qualquer outra.
+Um repositório pode guardar alguns dos próprios ajustes, as suas automações, os seus manuais e os seus painéis ao lado do código, numa pasta `.infinitary` na raiz.
+Todos que adicionam o repositório ao Infinitary passam a compartilhar esses ajustes, automações, manuais e painéis, e uma mudança neles é revisada e mesclada como qualquer outra.
 O Infinitary lê a pasta só do branch padrão do repositório, então uma edição em outro branch, ou ainda sem commit, não muda nada.
-Um arquivo pode descrever um ajuste ou uma automação, mas nunca aprova nada por você: uma automação nova espera você ativá-la.
+Um arquivo pode descrever um ajuste, uma automação, um manual ou um painel, mas nunca aprova nada por você: uma automação, um manual ou um painel novo espera você ativá-lo.
 
 ## A pasta {#the-folder}
 
@@ -35,13 +39,23 @@ Um arquivo pode descrever um ajuste ou uma automação, mas nunca aprova nada po
   rules/
     weekly-tidy.json
     weekly-tidy.md
+  runbooks/
+    release/
+      runbook.json
+      firstmate.md
+  panels/
+    deploys/
+      manifest.json
+      panel.tsx
 ```
 
 - `settings.json` define os ajustes do próprio repositório.
 - Cada automação é um par de arquivos em `rules`: um arquivo `.json` com o nome e quando ela roda, e um arquivo `.md` com a mensagem.
+- Cada pasta em `runbooks` é um manual do projeto.
+- Cada pasta em `panels` é um painel do projeto.
 
 O Infinitary não lê nenhum outro arquivo da pasta e mostra o nome de qualquer outro arquivo que encontrar ali na página do projeto.
-Todo arquivo é opcional, e cada um guarda no máximo 64 KB de texto.
+Todo arquivo é opcional, e cada um fora de `runbooks` e `panels` guarda no máximo 64 KB de texto.
 
 ## Ajustes {#settings}
 
@@ -116,13 +130,45 @@ Uma nova começa como rascunho e só roda depois que você a ativa, como qualque
 Você ainda pode pausá-la e retomá-la.
 Para excluí-la, remova os dois arquivos do branch padrão.
 
+## Manuais {#runbooks}
+
+Cada pasta em `runbooks`, como `runbooks/release/`, é um manual do projeto em que o repositório está.
+Ele é escrito como qualquer manual que você cria (veja [Crie os seus](/pt-br/runbooks/#make-your-own)): um `runbook.json` cujo `id` é o nome da pasta, e os arquivos que ele nomeia.
+Uma pasta de manual guarda no máximo 400 arquivos e 8 MB.
+Um repositório traz no máximo 20 manuais.
+
+Um manual de um repositório orienta só o próprio projeto, então o seu `runbook.json` não pode nomear `wakes`, `offers`, `startsOff`, `projects` nem `naming`.
+Ele pode nomear um manual incluído em `replaces`: enquanto o seu estiver ativado, esse manual incluído não orienta ninguém neste projeto, e continua orientando os seus outros projetos.
+Os painéis que ele nomeia aparecem neste projeto enquanto o manual estiver ativado, e o cartão dele diz o que cada um lê e faz.
+
+Um manual novo chega desativado e não orienta ninguém.
+Ative-o em **Ajustes → Manuais**, em **Dos seus projetos**, e escolha **Adicionar** no cartão que nomeia o repositório, a versão, o que ele alcança e qualquer manual incluído que ele desativa.
+O Infinitary guarda uma cópia dessa versão, e só a cópia orienta alguém: o seu imediato e a tripulação das tarefas deste projeto.
+
+## Painéis {#panels}
+
+Cada pasta em `panels`, como `panels/deploys/`, é um painel do projeto em que o repositório está.
+Ela guarda um `manifest.json` e um `panel.tsx`, como qualquer painel adicionado, sem `name` nem `version`, já que o repositório é o autor dele e cada commit é uma versão.
+Uma pasta de painel não pode guardar um `server.ts`: um painel de um projeto não roda código próprio no Infinitary, e a pasta é nomeada na página do projeto.
+Um repositório traz no máximo 20 painéis, e o nome de uma pasta é feito de palavras em minúsculas unidas por hífens.
+
+Um painel novo chega desativado e não aparece em lugar nenhum.
+Ative-o em **Ajustes → Painéis**, em **Dos seus projetos**, e escolha **Adicionar** no cartão que nomeia o repositório, a versão e o que o painel lê, quais serviços ele alcança, se ele move tarefas e quais ajustes ele muda.
+O Infinitary guarda uma cópia dessa versão, mostra-a só neste projeto e mantém o que você aceitou.
+Veja [Painéis dos seus projetos](/pt-br/panels/#panels-from-your-projects) para saber como ele aparece.
+
 ## Quando uma mudança vale {#when-a-change-takes-effect}
 
-- Uma mudança que você mesmo mesclou, clicando no cartão de mesclagem, vale assim que está no branch padrão.
+- Uma mudança que o Infinitary mesclou vale assim que está no branch padrão, seja porque você clicou no cartão de mesclagem, seja porque ela foi mesclada sozinha, como permitem as configurações do seu projeto ou uma diretriz.
   Se ela chega ao branch padrão a partir do branch de trabalho em um único commit combinado, espera por **Aplicar**.
-- Qualquer outra mudança espera, como uma mesclada por outra pessoa ou sem perguntar a você, ou enviada direto para o branch padrão.
+  Ela também espera por **Aplicar** se o serviço do projeto mesclou um envio feito depois que a mesclagem foi aprovada.
+- Qualquer outra mudança espera, como uma mesclada por outra pessoa fora do Infinitary, ou enviada direto para o branch padrão.
   A página do projeto, ou a da automação, mostra **Antes**, **Depois** e **Aplicar**, e mantém o que você aprovou até você escolher **Aplicar**.
-- Quando você adiciona um repositório cuja pasta já define algo, os ajustes dele esperam por **Aplicar** e as automações chegam como rascunhos.
+- Quando você adiciona um repositório cuja pasta já define algo, os ajustes dele esperam por **Aplicar**, as automações chegam como rascunhos e os manuais chegam desativados.
+- Um manual segue a mesma regra: uma mudança esperando por você mostra cada arquivo alterado em **Dos seus projetos**, em **Ajustes → Manuais**, com **Antes**, **Depois** e **Aplicar**, e a versão que você adicionou continua orientando até você escolher **Aplicar**.
+- Um painel segue a mesma regra, desde que a nova versão não leia nem faça mais do que você aceitou.
+  Uma versão que pede mais nunca vale por uma mesclagem: a versão que você adicionou continua aparecendo, o ponto dela diz que uma versão mais nova pede mais, e **Permitir** ali ou em **Ajustes → Painéis** mostra o cartão de novo.
+- Mover um repositório para outro projeto desativa os manuais e os painéis dele lá até você adicioná-los de novo, e remover o repositório os para na hora e apaga os dados salvos dos painéis dele.
 
 Antes de você mesclar uma mudança na pasta, o cartão de mesclagem diz o que a mesclagem faz, como "A mesclagem define o cuidado deste repositório como Cuidadoso."
 
@@ -144,6 +190,7 @@ Um editor que entende JSON Schema, como o Visual Studio Code, confere um arquivo
 
 - `https://docs.getinfinitary.com/schemas/project-settings.schema.json` para `settings.json`
 - `https://docs.getinfinitary.com/schemas/project-rule.schema.json` para o arquivo `.json` de cada automação
+- `https://docs.getinfinitary.com/schemas/project-runbook.schema.json` para o `runbook.json` de cada manual
 
 ## Próximos passos {#next}
 

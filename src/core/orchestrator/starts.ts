@@ -58,6 +58,7 @@ import { heldForPremium, PremiumUnasked, stopUnaskedPremium } from "./premiumHol
 import { heldForGo, keepAskedGo } from "./readyGo";
 import { ReasoningHolds } from "./reasoningHolds";
 import { RequestedStarts } from "./requestedStarts";
+import { RoomRetries } from "./roomRetries";
 import { heldForSourceHome, SourceNotHome, stopForSourceHome } from "./sourceHomeHold";
 import { noModelHere, noModelThere, SpentStarts } from "./spentStarts";
 import { StartFailure, StartSettle, startFailureReason } from "./startSettle";
@@ -70,6 +71,7 @@ import {
   classifyShape,
   deliverableOf,
   mergeFromSources,
+  restartWork,
   withBasisVerdict,
   withDeliverable,
   workShape,
@@ -128,7 +130,7 @@ export function downgradeLine(
   served: RouteResult["bucket"],
   routed: Pick<RouteResult, "bucket" | "withheld" | "picturesUnread">,
 ): string {
-  const lead = `"${title}" is a ${levelName(routed.bucket)} task on ${levelModel(served)}`;
+  const lead = `"${title}" is ${routed.bucket === "premium" ? "an" : "a"} ${levelName(routed.bucket)} task on ${levelModel(served)}`;
   const withheld = routed.withheld;
   if (!withheld && routed.picturesUnread) {
     return `${lead}. None of your ${levelModels(routed.bucket)} can read the pictures it carries.`;
@@ -241,6 +243,7 @@ export class CrewStarts {
   private readonly settle: StartSettle;
   readonly reasoning: ReasoningHolds;
   readonly spent: SpentStarts;
+  private readonly rooms: RoomRetries;
   private readonly startsBehind: StartsBehind;
   private readonly requested: RequestedStarts;
 
@@ -248,6 +251,7 @@ export class CrewStarts {
     this.settle = new StartSettle(core, this.lostAt);
     this.reasoning = new ReasoningHolds(core);
     this.spent = new SpentStarts(core);
+    this.rooms = new RoomRetries(core);
     this.startsBehind = new StartsBehind(core, this.settle, this.spent, this);
     this.requested = new RequestedStarts(core, this.settle, this.captainStarts, this);
   }
@@ -260,9 +264,16 @@ export class CrewStarts {
   private async branchFromBase(
     record: TaskRecord | undefined,
     repoDir: string | undefined,
+    restartRef?: string,
   ): Promise<{ base?: DispatchBase; fromSource: boolean }> {
     if (!record) return { fromSource: false };
     const repo = async () => repoDir ?? (await this.core.options.workspace.ensureDefaultRepo());
+    // The saved commit already contains any work the original task branched from.
+    if (restartRef)
+      return {
+        base: await this.core.options.workspace.baseAt(await repo(), restartRef),
+        fromSource: false,
+      };
     // A part that starts at an earlier part's approval begins on the version
     // the captain approved, before it merges (docs/task-graph.md).
     const approved = this.core.options.tasks.graph.approvedBase(record);
@@ -472,6 +483,7 @@ export class CrewStarts {
     let step: StartStep = "checks";
     // Whether the working copy begins at its branch_from source (the brief says so).
     let fromSource = false;
+    let restart: { id: string; ref: string } | undefined;
     const exact =
       !record?.branch && !live && !inPlace && !readerFolder ? record?.shape?.branch : undefined;
     const claim = exact && `${spec.repoId ?? ""}\0${exact}`;
@@ -509,6 +521,11 @@ export class CrewStarts {
       // and nothing is made there for it.
       if (placed && spec.routed && !spec.routed.choice)
         throw noModelThere(spec.routed, machine, this.core.options.machines?.placeOf(machine).who);
+      if (record && !live && !inPlace && !readerFolder && !this.core.reviewBuilderOf(record)) {
+        const work = restartWork(this.core.options.tasks, record);
+        if (work?.ref) restart = { id: work.task.id, ref: work.ref };
+        else if (work) stopForSourceHome(this.core, record);
+      }
       if (placed) {
         const machines = this.core.options.machines;
         if (!machines?.folders(machine, taskId))
@@ -532,12 +549,13 @@ export class CrewStarts {
         const headSha = builder ? record?.delivery?.headSha : undefined;
         // A part starting at an earlier part's approval begins on the approved
         // commit in that part's own working copy, so both run on one computer.
-        const approved = record && !builder ? this.placedApprovedBase(record, machine) : undefined;
+        const approved =
+          record && !builder && !restart ? this.placedApprovedBase(record, machine) : undefined;
         // A task that branches from work kept here starts there all the
         // same: its brief carries that work across (INF-5142 part 5). One
         // whose source has nothing to branch from is refused as here. A
         // review's version or an approved base wins, as it does here.
-        fromSource = !!record?.shape?.branch_from && !(builder && headSha) && !approved;
+        fromSource = !restart && !!record?.shape?.branch_from && !(builder && headSha) && !approved;
         if (fromSource && record?.shape?.branch_from) {
           stopForSourceHome(this.core, record);
           const source = branchFromSource(
@@ -554,7 +572,7 @@ export class CrewStarts {
         }
         // A part that combines others starts there at the branch work goes
         // into, and its brief carries each listed part's work across.
-        if (record?.shape?.merge_from?.length && !(builder && headSha) && !approved) {
+        if (!restart && record?.shape?.merge_from?.length && !(builder && headSha) && !approved) {
           this.checkMergeSources(record);
           if (!machines.sourceRef)
             throw new Error(
@@ -626,7 +644,7 @@ export class CrewStarts {
         // A task that branches from another starts at that task's last commit (INF-799).
         const branchFrom = headSha
           ? { fromSource: false }
-          : await this.branchFromBase(record, repoDir);
+          : await this.branchFromBase(record, repoDir, restart?.ref);
         fromSource = branchFrom.fromSource;
         this.core.options.tasks.placement.beginPlacementPreparation(taskId);
         step = "working-copy";
@@ -728,6 +746,8 @@ export class CrewStarts {
         (model) => stopUnaskedPremium(this.core, taskId, model),
       );
       task.session = session;
+      // An effort named after the start read it waits for this first turn's end.
+      this.core.moves.efforts.opened(taskId, task);
       // Done can close the task while its session opens. Check before the
       // dispatch write, with no await between the check and the write.
       this.core.sessions.endIfLetGo(task);
@@ -795,6 +815,7 @@ export class CrewStarts {
         spec.repoId,
         pictures.section,
         fromSource,
+        restart,
       );
       if (this.core.tasks.get(taskId) !== task)
         throw new Error("The task closed while its source work was being copied.");
@@ -854,11 +875,15 @@ export class CrewStarts {
         const automatic = record !== undefined && this.core.placement.automaticFor(record);
         if (refused && automatic) {
           this.core.options.automaticPlacement?.refusedThere(taskId, machine);
+          // Automatic leaves that computer out of this task's comparisons
+          // now, so its choice there goes too, even once preparation began:
+          // a commitment kept, ended or not, binds the next start to a
+          // computer it no longer compares, and the task never starts. A
+          // working copy made there goes by the leftover rule.
           if (record?.placement)
-            this.core.options.tasks.placement.releasePlacement(
+            this.core.options.tasks.placement.clearPlacement(
               taskId,
               record.placement.snapshot.orderId,
-              "ended",
             );
         }
         // A Start after Not now that met it still standing tries again, unasked so far.
@@ -1293,7 +1318,7 @@ export class CrewStarts {
               repo,
               this.queuedBrief(record, shape),
               shape,
-              { ignoreAsk, images },
+              { ignoreAsk, images, captainStart: this.captainStarts.has(taskId) },
             )
           : undefined;
       const selected = choice && "computerId" in choice ? choice : undefined;
@@ -1585,6 +1610,16 @@ export class CrewStarts {
       return true;
     }
     this.core.facts.broadcastCrewCounts();
+  }
+
+  /**
+   * An allowance reading for a computer: failed starts that found no room
+   * there are weighed first (`RoomRetries`), so a task queued to start again
+   * is no longer one a spent allowance's group tells the first mate to start.
+   */
+  async allowanceRead(deviceId: string): Promise<void> {
+    await this.rooms.read(deviceId);
+    await this.spent.allowanceRead(deviceId);
   }
 
   /** update_task start_now and the captain's Start (`requestedStarts.ts`). */

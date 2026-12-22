@@ -548,12 +548,16 @@ describe("the merge of a change that joins a batch", () => {
 
   // Intent: a batched change approved by the app under autonomy, or by the first mate on
   // the captain's words, waits on an open crewmate question, a recorded captain wait, or a
-  // captain, time or allowance gate on its task before it goes in line, as a merge of its
-  // own pull request does. The captain's own click passes them.
+  // captain or time gate on its task before it goes in line, as a merge of its own pull
+  // request does. The captain's own click passes them.
   describe("at the last look before it goes in line", () => {
     type Hold = (at: ReturnType<typeof home>, kept: ReturnType<typeof keptMerge>) => () => void;
-    /** A standing approval at HEAD: the app's under autonomy, or the captain's click. */
-    const approved = (at: ReturnType<typeof home>, issuer: MergeAuthorization["issuer"]) =>
+    /** A standing approval at `head`: the app's under autonomy, or the captain's click. */
+    const approved = (
+      at: ReturnType<typeof home>,
+      issuer: MergeAuthorization["issuer"],
+      head = HEAD,
+    ) =>
       at.tasks.delivery.recordPermissionRecords(TASK, {
         mergeAuthorization: {
           version: 1,
@@ -571,12 +575,47 @@ describe("the merge of a change that joins a batch", () => {
             delivery: "direct-pr",
             method: "squash",
           },
-          approvedHead: HEAD,
+          approvedHead: head,
           lineage: [],
           proceedWithOpen: false,
           status: "standing",
         },
       });
+
+    // Intent: a commit past the approved version that was never pushed would be left out of
+    // the batch (INF-7438), so the kept merge reads the task's working copy afresh before the
+    // line and puts nothing in line while it holds one. An approved stack's carry rests on this
+    // read when the last reading of the working copy was taken against an earlier version
+    // (docs/forge.md, "Batches of your own").
+    it("puts nothing in line while the task's working copy holds a commit past the approved version that was never pushed", async () => {
+      const { dir } = gitRepo("meter");
+      const git = (...args: string[]) =>
+        execFileSync(
+          "git",
+          ["-C", dir, "-c", "user.name=Test", "-c", "user.email=test@localhost", ...args],
+          { encoding: "utf8" },
+        ).trim();
+      git("checkout", "-q", "-b", BRANCH);
+      writeFileSync(join(dir, "parser.ts"), "export const zone = true;\n");
+      git("add", "parser.ts");
+      git("commit", "-q", "-m", STORY.title);
+      const head = git("rev-parse", "HEAD");
+      writeFileSync(join(dir, "parser.test.ts"), "export const zoned = true;\n");
+      git("add", "parser.test.ts");
+      git("commit", "-q", "-m", "test: read a zoned date");
+      const at = home({ head, worktreeDir: dir });
+      const kept = keptMerge(at);
+      await at.confirmed();
+      approved(at, "captain", head);
+
+      await kept.runMergeAuthorization(TASK);
+      expect(await carried(at)).toEqual([]);
+      expect(at.tasks.get(TASK)?.delivery?.mergeAuthorization?.status).toBe("standing");
+
+      git("reset", "-q", "--hard", head);
+      await kept.runMergeAuthorization(TASK);
+      expect(await carried(at)).toEqual([[TASK, head]]);
+    });
 
     it.each<[string, Hold, string]>([
       [
@@ -605,14 +644,6 @@ describe("the merge of a change that joins a batch", () => {
           return () => at.tasks.placement.setGate(TASK, null);
         },
         "the task is parked on the captain",
-      ],
-      [
-        "an allowance gate",
-        (at) => {
-          at.tasks.placement.setGate(TASK, { kind: "quota-reset", ref: "bucket:high" });
-          return () => at.tasks.placement.setGate(TASK, null);
-        },
-        "the task is waiting for your plan's allowance",
       ],
       [
         "a scheduled continuation",
@@ -644,6 +675,23 @@ describe("the merge of a change that joins a batch", () => {
         expect(await carried(at)).toEqual([[TASK, HEAD]]);
       },
     );
+
+    // Intent: this change's own goal - a merge the captain did not click, on started work
+    // carrying an allowance gate, is not held as the captain's decision, since only open
+    // work's start sweep ends that gate and nothing ends it on started work.
+    it("puts the app's approval under autonomy in line while an allowance gate stands on its started task", async () => {
+      const at = home();
+      const kept = keptMerge(at, { autonomy: true });
+      await at.confirmed();
+      approved(at, "autonomy");
+      at.tasks.placement.setGate(TASK, { kind: "quota-reset", ref: "bucket:high" });
+
+      await kept.runMergeAuthorization(TASK);
+      expect(await carried(at)).toEqual([[TASK, HEAD]]);
+      expect(
+        at.tasks.timeline(TASK).some((event) => event.text?.includes("your plan's allowance")),
+      ).toBe(false);
+    });
 
     it("holds the app's approval that the first mate runs on the captain's words passing only asking first", async () => {
       const at = home();

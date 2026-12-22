@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "efaed21c967abc09"
+    "defd451ae580806b"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
@@ -17,7 +17,7 @@ source:
   "#steering-a-crewmate":
     "1d3f51a22bed8474"
   "#rigor":
-    "ef3bd6c097ab587b"
+    "033c3ab27c1f5bdc"
   "#when-a-new-review-runs":
     "6a247cbcabfa7cff"
   "#when-a-live-check-cannot-run":
@@ -25,13 +25,15 @@ source:
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#switch-a-tasks-model":
-    "d0c2bc351801c401"
+    "da013bd4e54bb297"
+  "#change-a-tasks-reasoning":
+    "44d42d6aff6b7ee9"
   "#asking-before-merging":
     "253f96cb080d6559"
   "#a-step-that-waits-on-work":
     "0b054ac81962355a"
   "#closing-a-task":
-    "7c8ffc068dacebfc"
+    "ca2df79640bb1c66"
 title: Tâches et équipiers
 description: Ce qu’est une tâche, comment elle passe de la réserve à terminée, où la suivre et comment orienter l’équipier qui s’en charge.
 ---
@@ -57,6 +59,9 @@ Tâches, à droite de la fenêtre, classe vos tâches selon leur état :
 
 Une ligne peut ajouter un mot après son titre, comme « bloquée », « retenue », « vérifications » ou « n’a pas pu démarrer ».
 Une tâche qui n’a pas pu démarrer propose **Réessayer**.
+Sa ligne dit pourquoi.
+Si l’ordinateur où elle s’exécute n’avait aucun abonnement avec de la marge, elle redémarre d’elle-même dès qu’un abonnement y a de la marge.
+Une tâche que vous avez fait attendre derrière une autre revient à votre second, qui vous la soumet, dès que cette autre tâche est fermée.
 
 Cliquez sur une ligne pour ouvrir la tâche.
 Si une carte de la tâche vous attend, cette carte passe d’abord au premier plan.
@@ -212,6 +217,11 @@ Chaque projet a son propre Soin, dans Réglages → Projets.
 Pour une seule tâche, dites avec quel soin travailler quand vous la demandez, par exemple « sois minutieux avec celle-ci ».
 Sur une carte de fusion, **Revoir minutieusement** fait passer cette tâche à Minutieux.
 
+Une [consigne permanente](/fr/knowledge/) peut régler le Soin à partir du dessin du risque d’une carte de fusion, par exemple « un changement noté élevé en Sensibilité a droit à une revue minutieuse » ou « un changement noté faible partout peut passer en Par défaut ».
+L’équipier compare ses propres notes à vos consignes avant de publier, et votre second change le Soin de cette tâche en citant la consigne.
+Une consigne qui abaisse le Soin ne l’abaisse jamais sur une tâche où vous avez demandé ce Soin vous-même ou où une autre consigne l’a réglé.
+Une note que l’équipier a omise ne compte jamais comme faible, et sans une telle consigne le dessin ne change rien.
+
 ### Quand une nouvelle revue a lieu {#when-a-new-review-runs}
 
 En Minutieux, la revue indépendante et la preuve couvrent la version qu'elles ont lue.
@@ -255,7 +265,7 @@ Une tâche déjà lancée peut passer à un autre modèle et continuer là où e
 Elle garde sa clé, sa branche, sa copie de travail, son historique et sa pull request ; seul le modèle qui fait le travail change.
 
 Dans l’onglet **Infos** de la tâche, appuyez sur la valeur de **Modèle**, ou lancez **Changer le modèle de la tâche** depuis la recherche de commandes.
-Le menu liste les quatre niveaux de **Difficulté** : Premium, Difficile, Normale et Simple.
+Le menu liste les quatre niveaux de **Difficulté** : À la demande, Difficile, Normale et Simple.
 Chaque niveau ouvre une liste à côté :
 
 - **Auto** nomme le modèle que l’app choisirait maintenant à ce niveau ; choisissez-le pour laisser l’app choisir.
@@ -277,6 +287,19 @@ Chaque étape reçoit une ligne dans l’**Activité** de la tâche.
 
 Changer n’est pas la même chose que demander un meilleur résultat.
 Une nouvelle tentative avec un modèle plus fort lance une nouvelle tâche qui poursuit le travail, avec sa propre clé ; un changement garde la même tâche.
+
+## Changer le raisonnement d’une tâche {#change-a-tasks-reasoning}
+
+Une tâche déjà commencée peut travailler à un autre niveau de raisonnement, comme **Faible** ou **Très élevé**, et continuer dans la même conversation sur le même modèle.
+Vous pouvez le demander à votre second, par exemple « Donne un raisonnement élevé à WEB-12 ».
+
+Un équipier au milieu d’un tour le termine d’abord : le dossier de la tâche indique « Le raisonnement passe à » le nouveau niveau « à la fin de ce tour », et il travaille au niveau actuel d’ici là.
+Pendant l’attente :
+
+- **Changer maintenant** arrête le tour, et l’équipier poursuit le travail au nouveau niveau.
+- **Garder**, suivi du niveau actuel, reste à ce niveau.
+
+Le changement est conservé si vous quittez l’app, et chaque étape reçoit une ligne dans l’**Activité** de la tâche.
 
 ## Demander avant de fusionner {#asking-before-merging}
 
@@ -303,7 +326,9 @@ Infinitary n’ajoute à un changement fusionné aucun mot qui ferme un ticket, 
 La plupart des tâches se ferment d’elles-mêmes :
 
 - Fusionner son changement ferme la tâche.
-- **Abandonner** sur sa carte de fusion écarte le travail.
+- **Abandonner** sur sa carte de fusion demande confirmation avant de terminer la tâche sans fusion.
+  Votre travail reste enregistré.
+  Pour récupérer le travail enregistré, ouvrez la fiche de la tâche et choisissez **Redémarrer**. Une nouvelle tâche reprend le travail à partir de la version enregistrée.
 - **Terminé** sur une note qui répond à votre question la ferme comme traitée.
 
 Vous pouvez aussi en fermer une depuis sa carte :

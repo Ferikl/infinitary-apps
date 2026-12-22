@@ -13,14 +13,18 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
 import com.getinfinitary.app.scene.CrewSceneHost
 import com.getinfinitary.kit.JoinedMac
 import com.getinfinitary.kit.PhoneReach
+import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PhoneWords
 import com.getinfinitary.kit.StandInComputer
+import com.getinfinitary.kit.get
+import com.getinfinitary.kit.text
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -71,6 +75,13 @@ abstract class PhoneScreenFixture {
 
     protected fun picture(name: String) = compose.onRoot().captureRoboImage(File(pictures, "$name.png").path)
 
+    protected val conversation by lazy { StandInComputer.recorded("PhoneConversation.generated.json") }
+
+    protected fun asked(computer: StandInComputer, request: PhoneRequest, from: Int = 0) =
+        computer.invokes.drop(from).filter { it["channel"].text == request.raw }
+
+    protected fun showing(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+
     /**
      * A session joined to the stand-in, in reach with the fixture's cards once every first read is answered. With
      * `measures`, the window measures Home only while it holds (`MeasuredWhile`).
@@ -93,11 +104,12 @@ abstract class PhoneScreenFixture {
         foldPrefs: PhoneFoldPrefs? = null,
         /** The computer's end each dial opens: `computer` until a test hands the phone another after cutting it. */
         dial: () -> StandInComputer = { computer },
+        secrets: com.getinfinitary.kit.PhoneSecrets? = null,
     ): PhoneSession {
         val session = PhoneSession(mac, { dial() }, scope, "1.0.0", now = now, decoding = decoding)
         val host = scene?.invoke(session)
         val workspace = @Composable {
-            CompositionLocalProvider(LocalFolds provides folds, LocalFoldPrefs provides foldPrefs) {
+            CompositionLocalProvider(LocalFolds provides folds, LocalFoldPrefs provides foldPrefs, LocalSecrets provides secrets) {
                 PhoneLook(dark = dark, appearance = appearance) {
                     val home = PhoneHome(context, scope, "1.0.0")
                     if (host == null) PhoneWorkspace(home, session, appearance) else PhoneWorkspace(home, session, appearance, host)

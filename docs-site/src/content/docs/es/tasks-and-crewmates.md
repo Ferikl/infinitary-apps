@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "efaed21c967abc09"
+    "defd451ae580806b"
   "#the-mark-beside-each-task":
     "ebf508fa38b04a21"
   "#the-task-board":
@@ -17,7 +17,7 @@ source:
   "#steering-a-crewmate":
     "1d3f51a22bed8474"
   "#rigor":
-    "ef3bd6c097ab587b"
+    "033c3ab27c1f5bdc"
   "#when-a-new-review-runs":
     "6a247cbcabfa7cff"
   "#when-a-live-check-cannot-run":
@@ -25,13 +25,15 @@ source:
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#switch-a-tasks-model":
-    "d0c2bc351801c401"
+    "da013bd4e54bb297"
+  "#change-a-tasks-reasoning":
+    "44d42d6aff6b7ee9"
   "#asking-before-merging":
     "253f96cb080d6559"
   "#a-step-that-waits-on-work":
     "0b054ac81962355a"
   "#closing-a-task":
-    "7c8ffc068dacebfc"
+    "ca2df79640bb1c66"
 title: Tareas y tripulantes
 description: Qué es una tarea, cómo pasa de pendiente a terminada, dónde seguirla y cómo orientar al tripulante que la hace.
 ---
@@ -57,6 +59,9 @@ Tareas, a la derecha de la ventana, enumera tus tareas según en qué punto est�
 
 Una fila puede agregar una palabra después de su título, como «bloqueada», «retenida», «comprobaciones» o «no pudo iniciarse».
 Una tarea que no pudo iniciarse ofrece **Volver a intentar**.
+Su fila dice por qué.
+Si el ordenador donde se ejecuta no tenía una suscripción con margen, se inicia de nuevo por sí sola cuando una allí tenga margen.
+Una tarea que pediste dejar esperando detrás de otra vuelve a tu primer oficial, que te pregunta por ella, cuando esa otra se cierra.
 
 Haz clic en una fila para abrir la tarea.
 Si una tarjeta de ella te espera, esa tarjeta pasa primero al frente.
@@ -212,6 +217,11 @@ Cada proyecto tiene su propio Cuidado, en Configuración → Proyectos.
 Para una tarea, di con cuánto cuidado hacerla cuando la pidas, como «ten cuidado con esta».
 En una tarjeta de fusión, **Revisar con cuidado** sube esa tarea a Cuidadoso.
 
+Una [directriz permanente](/es/knowledge/) puede fijar el Cuidado a partir del dibujo del riesgo de una tarjeta de fusión, como «un cambio calificado alto en Sensibilidad recibe una revisión cuidadosa» o «un cambio calificado bajo en todo puede ir en Predeterminado».
+El tripulante compara sus propias calificaciones con tus directrices antes de publicar, y tu primer oficial cambia el Cuidado de esa tarea, indicando la directriz.
+Una directriz que baja el Cuidado nunca lo baja en una tarea donde tú pediste ese Cuidado o donde lo fijó otra directriz.
+Una calificación que el tripulante omitió nunca cuenta como baja, y sin una directriz así el dibujo no cambia nada.
+
 ### Cuándo se hace una revisión nueva {#when-a-new-review-runs}
 
 En Cuidadoso, la revisión independiente y la prueba cubren la versión que leyeron.
@@ -255,7 +265,7 @@ Una tarea que ya empezó puede cambiar a otro modelo y seguir donde está.
 Conserva su clave, su rama, su copia de trabajo, su registro y su pull request; solo cambia el modelo que hace el trabajo.
 
 En la pestaña **Info** de la tarea, presiona el valor de **Modelo**, o ejecuta **Cambiar el modelo de la tarea** desde la búsqueda de comandos.
-El menú lista los cuatro niveles de **Dificultad**: Premium, Difícil, Normal y Simple.
+El menú lista los cuatro niveles de **Dificultad**: Bajo demanda, Difícil, Normal y Simple.
 Cada nivel abre al lado una lista:
 
 - **Auto** nombra el modelo que la app elegiría ahora en ese nivel; elígelo para dejar que la app elija.
@@ -277,6 +287,19 @@ Cada paso recibe una línea en la **Actividad** de la tarea.
 
 Cambiar no es lo mismo que pedir un mejor resultado.
 Un reintento con un modelo más fuerte inicia una tarea nueva que sigue con el trabajo, con su propia clave; un cambio conserva la misma tarea.
+
+## Cambiar el razonamiento de una tarea {#change-a-tasks-reasoning}
+
+Una tarea que ya empezó puede trabajar con otro nivel de razonamiento, como **Bajo** o **Muy alto**, y seguir en la misma conversación con el mismo modelo.
+Pídeselo a tu primer oficial, por ejemplo «Dale razonamiento alto a WEB-12».
+
+Un tripulante a mitad de un turno lo termina primero: el registro de la tarea dice «El razonamiento cambiará a» el nuevo nivel «cuando termine este turno», y el tripulante trabaja con el nivel actual hasta entonces.
+Mientras espera:
+
+- **Cambiar ahora** detiene el turno, y el tripulante sigue con el trabajo en el nuevo nivel.
+- **Mantener**, seguido del nivel actual, se queda en él.
+
+El cambio se conserva si sales de la app, y cada paso recibe una línea en la **Actividad** de la tarea.
 
 ## Preguntar antes de fusionar {#asking-before-merging}
 
@@ -303,7 +326,9 @@ Infinitary no añade a un cambio fusionado palabras que cierren una incidencia, 
 La mayoría de las tareas se cierran solas:
 
 - Fusionar su cambio cierra la tarea.
-- **Descartar** en su tarjeta de fusión abandona el trabajo.
+- **Descartar** en su tarjeta de fusión pide confirmación antes de terminar la tarea sin fusionar los cambios.
+  Tu trabajo queda guardado.
+  Para recuperar el trabajo guardado, abre la ficha de la tarea y elige **Volver a iniciar**. Una tarea nueva continúa desde la versión guardada.
 - **Hecho** en una nota que responde tu pregunta la cierra como respondida.
 
 También puedes cerrar una desde su tarjeta:

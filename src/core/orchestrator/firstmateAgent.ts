@@ -188,6 +188,7 @@ export class FirstmateAgent {
     pendingReads: [],
     read: new Set<string>(),
     sourcesRead: [],
+    toldChoices: [],
     tools: [],
     pausing: false,
   };
@@ -246,10 +247,20 @@ export class FirstmateAgent {
    * session hands back unread from a turn that ended well loses them at its
    * end; a failed turn parks its steers with their facts, as a named one's.
    */
-  private noteDelivery(entry: DeliveryNote, under?: string, answers: readonly string[] = []): void {
+  private noteDelivery(
+    entry: DeliveryNote,
+    under?: string,
+    answers: readonly string[] = [],
+    scope: "turn" | "named" = "turn",
+  ): void {
     const credited = this.asks.credited(this.turn.read);
     const held = answers.filter((id) => this.holdsWords(id));
-    const base = under === undefined ? credited : this.delivery.typedUnder(under, credited);
+    const base =
+      scope === "named"
+        ? []
+        : under === undefined
+          ? credited
+          : this.delivery.typedUnder(under, credited);
     this.delivery.note(entry, [...new Set([...base, ...held])]);
     // The same typed facts choose the reply line (./replyLine).
     if (!this.running || entry.outcome !== "action") return;
@@ -289,12 +300,14 @@ export class FirstmateAgent {
   constructor(private readonly options: FirstmateAgentOptions) {
     const now = options.now;
     this.now = now ? () => now() : () => Date.now();
-    this.context = new FirstmateContext(options, this.now);
+    this.context = new FirstmateContext(options, this.now, (told) =>
+      this.turn.toldChoices.push(...told),
+    );
     this.sourceRead = new SourceFactsRead(options.selfSourceFactsAsync, options.selfSourceStamp);
     this.seat = new FirstmateSeat(options, {
       running: () => this.running,
-      tools: (answerWhole, writingModel) =>
-        buildFirstmateTools(this.toolHost(), answerWhole, writingModel),
+      tools: (answerWhole, writingModel, commands) =>
+        buildFirstmateTools(this.toolHost(), answerWhole, writingModel, commands),
       sequences: () => this.inWords(() => this.context.servedSequences()),
       contextChanged: () => this.context.delivery.reset(),
       onSessionEvent: (event) => this.inWords(() => this.events.onSessionEvent(event)),
@@ -313,6 +326,7 @@ export class FirstmateAgent {
         }
       },
       () => this.turn.sourcesRead.flatMap((read) => (read.turnOrigin ? [read.turnOrigin] : [])),
+      () => this.turn.toldChoices,
     );
     this.delivery = new AnswerDeliveryCheck({
       tasks: options.tasks,
@@ -526,6 +540,16 @@ export class FirstmateAgent {
 
   takeBack(askId: string): TakeBackResult {
     return this.takeBacks.takeBack(askId);
+  }
+
+  /**
+   * A live call's voice was handed the reply to these spoken messages to say
+   * aloud (docs/live-voice.md, "The bridge"): that is their answer, saved as
+   * a fact before the turn that wrote it is judged, so no output-only retry
+   * follows a reply the captain already heard.
+   */
+  spokenOnCall(askIds: readonly string[]): void {
+    this.delivery.note({ outcome: "action", kind: "spoken", tool: "call" }, askIds);
   }
 
   /**
@@ -1209,6 +1233,8 @@ export class FirstmateAgent {
     const held = named?.messages.filter((id) => messages.includes(id)) ?? [];
     if (held.length > 0) return messageAuthority(this.wordsOf(held), this.anySpoken(held));
     if (named?.origin) {
+      // A choice the turn was only told of in captain_resolutions names where
+      // the work began and gives no authority: its line says it is no request.
       const read = reads.find((entry) => entry.turnOrigin === named.origin);
       return read ? sourceAuthority(read.source) : NO_AUTHORITY;
     }
@@ -1253,10 +1279,12 @@ export class FirstmateAgent {
       decisions: this.decisions,
       delivery: this.delivery,
       appDispatch: () => this.appDispatch,
-      noteDelivery: (entry, under, answers) => this.noteDelivery(entry, under, answers),
+      noteDelivery: (entry, under, answers, scope) =>
+        this.noteDelivery(entry, under, answers, scope),
       holdsWords: (askId) => this.holdsWords(askId),
       unreadSteers: () => this.unreadSteers(),
       besideSources: () => this.besideSources(),
+      heldSources: () => ({ messages: this.heldMessages(), reads: this.turn.sourcesRead }),
       authority: () => this.authority(),
       replyEmote: (emote) => this.replyEmote(emote),
       sessionFile: () => this.sessionFile(),

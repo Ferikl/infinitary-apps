@@ -37,6 +37,7 @@ import {
   type ForgeChecks,
   ForgeError,
   type ForgePull,
+  type ForgeReadiness,
   isSignInForgeFailure,
   isTransientForgeFailure,
   requestLinkAtRepo,
@@ -118,6 +119,7 @@ import {
   type TrialOwner,
   trialStartTarget,
 } from "./trial";
+import { type BatchUnmerged, unmergedWait } from "./unmerged";
 import { BATCH_WORDS } from "./words";
 import { awaitingWorkflows, workflowsRan } from "./workflows";
 
@@ -183,6 +185,12 @@ export type BatchesOptions = {
   ) => { id: string; generation: number } | undefined;
   /** Whether a task is still open: a closed task's receipts and notes are dropped. */
   live: (taskId: string) => boolean;
+  /**
+   * The open task of `repo` whose own branch is `branch`, where one is: a pull request stacked
+   * on that branch while no change in the line or the open batch has it reads as waiting for
+   * that task (`BatchPractice`). Absent, none is known.
+   */
+  branchTask?: (repo: RepoView, branch: string) => string | undefined;
   /**
    * The approved version a task's work merged at, once it closed done. A
    * change built on its approved version then joins with no base left to
@@ -283,6 +291,12 @@ export type BatchesOptions = {
    * first mate once for that version. Called on each such pass. Absent, nobody hears it.
    */
   noneStarted?: (facts: { repo: RepoView; open: OpenBatch; waitedMs: number }) => void;
+  /**
+   * The open batch's checks passed at its version `BATCH_UNMERGED_WAKE_MS` ago or more with
+   * nothing holding it, and it has not merged (#1941): the owner tells the first mate once for
+   * that version. Called on each such pass. Absent, nobody hears it.
+   */
+  unmerged?: (facts: BatchUnmerged) => void;
   /**
    * A held batch's early run with its declared fix failed (`repairSet.fixes[].trial`): the fix's
    * crewmate and the batch's repair hear it once. Absent, nobody hears it.
@@ -552,7 +566,13 @@ export class Batches {
         !approval
       )
         return record;
-      const candidate = approval ? { ...change, approval: approval.id } : change;
+      // Timed inside the writer, so a batch that formed while this waited for it formed before
+      // this version joined the line, and the standing list does not call it passed over.
+      const candidate = {
+        ...change,
+        ...(approval ? { approval: approval.id } : {}),
+        admitted: this.options.now(),
+      };
       return enqueue(record, candidate);
     });
     void this.pass(repoId);
@@ -1285,7 +1305,7 @@ export class Batches {
     }
     // Checks that run again end a hold of failed checks: the repair judged a flake.
     if (open.hold?.reason === "checks") record = this.save(repo.id, release(record));
-    if (summary.overall === "pending") return record;
+    if (summary.overall === "pending") return this.notMerging(repo, record);
     // The host's own reading of a moved default branch, with no rule of the app's.
     if (pull.readiness === "behind" || pull.readiness === "conflict")
       return this.recombine(repo, record, "none");
@@ -1309,8 +1329,38 @@ export class Batches {
     }
     // The host lets it through again: a hold of its rules ends by itself.
     if (open.hold?.reason === "rules") record = this.save(repo.id, release(record));
-    if (pull.readiness !== "clean") return record;
-    return this.merges.merge(repo, record, forge, change);
+    record = this.merging(repo, record);
+    const after =
+      pull.readiness === "clean" ? await this.merges.merge(repo, record, forge, change) : record;
+    return this.unmerged(repo, after, pull.readiness);
+  }
+
+  /** Its checks passed at its version with nothing holding it: from now it is merging. */
+  private merging(repo: RepoView, record: BatchRecord): BatchRecord {
+    const open = record.open;
+    if (!open || open.hold || open.merging?.head === open.head) return record;
+    return this.save(repo.id, {
+      ...record,
+      open: { ...open, merging: { head: open.head, since: this.options.now() } },
+    });
+  }
+
+  /** Its checks run again at its version: it is no longer merging. */
+  private notMerging(repo: RepoView, record: BatchRecord): BatchRecord {
+    if (!record.open?.merging) return record;
+    const { merging: _merging, ...open } = record.open;
+    return this.save(repo.id, { ...record, open });
+  }
+
+  /**
+   * A batch whose checks passed a while ago and that has not merged at this version, whatever
+   * kept it (#1941): its owner hears it once (`BatchesOptions.unmerged`). Called on each pass.
+   */
+  private unmerged(repo: RepoView, record: BatchRecord, readiness: ForgeReadiness): BatchRecord {
+    const open = record.open;
+    const wait = unmergedWait(open, this.options.now());
+    if (open && wait) this.options.unmerged?.({ repo, open, readiness, ...wait });
+    return record;
   }
 
   /**

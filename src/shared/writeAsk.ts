@@ -203,12 +203,25 @@ export type IntegrationAsk = {
   connection?: string;
   /** Its name when it was asked, as the card says it. */
   place: string;
+  /**
+   * Who the connection was signed in as when it was asked, kept only while
+   * another connection reached the same service (docs/integrations.md,
+   * "Several accounts"), so the card says which account would act.
+   */
+  account?: string;
   action: string;
   /** Facts shown on the host's approval card (absent on older kept asks). */
   label?: string;
   description?: string;
   effect?: "reads" | "changes" | "sends";
   reason?: string;
+  /**
+   * Words a crewmate's github_write offered to make standing with this yes
+   * (docs/forge.md, "A write that asks"): a one-row card draws Yes, and make
+   * it standing, which keeps them as the task's project direction. Only a
+   * write a yes in words could pass carries them.
+   */
+  standing?: string;
   signature?: string;
   /** The action's input as JSON text, after its schema checked it. */
   input: string;
@@ -226,6 +239,12 @@ export type IntegrationAsk = {
    * ask kept before this field.
    */
   always?: "place" | "none";
+  /**
+   * Asked under Ask first (the one consent check's step 3): the card offers
+   * Only this time alone, and no other choice runs it. A build that
+   * predates the field reads it as an ordinary ask.
+   */
+  once?: true;
   /**
    * The approval card that lists it (INF-2993 piece 2): a crewmate's ask
    * that arrives while an unanswered card of its task waits for the same

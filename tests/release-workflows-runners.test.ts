@@ -617,6 +617,10 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "release.yml:zip",
     // INF-2498's plan, piece 2: the uploads, on a machine GitHub hosts.
     "release.yml:upload",
+    // INF-14511's goal: the shared card page's archive, built beside the release's other Linux jobs.
+    "release.yml:share-page",
+    // Its browsers' system libraries install with sudo, which only GitHub's hosted machines give.
+    "share-page.yml:browsers",
     "ios-release.yml:resolve",
     // The Apple readiness job must not bring its credentials onto the fleet.
     "ios-release.yml:preflight",
@@ -628,6 +632,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // service account never reach the fleet, and its tag job's token alone may write.
     "android-release.yml:resolve",
     "android-release.yml:bundle",
+    "android-release.yml:upload",
     "android-release.yml:internal",
     "android-release.yml:tag",
     "android-release.yml:move",
@@ -697,6 +702,10 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "android.yml:checks",
     "android.yml:request",
     "android.yml:journeys",
+    // The release launch check, which the Android check and the Play release call: its emulator needs the hosted
+    // image's KVM, and the release runs it on the signed bundle off the fleet.
+    "android-release-launch.yml:build",
+    "android-release-launch.yml:launch",
     "batch-checks.yml:android-paths",
     // The deletion of the Gradle cache a failed Android cache fill, or its second try, saved, which holds an Actions
     // write token (docs/testing.md, "The Android check on request").

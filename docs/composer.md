@@ -12,7 +12,7 @@ How it looks is the design skill's `components/voice/VoiceInput.prompt.md`; this
 | The field both inputs share: growth, keys, IME guard, paste; the count | `src/renderer/src/design/core/ComposerField.tsx` (`ComposerField`, `ComposerCount`, `ComposerCountAnnouncer`) |
 | The prompt's rows, chips, hint | `src/renderer/src/design/voice/VoiceInput.tsx` |
 | The card reply row | `ReplyRow` in `src/renderer/src/cards/CardThread.tsx` |
-| The key model, the shell keys and the code-block test | `src/renderer/src/design/core/composerKeys.ts` (`enterAction`, `messageKey`, `killRange`, `joinKill`, `isInsideOpenFence`); the shell keys' and recall's keys are keyboard commands (`docs/keyboard.md`) |
+| The key model, the shell keys and the code-block test | `src/renderer/src/design/core/composerKeys.ts` (`messageKey`, `killRange`, `joinKill`); the Enter table and the code-block test in `src/shared/enterKeys.ts` (`enterAction`, `isInsideOpenFence`), which the note box on a shared card's page reads too (`docs/card-links.md`, "Notes"); the shell keys' and recall's keys are keyboard commands (`docs/keyboard.md`) |
 | Trim, long-paste threshold, limit band, limits' words | `src/shared/composer.ts` (`composeTurnText`, `shouldChip`, `limitBand`, `COMPOSER_HINTS`, `PASTED_TEXT_WORDS`) |
 | The send limits | `src/shared/cards.ts` (`CONVERSE_TEXT_MAX_CHARS`, `TURN_IMAGES_MAX`) |
 | Compose state, send, recall, transcript | `src/renderer/src/app/composer.ts` (`inputText`, `pastes`, `attachments`, `inputCaret`, `lastSent`, `submit`) |
@@ -207,6 +207,7 @@ A round is one thing the captain did and what came back: a message and the reply
   The iPhone and iPad app offers the same take back and replacement: the revert icon beside the newest bubble, and a long press on it for Revert your last message and Edit your last message, which recalls the words as Up does (`docs/ios.md`, "Talk and tasks").
 - **What stays.**
   A message sent becomes the newest round at once (`user_turn`, which carries its `askId` and `sentAt`, so a message sent from a card, the command or the phone can be taken back too), the round it follows becomes the older one, and the round before that leaves; one sent while the first mate is busy keeps the spinning mark.
+  After a spoken message the window reads the last turn again, since a call's request may have replaced the round it follows (`docs/live-voice.md`, "The bridge").
   A new card round does the same once the strip reads it.
   The older round comes back as the older round on a new round even after it dissolved.
   Becoming the second-to-last round starts 15 seconds of visible reading time, then only that older round dissolves in place over `--dur-slow` (700 ms), with no movement; the newest round stays until the next round.
@@ -219,7 +220,7 @@ A round is one thing the captain did and what came back: a message and the reply
   Dissolving never clears a saved message or reply line, and it does not move the input: the older round's room stays reserved and empty, with no link and no dim text.
   Reduced motion cuts the dissolve to an instant and does not shorten the 15 seconds.
   Fading does not move focus, change the draft, or read the reply out again.
-  The saved rounds are the two newest `captain_asks` rows and the reply lines kept beside them (`TaskService.capture.setAskReply`, migration 68), read once as the window opens (`inf:conversation:last-turn`, the older round as its `previous`).
+  The saved rounds are the two newest shown `captain_asks` rows, which leave out a message a call's finished request replaced (`shownAsk`; "The conversation" below), and the reply lines kept beside them (`TaskService.capture.setAskReply`, migration 68), read as the window opens and again after a spoken message (`inf:conversation:last-turn`, the older round as its `previous`).
 - **The conversation.**
   Pressing a round, or Enter or Space on its reply line or a card round's name, opens the conversation at that round from whichever view the stage shows (INF-6337's plan, the captain's Approve and build: "a thread that has everything the user directly interacted with", "a place for people to find their recent cards"); it lands on the round pressed, centered and outlined in `--accent` for a moment.
   It is the stage's third view, beside the list and the stack (INF-10197's approved plan; [`docs/renderer.md`](renderer.md), "The center views"), never an entry of the stack: the pager counts cards only and paging never lands on it.
@@ -230,6 +231,7 @@ A round is one thing the captain did and what came back: a message and the reply
   Everything holds the captain's acts oldest at the top and the newest at the foot: their messages with the first mate's whole reply as written, unboxed beside its mark; a press of a card's own button as a small tile naming the card, then "Chose" and the button's words; and a line typed under a card as its tile, the line, and the card author's first answer under it.
   A day line separates days, a time shows where the minute changes, the captain's words are whole in the grey bubble, and a problem reads in `--danger`.
   A message taken back draws Reverted before its struck bubble, as on the strip; a replacement draws an Edited mark under its bubble that unfolds the words it replaced (`takenBack` and `replaces` on a message round).
+  A call's spoken request that finished the message before it is the exception: the message it replaced is left out of the strip and the conversation, and the request draws no Edited mark (`docs/live-voice.md`, "The bridge").
   Cards lists the cards waiting on the captain first, those put aside included and those still waiting on their author's first close-out left out, newest first, then the cards they answered, newest first, each once with what they last did and when.
   Under a project focus both views keep to it: Everything reads only the rounds about the focused project and those about no project, Waiting on you leaves out the cards the stack holds back, and All projects brings every round back (`docs/project-focus.md`, "The conversation").
   Pressing a view's name brings the reader to where that view starts: Cards at its top, on the cards waiting on the captain, and Everything at its newest round, since both views share one scroller.
@@ -281,7 +283,7 @@ A round is one thing the captain did and what came back: a message and the reply
   Trim it, or paste the long part so it goes as a file.”
   File previews are transport context, not typed input; even four previews can accompany a full typed draft.
   Recall restores file chips; a failed send preserves them.
-- The first mate has no file reads: it carries the preview and pointer verbatim into `user_words` and tells the crewmate to read the whole file.
+- The first mate's reads reach only a project's folder, never the retained paste file: it carries the preview and pointer verbatim into `user_words` and tells the crewmate to read the whole file.
   When characters were cut, the first mate's copy carries one more line under the pointer (`CUT_FILE_FIRSTMATE_HINT` in `src/core/overflow.ts`): only the part above reached it, so when the ask needs the rest it starts a crewmate from the message and never asks for the text again.
   That line is the rule's one home in what the first mate is served.
   The first mate's copy is a message from the main box, a reply on a card the first mate answers, and the files any choice carries to the first mate, including a choice on a crewmate's card that the app carries out or that closes an answer task; a crewmate's copy has no line, since a crewmate opens the file.
@@ -392,7 +394,7 @@ The window losing focus ends a press too, so a right ⌘+Tab to another app reco
 Off disables the picker but keeps its key, leaves key events alone, and changes the hint to "message your first mate".
 The core persists both choices across launches.
 Off discards capture and pending transcription, hides voice notices, and denies microphone access in the main process, except to a window while it holds a call with the first mate (`docs/live-voice.md`, "Audio").
-While a call is on, the dictation key does nothing.
+While a call is on, the dictation key dictates nothing: it mutes and unmutes the call (`docs/live-voice.md`, "Mute").
 The downloaded model stays; an already-running download finishes quietly. macOS retains any permission previously given.
 A computer with no graphics card its speech library can run on has no dictation: the hint reads "message your first mate" and the key does nothing, as on a Mac without WebGPU (`docs/architecture.md` section 8, "Where speech runs").
 
@@ -406,6 +408,7 @@ On Linux the lines name the desktop instead of macOS, and access off says to tur
 Any other failure to open the microphone keeps the line that says it is unavailable and you can still type.
 A line about access stays through later holds until one works, and the window reads macOS again when it comes back, so access turned on in System Settings takes the line down without a restart.
 The macOS prompt carries the app's own sentence (`NSMicrophoneUsageDescription` in `electron-builder.yml`, which the local app's config inherits).
+Since macOS asks once for dictation and calls alike, the sentence says that dictation turns speech into text on this computer, that a call sends it to the live voice model the person picked (`docs/live-voice.md`), and that Infinitary never keeps the sound.
 A "Microphone access" card an earlier version raised comes down at the next launch.
 Development and e2e runs stand in for macOS's answer with `INFINITARY_MIC_ACCESS`; the e2e launcher sets `granted` unless a spec names another.
 

@@ -7,6 +7,7 @@
         "phonePromptCamera",
         "phonePromptFaceId",
         "phonePromptLocalNetwork",
+        "phonePromptMicrophone",
         "phonePromptPhotosAdd"
       ]
     },
@@ -35,6 +36,10 @@
         "phoneSettingsThisIpad",
         "phoneSettingsThisIpadInline"
       ]
+    },
+    {
+      "reason": "SwiftUI’s Picker needs a title for Settings’ side switch, hidden on screen and read by VoiceOver; Android’s segmented row takes none.",
+      "phrases": ["phoneSettingsSides"]
     },
     {
       "reason": "Apple App Intents and Siri expose native action descriptions, parameters, return types and spoken phrases. Android launcher shortcuts do not expose those APIs.",
@@ -104,6 +109,10 @@
         "shellConversationShow",
         "shellProjectPillWords"
       ]
+    },
+    {
+      "reason": "iPhone and iPad list Share and From the link among the View menu's key commands, which a hardware keyboard's Command hold shows; Android reaches the same card bar buttons by Tab and keeps no command list row for them.",
+      "phrases": ["commandCardsLinkInput", "commandCardsShare"]
     }
   ],
   "android": [

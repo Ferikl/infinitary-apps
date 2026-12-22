@@ -1,6 +1,7 @@
 import { realpathSync } from "node:fs";
 import { cp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import { secretName } from "@shared/secretNames";
 import {
   decisionWords,
@@ -14,6 +15,7 @@ import {
 } from "@shared/secrets";
 import { describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../tests/helpers/deferred";
+import { saveEarlierAllow } from "../../../tests/helpers/earlierDecision";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   fixture,
@@ -38,6 +40,42 @@ const SH = basename(realpathSync("/bin/sh"));
 // kept until the captain deletes it.
 // Native custody/authentication are explicit stand-ins; this proves controller
 // behavior, never a platform store or a person's live system confirmation.
+
+/**
+ * A Settings controller whose recovery backup is kept in memory and restored
+ * from there, and a calendar use by a task, approved once.
+ */
+function withBackups() {
+  const f = fixture();
+  let backup: RecoveryFiles | undefined;
+  const settings = f.make(true, {
+    chooseSave: async () => async (files) => {
+      backup = { archive: Buffer.from(files.archive), key: Buffer.from(files.key) };
+      return "saved";
+    },
+    chooseRestore: async () => {
+      if (!backup) throw new Error("No fixture backup.");
+      return { archive: Buffer.from(backup.archive), key: Buffer.from(backup.key) };
+    },
+  });
+  const use = async (id: string, task: string) => {
+    const asked = await settings.broker(
+      { id, reason: "Read my next planning meeting", broker: "calendar", input: {} },
+      task,
+    );
+    await f.click(SECRETS_WORDS.once, f.cards.at(-1), settings);
+    await settings.takeBrokerResult(asked.request);
+    return asked.request;
+  };
+  /** Use history as the controller lists it: request, when asked, and whether recovered. */
+  const listed = async () =>
+    (await settings.view()).history.map(({ request, requestedAt, recoveredFrom }) => [
+      request,
+      requestedAt,
+      !!recoveredFrom,
+    ]);
+  return { f, settings, use, listed };
+}
 
 describe("trusted Secrets settings", () => {
   it("a delayed refresh cannot bring deleted history back into the current view", async () => {
@@ -180,6 +218,25 @@ describe("trusted Secrets settings", () => {
     expect(cancelled.message).toBe(SECRETS_RECOVERY_WORDS.cancelled);
     expect(cancelled.entries).toEqual(original.entries);
     expect(cancelled.home).toBe(original.home);
+  });
+
+  // Outside issue #2132: beside a command the pickers are the window's, so with no window,
+  // or one from before it could show them, Settings says so rather than "No recovery files selected".
+  it("says to open the window when no picker could open, and changes nothing", async () => {
+    const f = fixture();
+    const settings = f.make(true, {
+      chooseSave: async () => "no-window",
+      chooseRestore: async () => "old-window",
+    });
+    await settings.put(INPUT);
+    const original = await settings.view();
+    expect((await settings.action({ kind: "backup-recovery" })).message).toBe(
+      m.secretsRecoveryNoWindow(),
+    );
+    const restore = await settings.action({ kind: "restore-recovery" });
+    expect(restore.message).toBe(m.secretsRecoveryOldWindow());
+    expect(restore.entries).toEqual(original.entries);
+    expect(restore.home).toBe(original.home);
   });
 
   it("Start over turns a removed data folder's leftover custody into an empty list the captain can add to", async () => {
@@ -850,7 +907,7 @@ describe("trusted Secrets settings", () => {
     await b.cancel(second.request);
   });
 
-  it("names the task that last asked for each secret, across a restart", async () => {
+  it("names the task that last used each secret, across a restart", async () => {
     // INF-1690 piece 1 (the captain's direction B): each row on the Secrets
     // page says which task used the secret and when.
     const f = fixture();
@@ -858,41 +915,166 @@ describe("trusted Secrets settings", () => {
     expect((await f.settings.view()).entries[0]).toMatchObject({ lastRequest: null });
     expect((await f.settings.view()).entries[0]).not.toHaveProperty("lastTask");
     const cwd = await realpath(f.dir);
-    const asked = await f.settings.commandFor({ task: "task-a" }).inject({
-      id: "planning-check",
-      reason: "Check the approved planning key",
-      cwd,
-      argv: ["/bin/sh", "-c", "exit 0"],
-      env: { SERVICE_TOKEN: "calendar" },
-    });
+    const script = join(cwd, "check-planning.sh");
+    await writeFile(script, 'test -n "$SERVICE_TOKEN"\n');
+    const check = async (task: string) => {
+      const asked = await f.settings.commandFor({ task }).inject({
+        id: `planning-check-${task}`,
+        reason: "Check the approved planning key",
+        cwd,
+        argv: ["/bin/sh", script],
+        env: { SERVICE_TOKEN: "calendar" },
+      });
+      expect(asked.state).toBe("waiting");
+      await f.click(SECRETS_WORDS.once);
+      await vi.waitFor(async () =>
+        expect(
+          (await f.settings.view()).uses.find((one) => one.request === asked.request)?.state,
+        ).toBe("completed"),
+      );
+    };
+    const brokered = async (id: string, task?: string) => {
+      const asked = await f.request(id, task);
+      await f.click(SECRETS_WORDS.once);
+      await f.settings.takeBrokerResult(asked.request);
+    };
+    await check("task-a");
     expect((await f.settings.view()).entries[0]).toMatchObject({
       lastRequest: 1000,
       lastTask: TASK_TITLES["task-a"],
     });
     // The history keeps the asking task, so a reopened home still names it.
     expect((await f.make().view()).entries[0]?.lastTask).toBe(TASK_TITLES["task-a"]);
-    await f.settings.commandFor({ task: "task-a" }).cancel(asked.request);
     f.advance(1000);
-    await f.request("brokered-for-b", "task-b");
+    await brokered("brokered-for-b", "task-b");
     expect((await f.settings.view()).entries[0]).toMatchObject({
       lastRequest: 2000,
       lastTask: TASK_TITLES["task-b"],
     });
-    // A request no task made, or one by a task the home no longer knows, names only when.
+    // A use no task made, or one by a task the home no longer knows, names only when.
     f.advance(1000);
-    await f.request("brokered-without-task");
+    await brokered("brokered-without-task");
     expect((await f.settings.view()).entries[0]).toMatchObject({ lastRequest: 3000 });
     expect((await f.settings.view()).entries[0]).not.toHaveProperty("lastTask");
     f.advance(1000);
-    await f.settings.commandFor({ task: "task-gone" }).inject({
-      id: "planning-check",
-      reason: "Check the approved planning key",
-      cwd,
-      argv: ["/bin/sh", "-c", "exit 0"],
-      env: { SERVICE_TOKEN: "calendar" },
-    });
+    await check("task-gone");
     expect((await f.settings.view()).entries[0]).toMatchObject({ lastRequest: 4000 });
     expect((await f.settings.view()).entries[0]).not.toHaveProperty("lastTask");
+  });
+
+  it("says a secret was used only by a use that ran: a request refused, cancelled or waiting leaves the row as it was", async () => {
+    // INF-13473's finding on a Windows PC: a task asked, Not now was pressed
+    // and nothing ran, yet the row read "Used today by" that task. The row
+    // names the newest use that gave the secret out; Use history keeps every
+    // request with how it ended (docs/secrets.md, "Trusted controller").
+    const f = fixture();
+    await f.settings.put(INPUT);
+    const row = async () => (await f.settings.view()).entries[0];
+
+    const refused = await f.request("planning-refused", "task-a");
+    expect((await row())?.lastRequest).toBeNull();
+    await f.click(SECRETS_WORDS.deny);
+    expect(await row()).toMatchObject({ lastRequest: null });
+    expect(await row()).not.toHaveProperty("lastTask");
+
+    f.advance(1000);
+    const ran = await f.request("planning-ran", "task-b");
+    await f.click(SECRETS_WORDS.once);
+    await f.settings.takeBrokerResult(ran.request);
+    expect(await row()).toMatchObject({ lastRequest: 2000, lastTask: TASK_TITLES["task-b"] });
+
+    f.advance(1000);
+    const refusedLater = await f.request("planning-refused-later", "task-a");
+    await f.click(SECRETS_WORDS.deny);
+    f.advance(1000);
+    const cwd = await realpath(f.dir);
+    const script = join(cwd, "check-planning.sh");
+    await writeFile(script, 'test -n "$SERVICE_TOKEN"\n');
+    const command = f.settings.commandFor({ task: "task-a" });
+    const cancelled = await command.inject({
+      id: "planning-cancelled",
+      reason: "Check the approved planning key",
+      cwd,
+      argv: ["/bin/sh", script],
+      env: { SERVICE_TOKEN: "calendar" },
+    });
+    expect(await row()).toMatchObject({ lastRequest: 2000, lastTask: TASK_TITLES["task-b"] });
+    await command.cancel(cancelled.request);
+    expect(await row()).toMatchObject({ lastRequest: 2000, lastTask: TASK_TITLES["task-b"] });
+    // A reopened home reads the same use; a service's use names no task there.
+    expect((await f.make().view()).entries[0]).toMatchObject({ lastRequest: 2000 });
+
+    expect(
+      (await f.settings.view()).history.map(({ request, state }) => ({ request, state })),
+    ).toEqual([
+      { request: refused.request, state: "denied" },
+      { request: ran.request, state: "completed" },
+      { request: refusedLater.request, state: "denied" },
+      { request: cancelled.request, state: "cancelled" },
+    ]);
+  });
+
+  it("after a restore on the same computer, lists each use once, newest last, and the row names the newest", async () => {
+    // INF-14396: a backup carries this home's history, and a restore here
+    // keeps the local journal and each secret's reference. The row read the
+    // last listed use, and history listed the backup's copies after the live
+    // ones, so a use that ran after the restore lost to an older recovered
+    // copy (docs/secrets.md, "Trusted controller").
+    // INF-14407: Use history listed each earlier use twice, the recovered
+    // copy last, which the page shows first; it lists each use once, by the
+    // request it was asked under, in date order (docs/secrets.md, "History").
+    const { f, settings, use, listed } = withBackups();
+    const row = async () => (await settings.view()).entries[0];
+    await settings.put(INPUT);
+    const earlier = await use("planning-before-backup", "task-a");
+    expect(await row()).toMatchObject({ lastRequest: 1000, lastTask: TASK_TITLES["task-a"] });
+    expect((await settings.action({ kind: "backup-recovery" })).message).toBe(
+      SECRETS_RECOVERY_WORDS.save.saved,
+    );
+    f.advance(1000);
+    expect((await settings.action({ kind: "restore-recovery" })).message).toBe(
+      SECRETS_RECOVERY_WORDS.restore.restored,
+    );
+    // The backup's copy is the use this home's journal holds: listed once, as this home's own.
+    expect(await listed()).toEqual([[earlier, 1000, false]]);
+    expect(await row()).toMatchObject({ lastRequest: 1000, lastTask: TASK_TITLES["task-a"] });
+
+    f.advance(1000);
+    const later = await use("planning-after-restore", "task-b");
+    expect(await row()).toMatchObject({ lastRequest: 3000, lastTask: TASK_TITLES["task-b"] });
+    expect(await listed()).toEqual([
+      [earlier, 1000, false],
+      [later, 3000, false],
+    ]);
+  });
+
+  it("after a restore of a backup whose uses this home deleted, lists the recovered use among its own by date", async () => {
+    // INF-14407: history listed recovered uses after this home's own
+    // whatever their dates, so the page showed an older recovered use above
+    // a newer one. A recovered use the home no longer holds stays, labeled
+    // recovered, in date order (docs/secrets.md, "History").
+    const { f, settings, use, listed } = withBackups();
+    await settings.put(INPUT);
+    const earlier = await use("planning-before-backup", "task-a");
+    expect((await settings.action({ kind: "backup-recovery" })).message).toBe(
+      SECRETS_RECOVERY_WORDS.save.saved,
+    );
+    await f.answer(
+      SECRET_QUESTION_WORDS.deleteHistory,
+      (await settings.action({ kind: "delete-history" })).question,
+      settings,
+    );
+    expect(await listed()).toEqual([]);
+    f.advance(1000);
+    expect((await settings.action({ kind: "restore-recovery" })).message).toBe(
+      SECRETS_RECOVERY_WORDS.restore.restored,
+    );
+    f.advance(1000);
+    const later = await use("planning-after-restore", "task-b");
+    expect(await listed()).toEqual([
+      [expect.stringMatching(new RegExp(`^recovered:.+:${earlier}$`)), 1000, true],
+      [later, 3000, false],
+    ]);
   });
 
   it("delivers one terminal receipt to each waiting requester, never the broker's value or result", async () => {
@@ -998,7 +1180,13 @@ describe("trusted Secrets settings", () => {
   }
   const STAGING = SECRET_APPROVAL_CARD_WORDS.titleProgram(["Website deployment"], SH);
 
-  it("Always allow runs the shown use now and saves it, under one confirmation", async () => {
+  // Intent: INF-15946's plan, part 1, from the captain's ask for "a setting
+  // that makes a secret never ask the user for approval (always allow for any
+  // usage from within infinitary)": the card's Always allow runs the shown use
+  // and sets its secret to Always allowed under the card's one confirmation,
+  // saving no exact-run decision, so any later run uses it with no card until
+  // it is switched off on its row; decisions saved before keep their Remove.
+  it("Always allow runs the shown use now and sets its secret to Always allowed, under one confirmation", async () => {
     const f = fixture();
     const { run, cwd } = await deployRun(f);
     const first = await run("deploy-1", ["--staging"]);
@@ -1021,6 +1209,7 @@ describe("trusted Secrets settings", () => {
       "ghost",
     ]);
     expect(card?.body).toContain(SECRET_APPROVAL_CARD_WORDS.reason("Deploy the site"));
+    expect(card?.body).toContain(SECRET_APPROVAL_CARD_WORDS.always);
     // The checked program's own path (the captain's review answer), not the request's word.
     const run1 = `${await realpath("/bin/sh")} deploy.sh --staging`;
     expect(card?.body).toContain(run1);
@@ -1036,25 +1225,53 @@ describe("trusted Secrets settings", () => {
     );
     const view = await f.settings.view();
     expect(view.message).toBe(SECRET_APPROVAL_CARD_WORDS.allowed);
-    expect(view.rules).toMatchObject([{ effect: "allow", secret: "website-staging", note: run1 }]);
+    expect(view.rules).toEqual([]);
+    expect(view.alwaysAllowed).toEqual(["website-staging"]);
 
-    // The same run never asks again; a different one still does.
+    // The same run and a different one both run with no card and no confirmation.
     const cards = f.cards.length;
-    const again = await run("deploy-2", ["--staging"]);
-    await vi.waitFor(async () =>
-      expect(
-        (await f.settings.view()).uses.find((one) => one.request === again.request)?.state,
-      ).toBe("completed"),
-    );
+    for (const [id, args] of [
+      ["deploy-2", ["--staging"]],
+      ["deploy-3", ["--production"]],
+    ] as const) {
+      const again = await run(id, [...args]);
+      await vi.waitFor(async () =>
+        expect(
+          (await f.settings.view()).uses.find((one) => one.request === again.request)?.state,
+        ).toBe("completed"),
+      );
+      expect((await f.settings.view()).history.at(-1)).toMatchObject({
+        request: again.request,
+        bySetting: true,
+      });
+    }
     expect(f.cards).toHaveLength(cards);
     expect(f.confirms()).toBe(before + 1);
-    expect((await run("deploy-3", ["--production"])).state).toBe("waiting");
 
-    // The page removes it with Remove; its question says what it removes, in the page's sentence,
-    // naming the run the approval card showed.
+    // Switching it off asks on its row first; Keep changes nothing, and the answer confirms.
+    const name = secretName(view.entries, "website-staging");
+    const asked = (await f.settings.action({ kind: "always-off", ref: "website-staging" }))
+      .question;
+    expect(asked?.about).toEqual({ kind: "always", ref: "website-staging" });
+    expect(asked?.title).toBe(m.settingsSecretsAlwaysOffTitle({ name }));
+    expect(asked?.keep.label).toBe(m.settingsSecretsAlwaysOffKeep());
+    await f.answer(m.settingsSecretsAlwaysOffKeep());
+    expect((await f.settings.view()).alwaysAllowed).toEqual(["website-staging"]);
+    expect(f.confirms()).toBe(before + 1);
+    await f.settings.action({ kind: "always-off", ref: "website-staging" });
+    const off = await f.answer(m.settingsSecretsAlwaysOffAnswer());
+    expect(f.confirms()).toBe(before + 2);
+    expect(off.alwaysAllowed ?? []).toEqual([]);
+    expect(off.message).toBe(m.settingsSecretsAlwaysOffSaved({ name }));
+    const asks = await run("deploy-4", ["--staging"]);
+    expect(asks.state).toBe("waiting");
+
+    // A decision an earlier build saved for this run keeps its Remove; its
+    // question says what it removes, in the page's sentence, naming the run.
+    await saveEarlierAllow(await f.owner(), asks.request, run1);
     const shown = await f.settings.view();
     const saved = shown.rules[0];
-    if (!saved) throw new Error("Always allow saved no decision");
+    if (!saved) throw new Error("No earlier decision saved");
     const removing = (await f.settings.action({ kind: "save-rules", rules: [] })).question;
     expect(removing?.about).toEqual({ kind: "rule", rule: saved.id });
     expect(removing?.title).toBe(SAVED_DECISION_WORDS.removeTitle);
@@ -1064,12 +1281,13 @@ describe("trusted Secrets settings", () => {
     expect(removing?.lines[0]).toContain(`to ${run1}.`);
     await f.answer(SAVED_DECISION_WORDS.removeConfirm);
     expect((await f.settings.view()).rules).toEqual([]);
-    expect((await run("deploy-4", ["--staging"])).state).toBe("waiting");
+    expect((await run("deploy-5", ["--staging"])).state).toBe("waiting");
   });
 
   // Review of INF-1690 piece 2: the decision was saved only after the run ended,
-  // by when its confirmation could have expired. A run that outlasts it keeps the decision.
-  it("Always allow saves the decision once the run starts, however long the run takes", async () => {
+  // by when its confirmation could have expired. A run that outlasts it keeps
+  // the setting (INF-15946's plan, part 1: Always allow sets it).
+  it("Always allow sets the secret once the run starts, however long the run takes", async () => {
     const f = fixture();
     const { cwd } = await deployRun(f);
     const release = join(cwd, "release");
@@ -1088,13 +1306,7 @@ describe("trusted Secrets settings", () => {
       const running = await f.settings.view();
       expect(running.uses.find((one) => one.request === long.request)?.state).toBe("executing");
       expect(running.message).toBe(SECRET_APPROVAL_CARD_WORDS.allowed);
-      expect(running.rules).toMatchObject([
-        {
-          effect: "allow",
-          secret: "website-staging",
-          note: `${await realpath("/bin/sh")} long.sh`,
-        },
-      ]);
+      expect(running.alwaysAllowed).toEqual(["website-staging"]);
       f.advance(SECRET_REQUEST_LIFETIME_MS * 2);
       await writeFile(release, "");
       await vi.waitFor(async () =>
@@ -1102,13 +1314,13 @@ describe("trusted Secrets settings", () => {
           (await f.settings.view()).uses.find((one) => one.request === long.request)?.state,
         ).toBe("completed"),
       );
-      expect((await f.settings.view()).rules).toHaveLength(1);
+      expect((await f.settings.view()).alwaysAllowed).toEqual(["website-staging"]);
     } finally {
       await writeFile(release, "");
     }
   });
 
-  it("Always allow saves nothing and runs nothing when confirmation fails", async () => {
+  it("Always allow sets nothing and runs nothing when confirmation fails", async () => {
     const f = fixture();
     const { run } = await deployRun(f);
     const first = await run("deploy-1", ["--staging"]);
@@ -1117,6 +1329,7 @@ describe("trusted Secrets settings", () => {
     const view = await f.settings.view();
     expect(view.uses.find((one) => one.request === first.request)?.state).toBe("waiting");
     expect(view.rules).toEqual([]);
+    expect(view.alwaysAllowed ?? []).toEqual([]);
     // The same card comes back, saying nothing was accepted.
     expect(f.cards.at(-1)?.title).toBe(STAGING);
   });

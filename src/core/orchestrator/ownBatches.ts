@@ -10,6 +10,7 @@ import type { RepoView } from "@shared/repos";
 import { Batches, type BatchesOptions } from "../batches/batches";
 import { StalledBatches } from "../batches/stalled";
 import type { WorkflowRun } from "../forge";
+import { answerAsks } from "../storage/decisionStore";
 import type { InboxStore } from "../storage/inboxStore";
 import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
@@ -126,7 +127,7 @@ export function createOwnBatches(owners: {
     if (!record || pinned !== head) return false;
     const reading = owners.mergeDecision?.(record, kept.review?.id, head);
     if (reading === "checking") return reading;
-    if (kept.issuer !== "direction") return !reading?.choice.startsWith("ask:");
+    if (kept.issuer !== "direction") return !(reading && answerAsks(reading));
     if (!kept.direction || kept.direction.head !== head) return false;
     if (kept.direction.row === reading?.row) return true;
     // The answer no longer matches, as when the directions changed: the kept
@@ -204,6 +205,8 @@ export function createOwnBatches(owners: {
       const record = tasks.get(taskId);
       return record !== undefined && !TaskService.isClosed(record);
     },
+    branchTask: (repo, branch) =>
+      tasks.listLive().find((record) => record.repoId === repo.id && record.branch === branch)?.id,
     merged: (taskId) => {
       const record = tasks.get(taskId);
       return record ? TaskGraph.mergedAt(record) : undefined;
@@ -508,6 +511,38 @@ export function createOwnBatches(owners: {
             members: open.members.map((member) => tasks.get(member.taskId)?.key ?? member.taskId),
           },
           once: `batch-no-checks:${repo.id}:${open.head}`,
+        },
+        "agent",
+      ),
+    // A batch whose checks passed and that has not merged half an hour later reaches the first
+    // mate once for its version (#1941; docs/forge.md, "A batch whose checks passed"); each pass
+    // past the half hour tells it again and the inbox's once rule drops a repeat.
+    unmerged: ({ repo, open, waitedMs, tries, said, readiness }) =>
+      owners.firstmate()?.notifyOp(
+        {
+          facts: {
+            kind: "batch-unmerged",
+            project: { id: repo.id, name: repo.name },
+            change:
+              open.number === undefined
+                ? // i18n-exempt: a wake's words served to the first mate, never shown to a person
+                  "its pull request"
+                : forgeFor(repo).label({
+                    number: open.number,
+                    branch: open.branch,
+                    headSha: open.head,
+                    url: null,
+                  }),
+            ...(open.url ? { url: open.url } : {}),
+            place: forgeFor(repo).place ?? null,
+            head: open.head,
+            waitedMs,
+            tries,
+            ...(said ? { said } : {}),
+            readiness,
+            members: open.members.map((member) => tasks.get(member.taskId)?.key ?? member.taskId),
+          },
+          once: `batch-unmerged:${repo.id}:${open.head}`,
         },
         "agent",
       ),

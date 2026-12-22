@@ -1,15 +1,14 @@
 import { realpathSync } from "node:fs";
 import { userInfo } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { type ElectronApplication, expect } from "@playwright/test";
 import { joinHome } from "../../src/core/helper/join";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
 import { catalogRefreshesSettled } from "../../src/core/pi/modelRuntime";
-import { forkChildProcess } from "../../src/core/sql/forkChildProcess";
-import { bundleAxiProcess } from "../helpers/axiProcessBundle";
 import { scratchDir } from "../helpers/scratchDirs";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
 import { seedGrokKey } from "./accountFixtures";
+import { computerTaskChannel } from "./computerTaskChannel";
 import { waitForFirstmateIdle } from "./crew";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
@@ -35,7 +34,6 @@ import { seedWorkModelCatalog } from "./workFixtures";
 export const MINI = "Mac mini";
 const BUILDER = { name: "builder", uid: (process.getuid?.() ?? userInfo().uid) + 1000 };
 const GROK = starterFor("xai", "medium");
-const AXI_BIN_DIR = resolve("resources/axi-bin");
 
 const runs: HelperRun[] = [];
 const apps: LaunchedApp[] = [];
@@ -92,22 +90,12 @@ export async function homeAndComputer(scenarios: Scenario[]) {
     timeoutMs: 5_000,
   });
   if (!joined.ok) throw new Error(joined.reason);
-  // Its task channel, as the work mode opens it over the bundled command
-  // process, so its crewmate's shell reaches Secrets there; no page opens.
   const started = startHelper({
     dataDir,
     say: () => {},
     retryMs: [50],
     log: () => {},
-    browser: {
-      host: {
-        open: async () => {
-          throw new Error("No page opens on this computer here.");
-        },
-      },
-      spawner: forkChildProcess(await bundleAxiProcess()),
-      binDir: AXI_BIN_DIR,
-    },
+    browser: await computerTaskChannel(),
   });
   if (!started.ok) throw new Error(started.reason);
   runs.push(started.run);

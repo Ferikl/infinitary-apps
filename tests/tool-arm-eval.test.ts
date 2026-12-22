@@ -49,7 +49,22 @@ import { createPiSessionFactory } from "../src/core/pi/session.ts";
 import type { SessionBinding } from "../src/core/session/session.ts";
 import type { BoundTool, ToolOutput } from "../src/core/session/tools.ts";
 import { disposablePiAccounts, options, scriptedEndpoint } from "./helpers/accountEvalRun.ts";
+import { freshDatabase } from "./helpers/database.ts";
 import { scratchDir } from "./helpers/scratchDirs.ts";
+
+// Every case host here opens its own database, and running every migration again took about half a
+// second of each host's build, enough to pass five seconds under load in a case building three.
+// Each host still gets its own connection, copied from one migrated image.
+vi.mock("../src/core/storage/db.ts", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../src/core/storage/db.ts")>();
+  return {
+    ...actual,
+    openInMemoryDatabase: (throughVersion?: number) =>
+      throughVersion === undefined
+        ? freshDatabase(actual.openInMemoryDatabase)
+        : actual.openInMemoryDatabase(throughVersion),
+  };
+});
 
 // Intent: INF-9584's approved plan (part eval-arms) runs every crew evaluation in two arms - tools,
 // as a crewmate is served today, and commands, with the switch on in the isolated host - and gives a
@@ -208,7 +223,9 @@ describe("what each arm serves", () => {
     );
   });
 
-  it("serves the pictures and outside-intake modules in the run's arm, and keeps a reader typed", async () => {
+  // Intent: INF-15538's approved plan, part 6 (`shell-less`): the app serves an unsafe data reader
+  // its commands through a command tool, so the commands arm serves the reader that way too.
+  it("serves the pictures and outside-intake modules in the run's arm, a reader through its command tool", async () => {
     const run = { ...options(scratchDir("eval-arm-modules-")), arm: "commands" as const };
     const pictures = await prepareHost(
       picturesEvaluation,
@@ -241,9 +258,12 @@ describe("what each arm serves", () => {
       }
       expect(pictures.spec.instructions.base).toContain("infinitary-task-axi report");
       const readerNames = reader.spec.tools.map((tool) => tool.name);
-      expect(readerNames).toEqual(expect.arrayContaining(["github_read", "report"]));
+      expect(readerNames).toContain("app_command");
+      expect(readerNames.filter((name) => isBridgedAppTool(name))).toEqual([]);
       expect(readerNames).not.toContain(SHELL_STAND_IN);
       expect(reader.spec.instructions.base).not.toContain(COMMANDS_NOTE);
+      expect(reader.spec.instructions.base).toContain("  - `infinitary-forge-axi read");
+      expect(reader.spec.instructions.base).not.toContain("@file");
     } finally {
       await pictures.close();
       await send.close();
@@ -314,19 +334,22 @@ describe("what each arm serves", () => {
     expect(builder(commands.sheet).calls).toBe(builder(tools.sheet).calls + 2);
     expect(builder(tools.sheet).firstUseReads).toBeUndefined();
     const firstmate = commands.sheet.cases.find((row) => row.role === "firstmate")!;
-    // Its tools belong to four commands: cards, crew, tasks and the app.
-    expect(firstmate.firstUseReads).toBe(4);
+    // Its tools belong to five commands: cards, crew, tasks, the app and the project's reads.
+    expect(firstmate.firstUseReads).toBe(5);
   });
 
   it("puts the attempt driver's arm on the environment the switch reads", () => {
     const env: NodeJS.ProcessEnv = { FM3000_APP_TOOL_COMMANDS: "all" };
     applyToolArm("tools", env);
-    expect(env).toEqual({});
+    expect(env).toEqual({ INFINITARY_APP_TOOL_COMMANDS: "none" });
     applyToolArm("commands", env);
     expect(env).toEqual({ INFINITARY_APP_TOOL_COMMANDS: "all" });
     expect(armSwitch("commands")("claude")).toBe(true);
     expect(armSwitch("commands")("pi")).toBe(true);
+    // A release build serves Claude crewmates commands (INF-14533, `claude-release`), so the
+    // tools arm turns the switch off rather than leaving it to the build.
     expect(armSwitch("tools")("claude")).toBe(false);
+    expect(armSwitch("tools")("pi")).toBe(false);
   });
 });
 

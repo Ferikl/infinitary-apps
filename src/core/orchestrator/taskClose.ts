@@ -11,7 +11,7 @@ import type { TaskDeliveryMode } from "@shared/tasks";
 import { recordsCopy, retireClosedCopy } from "../computers/copyClose";
 import { currentReceipt, mergingClose } from "../storage/changeProjection";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
-import type { TaskRecord } from "../storage/taskRecords";
+import type { TaskDelivery, TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import type { TaskWorkspace } from "../workspace/workspaceService";
 import { answersByShape, type ClosingPlace } from "./askEnding";
@@ -30,8 +30,8 @@ import {
   closedLine,
   closedWithoutClick,
   closingNoteTitle,
-  mergedDirection,
   mergedLine,
+  mergedSource,
   mergePendingCardId,
   pullLeftOpenText,
   withCloseLine,
@@ -69,7 +69,7 @@ export type TaskClose = {
     mode?: TaskDeliveryMode;
     landedMode?: "fast-forward" | "merge" | "pr";
     landedHead?: string;
-  };
+  } & Partial<Pick<TaskDelivery, "mergedSha" | "landedFrom" | "landedBy" | "mergedByApp">>;
   /** False when another row already carries this close's feed line. */
   feed?: boolean;
   /** A selected answer choice to queue after the close transaction commits. */
@@ -314,15 +314,13 @@ export class TaskClosing {
               at: this.host.now(),
               onItsOwn: actor !== "captain",
               ...(actor !== "captain"
-                ? {
-                    direction: mergedDirection(
-                      current,
-                      delivery?.landedHead ??
-                        delivery?.mergeAuthorization?.receipt?.head ??
-                        delivery?.headSha,
-                      card.id,
-                    ),
-                  }
+                ? mergedSource(
+                    current,
+                    delivery?.landedHead ??
+                      delivery?.mergeAuthorization?.receipt?.head ??
+                      delivery?.headSha,
+                    card.id,
+                  )
                 : {}),
               ...(label
                 ? { change: { label, ...(delivery?.prUrl ? { url: delivery.prUrl } : {}) } }
