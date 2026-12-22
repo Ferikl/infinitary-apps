@@ -42,7 +42,9 @@ import { seedWorkModelCatalog } from "./workFixtures";
  * Fixture: the computer-use panel (tests/fixtures/panel-cards/) in the built
  * app, and a second built app running work for it, joined as another user of
  * this computer. Each runs one real Node job that holds resident bytes until
- * its release file arrives. Every figure is the system's own.
+ * its release file arrives. Swap, processes and memory are the system's own;
+ * each computer's disk free space is a stand-in, and a disk's total is the
+ * system's or that free space where it is larger.
  * Signal: what the panel's page was handed, and the rows it drew from it.
  * Prerequisites: the hermetic desktop launcher on macOS or Linux, and Xvfb
  * for the work app on Linux. No account, sign-in or other computer.
