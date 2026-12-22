@@ -355,9 +355,7 @@ test("a panel shows each computer's own swap, disks and tasks, and a task leaves
     expect(memory.swapUsedBytes).toBeLessThanOrEqual(memory.swapTotalBytes ?? -1);
     // The stand-in replaces each disk's free space and keeps its total at least that free space.
     const free = freeGib * 1024 ** 3;
-    expect(disk?.volumes.map(({ freeBytes }) => freeBytes)).toEqual(
-      disk?.volumes.map(() => free),
-    );
+    expect(disk?.volumes.map(({ freeBytes }) => freeBytes)).toEqual(disk?.volumes.map(() => free));
     expect(disk?.volumes.map(({ totalBytes }) => totalBytes)).toContain(
       Math.max(diskTotal(realpathSync(folder)), free),
     );
