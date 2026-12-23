@@ -270,7 +270,7 @@ export type MacMemoryReads = {
 
 /** A field's native reading, or its command's when the native one answered nothing. */
 async function nativeOr<T>(
-  native: (() => Promise<T>) | undefined,
+  native: (() => Promise<T | null | undefined>) | undefined,
   command: () => Promise<T>,
 ): Promise<T> {
   const value = native ? await native().catch(() => undefined) : undefined;
