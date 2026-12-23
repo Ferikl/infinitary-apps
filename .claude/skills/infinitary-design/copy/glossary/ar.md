@@ -21,7 +21,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | agent plugins | إضافات الوكلاء | Only the plugins turned on in the person's coding agent; a panel stays "لوحة". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | وكيل مدعوم بالذكاء الاصطناعي | "وكلاء الذكاء الاصطناعي" for AI agents in general. |
 | Allow (secrets approval button) | «سماح» |  |
-| Allow for this task (secrets approval button) | السماح لهذه المهمة | Lets the same program use the secret again within one task. |
+| Allow for this task (secrets approval button) | السماح لهذه المهمة | Lets any program in one task use the secret until the task closes. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | قارئ الرصيد | The row's menu item and its tag's short form follow it. |
 | allowance reading (one measurement of an allowance) | قراءة | «لا قراءة», as the spent-allowance card says. |
 | Always allow (secrets approval button) | السماح دائمًا | Sets the secrets its run names to Always allowed. |
@@ -61,6 +61,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | claim (recorded claim) | ادعاء | "ادعاء مسجّل". |
 | clipboard | الحافظة | Where Copy value puts a secret's value. |
 | clone | استنساخ | "استُنسخ" for "cloned", never "نُسخ" (copied). |
+| code host (where a project's repositories live, such as GitHub) | مستضيف الشيفرة | Masculine; like "مستضيف المشروع", with الشيفرة as the catalog already says code. |
 | collection | مجموعة | |
 | collector (an organization's OpenTelemetry collector) | مُجمِّع | "مُجمِّع OpenTelemetry"; the product's own name "OpenTelemetry Collector" stays as written. |
 | command search | البحث في الأوامر | |

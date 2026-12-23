@@ -98,6 +98,9 @@ export const recordFileSchema = z.object({
 });
 export type RecordFile = z.infer<typeof recordFileSchema>;
 
+/** The most remotes a moved project carries: a destination refuses a project with more. */
+export const MOVED_PROJECT_REMOTES = 32;
+
 /**
  * What the move sends beside the record files, in its manifest: each project
  * folder outside the data folder, as a bundle of every branch and the
@@ -108,6 +111,8 @@ export const movedProjectSchema = z.object({
   path: z.string().min(1).max(4096),
   /** The bundle's place among the move's files; absent for a folder that is not a repository. */
   bundle: recordPathSchema.optional(),
+  /** An empty repository has no bundle for Git to read the object format from. */
+  objectFormat: z.enum(["sha1", "sha256"]).optional(),
   remotes: z
     .array(
       z.object({
@@ -115,9 +120,25 @@ export const movedProjectSchema = z.object({
         url: z.string().min(1).max(4096),
         /** The branch the remote's HEAD names there (`refs/remotes/<name>/HEAD`); absent when none. */
         head: z.string().min(1).max(255).optional(),
+        /**
+         * The remote's `pushurl` lines as the folder's own config keeps them,
+         * in order; absent when it has none, and from a home before them.
+         */
+        pushUrls: z.array(z.string().max(4096)).min(1).max(32).optional(),
+        /**
+         * On `origin` only: the contribution push the app set
+         * (`setManagedOriginPush`) and the `pushurl` lines it replaced, so
+         * Settings can still release it there.
+         */
+        managedPush: z
+          .object({
+            push: z.string().min(1).max(4096),
+            previous: z.array(z.string().max(4096)).max(32),
+          })
+          .optional(),
       }),
     )
-    .max(32),
+    .max(MOVED_PROJECT_REMOTES),
 });
 export type MovedProject = z.infer<typeof movedProjectSchema>;
 
@@ -147,7 +168,14 @@ export const homeMoveManifestSchema = z.object({
         .array(z.object({ id: z.string().min(1).max(64), name: z.string().min(1).max(64) }))
         .max(64),
       forges: z
-        .array(z.object({ host: z.string().min(1).max(253), name: z.string().min(1).max(64) }))
+        .array(
+          z.object({
+            host: z.string().min(1).max(253),
+            name: z.string().min(1).max(64),
+            /** The host's permanent number for the account, which names it on every computer; its key does not. */
+            user: z.string().min(1).max(100).optional(),
+          }),
+        )
         .max(64),
     })
     .optional(),

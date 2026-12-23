@@ -952,6 +952,9 @@
     </plurals>
     <string name="cardConsentUsesLine">Sử dụng %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Lý do, theo lời mô tả: “%1$s”</string>
+    <plurals name="cardContributionUncredited">
+        <item quantity="other">%1$s commit không ghi công cho ai: địa chỉ tác giả hoặc người commit không thuộc về người nào</item>
+    </plurals>
     <string name="cardCreditsKeepWaiting">Tiếp tục chờ</string>
     <string name="cardCrewRefusedHeld">Không có công việc mới nào của thủy thủ đoàn bắt đầu trên tài khoản này, và công việc đang có trên đó sẽ chờ, cho đến khi bạn tiếp tục nó. Tạm dừng hoặc gỡ tài khoản vẫn ở trong Cài đặt.</string>
     <string name="cardCrewRefusedKeep">Tiếp tục giữ lại</string>
@@ -2344,6 +2347,7 @@
     <string name="feedCaptainSaid">Thuyền trưởng: %1$s</string>
     <string name="feedCaptainSet">Thuyền trưởng · %1$s</string>
     <string name="feedCaptainSetInPanel">Thuyền trưởng, trong bảng %1$s · %2$s</string>
+    <string name="feedCardView">%3$s%1$s · %2$s</string>
     <string name="feedCareQuick">Nhanh</string>
     <string name="feedCareReviewed">Cẩn thận</string>
     <string name="feedCareStandard">Mặc định</string>
@@ -3195,6 +3199,7 @@
     <string name="mergeHeldOther">Một pull request khác đã trở thành thay đổi hiện tại của tác vụ này sau khi thẻ này xuất hiện. Nút Gộp sẽ trở lại khi thẻ này hiển thị pull request đó.</string>
     <string name="mergeHeldPushed">Một phiên bản mới hơn đã được đẩy lên sau khi thẻ này xuất hiện. Nút Gộp sẽ trở lại khi thẻ này hiển thị phiên bản mới hơn đó.</string>
     <string name="mergeHeldUnpushed">Nhánh của tác vụ này có các commit mới hơn chưa được đẩy lên. Nút Gộp sẽ trở lại khi thủy thủ đẩy chúng lên và hiển thị lại thẻ này.</string>
+    <string name="mergeLocalConflict">Không thể gộp: xung đột với công việc mới hơn trong %1$s (%2$s). Thủy thủ đang cập nhật thay đổi.</string>
     <string name="mergeReadingAllLow">Chỉ dẫn chỉ hợp nhất thay đổi khi mọi rủi ro đều thấp.</string>
     <string name="mergeReadingAskAnyHigh">Theo chỉ dẫn, bạn quyết định thay đổi có rủi ro cao.</string>
     <string name="mergeReadingAskHigh">Theo chỉ dẫn, bạn quyết định thay đổi được đánh giá cao ở %1$s.</string>
@@ -3505,6 +3510,7 @@
     <string name="panelChangeAutomationPauseAll">Tạm dừng mọi tự động hóa</string>
     <string name="panelChangeAutomationState">Tạm dừng hoặc tiếp tục một tự động hóa</string>
     <string name="panelChangeCardSize">Kích thước thẻ</string>
+    <string name="panelChangeCardView">Hiển thị các thẻ đang chờ dạng xếp chồng hoặc danh sách</string>
     <string name="panelChangeCopyStop">Ngừng giữ bản sao trên máy tính khác</string>
     <string name="panelChangeCostLimit">Khi nào tác vụ hỏi trước khi chi thêm</string>
     <string name="panelChangeCrewGrouping">Cách hình động nhóm thủy thủ đoàn</string>
@@ -3762,6 +3768,7 @@
     <string name="phoneCardsAddPhotos">Thêm ảnh</string>
     <string name="phoneCardsAnswerRequiredFirst">Hãy trả lời tất cả các câu hỏi bắt buộc trước.</string>
     <string name="phoneCardsApprovalAsks">Mỗi lần nhấn Cho phép tại đây sẽ yêu cầu %1$s.</string>
+    <string name="phoneCardsApprovalComputer">Dùng máy Mac hoặc PC Windows đã thiết lập để duyệt việc sử dụng bí mật.</string>
     <string name="phoneCardsApprovalOnDevices">%1$s không thể xác nhận đó là bạn, nên hãy cho phép lần này trên %2$s.</string>
     <string name="phoneCardsApprovalStillWaiting">%1$s chưa chấp nhận quyết định này. Yêu cầu sử dụng vẫn đang chờ.</string>
     <string name="phoneCardsApprovalTurnOn">Để cho phép tại đây, hãy bật Duyệt việc dùng bí mật trong Cài đặt. Bạn cũng có thể cho phép trên %1$s.</string>
@@ -4727,6 +4734,7 @@
     <plurals name="projectsContributionBuildLocally">
         <item quantity="other">%1$s tác vụ trong %2$s hiện xây dựng cục bộ, không tạo pull request.</item>
     </plurals>
+    <string name="projectsForgeAccountUpdate">Cần cập nhật %1$s trước khi máy này có thể làm việc trên một dự án dùng một trong nhiều tài khoản trên máy chủ mã nguồn của dự án.</string>
     <string name="projectsHost">máy chủ dự án</string>
     <string name="projectsMoveAfterNew">Dự án riêng (%1$s)</string>
     <string name="projectsMoveAfterRevive">Trở lại làm dự án riêng (%1$s)</string>
@@ -4813,6 +4821,45 @@
     <string name="projectsTagTitle">Chỉ hiện trong %1$s</string>
     <string name="projectsWorkingBranchMissing">%1$s không phải là một nhánh tại nơi lưu trữ dự án này, nên không thể bắt đầu công việc từ nhánh đó.</string>
     <string name="projectsWorkingBranchUpdate">Cần cập nhật %2$s trước khi công việc mới có thể bắt đầu từ %1$s.</string>
+    <string name="recordAbout">%2$s %1$s</string>
+    <string name="recordAboutAnswered">đã được trả lời.</string>
+    <string name="recordAboutBlocker">%1$s, tác vụ mà tác vụ này đang chờ,</string>
+    <string name="recordAboutBuiltOn">%1$s, tác vụ dựa trên tác vụ này,</string>
+    <string name="recordAboutCarriedOn">đã đóng: %1$s tiếp nối công việc của nó.</string>
+    <string name="recordAboutClosed">đã đóng.</string>
+    <string name="recordAboutCouldNotMerge">không thể gộp.</string>
+    <string name="recordAboutDiscarded">đã bị hủy bỏ.</string>
+    <string name="recordAboutDropped">đã bị bỏ qua.</string>
+    <string name="recordAboutDroppedFor">đã bị bỏ qua: %1$s thay thế nó.</string>
+    <string name="recordAboutDroppedWhy">đã bị bỏ qua: %1$s.</string>
+    <string name="recordAboutFailed">đã không thành công.</string>
+    <string name="recordAboutFiled">đã được đưa vào kho chờ.</string>
+    <string name="recordAboutFiledFrom">Được đưa vào kho chờ trong lúc làm %1$s.</string>
+    <string name="recordAboutFinished">đã hoàn tất.</string>
+    <string name="recordAboutFollowUp">%1$s, tác vụ do tác vụ này đưa vào kho chờ,</string>
+    <string name="recordAboutMerged">đã được gộp.</string>
+    <string name="recordAboutMergedBranch">đã gộp nhánh %1$s.</string>
+    <string name="recordAboutMergedPullRequest">đã gộp pull request %1$s.</string>
+    <string name="recordAboutNoLongerFiledFrom">Không còn bắt nguồn từ %1$s.</string>
+    <string name="recordAboutNoLongerRelated">%1$s không còn liên quan đến tác vụ này.</string>
+    <string name="recordAboutNoLongerReplaces">%1$s không còn thay thế tác vụ này.</string>
+    <string name="recordAboutNoLongerWaits">%1$s không còn chờ tác vụ này.</string>
+    <string name="recordAboutOpenedPull">đã mở một pull request.</string>
+    <string name="recordAboutOpenedPullRequest">đã mở pull request %1$s.</string>
+    <string name="recordAboutOrigin">%1$s, nơi tác vụ này bắt nguồn,</string>
+    <string name="recordAboutParent">%1$s, tác vụ cha của tác vụ này,</string>
+    <string name="recordAboutPart">%1$s, một phần của tác vụ này,</string>
+    <string name="recordAboutPushedBranch">đã đẩy nhánh %1$s.</string>
+    <string name="recordAboutRelated">%1$s có liên quan đến tác vụ này.</string>
+    <string name="recordAboutRelatedTask">%1$s, tác vụ liên quan đến tác vụ này,</string>
+    <string name="recordAboutReleased">đã được phát hành.</string>
+    <string name="recordAboutReplaced">%1$s, tác vụ mà tác vụ này đã thay thế,</string>
+    <string name="recordAboutReplacement">%1$s, tác vụ đã thay thế tác vụ này,</string>
+    <string name="recordAboutReplaces">%1$s thay thế tác vụ này.</string>
+    <string name="recordAboutStarted">đã bắt đầu.</string>
+    <string name="recordAboutVia">%1$s, tác vụ đã thay thế %2$s,</string>
+    <string name="recordAboutWaiter">%1$s, tác vụ đang chờ tác vụ này,</string>
+    <string name="recordAboutWaits">%1$s đang chờ tác vụ này.</string>
     <plurals name="recordAgeDays">
         <item quantity="other">%1$s ngày trước</item>
     </plurals>
@@ -4827,6 +4874,7 @@
     <string name="recordAgeShortHours">%1$s g</string>
     <string name="recordAgeShortMinutes">%1$s ph</string>
     <string name="recordAgeShortNow">vừa xong</string>
+    <string name="recordCancelRequested">đã yêu cầu hủy</string>
     <string name="recordCardClosed">Đã đóng</string>
     <string name="recordCardDecision">Quyết định</string>
     <string name="recordCardNote">Ghi chú</string>
@@ -4835,7 +4883,54 @@
     <string name="recordCareCareful">Cẩn thận</string>
     <string name="recordCareDefault">Mặc định</string>
     <string name="recordCareQuick">Nhanh</string>
+    <string name="recordChecksFailed">Các kiểm tra thất bại.</string>
+    <string name="recordChecksFailedOnBranch">Các kiểm tra trên nhánh %1$s thất bại.</string>
+    <string name="recordChecksFailedOnBranchRound">Các kiểm tra trên nhánh %1$s thất bại, đã ghi nhận vòng %2$s.</string>
+    <string name="recordChecksFailedOnPullRequest">Các kiểm tra trên pull request %1$s thất bại.</string>
+    <string name="recordChecksFailedOnPullRequestRound">Các kiểm tra trên pull request %1$s thất bại, đã ghi nhận vòng %2$s.</string>
+    <string name="recordChecksFailedRound">Các kiểm tra thất bại, đã ghi nhận vòng %1$s.</string>
+    <string name="recordChecksMergedOutside">Pull request đã được gộp bên ngoài ứng dụng.</string>
+    <string name="recordChecksMergedOutsideNamed">Pull request %1$s đã được gộp bên ngoài ứng dụng.</string>
+    <string name="recordChecksPassed">Các kiểm tra đã đạt.</string>
+    <string name="recordChecksPassedOnBranch">Các kiểm tra trên nhánh %1$s đã đạt.</string>
+    <string name="recordChecksPassedOnPullRequest">Các kiểm tra trên pull request %1$s đã đạt.</string>
+    <string name="recordChecksRead">Các kiểm tra: %1$s.</string>
+    <string name="recordChecksReadOnBranch">Các kiểm tra trên nhánh %1$s: %2$s.</string>
+    <string name="recordChecksReadOnPullRequest">Các kiểm tra trên pull request %1$s: %2$s.</string>
+    <string name="recordChecksRunning">Các kiểm tra đang chạy.</string>
+    <string name="recordChecksRunningOnBranch">Các kiểm tra trên nhánh %1$s đang chạy.</string>
+    <string name="recordChecksRunningOnPullRequest">Các kiểm tra trên pull request %1$s đang chạy.</string>
+    <string name="recordClosedAllFinished">mọi mục bên dưới đã hoàn tất</string>
+    <string name="recordClosedAnswered">đã được trả lời</string>
     <string name="recordClosedBeforeStart">Bạn đã đóng tác vụ này trước khi nó bắt đầu.</string>
+    <string name="recordClosedBuilderClosed">đã bị thay thế - tác vụ của người xây dựng đã đóng</string>
+    <string name="recordClosedCancelled">đã hủy</string>
+    <string name="recordClosedCardGone">thẻ của nó không còn nữa</string>
+    <string name="recordClosedChose">đã chọn “%1$s”</string>
+    <string name="recordClosedDiscarded">đã hủy bỏ</string>
+    <string name="recordClosedDroppedWhy">đã bỏ qua - %1$s</string>
+    <string name="recordClosedFailed">không thành công: %1$s</string>
+    <string name="recordClosedFailedUnknown">không thành công: không rõ nguyên nhân</string>
+    <string name="recordClosedFinished">đã hoàn tất</string>
+    <string name="recordClosedFinishedWith">đã hoàn tất: %1$s</string>
+    <string name="recordClosedLanded">đã gộp vào nhánh chính</string>
+    <string name="recordClosedLandedFastForward">đã gộp vào nhánh chính (fast-forward)</string>
+    <string name="recordClosedLandedMerge">đã gộp vào nhánh chính (commit gộp)</string>
+    <string name="recordClosedLandedPr">đã gộp vào nhánh chính (PR)</string>
+    <string name="recordClosedMerged">đã gộp</string>
+    <string name="recordClosedNoLongerWanted">đã bỏ qua - Không còn cần thiết</string>
+    <string name="recordClosedNoneWentAhead">không có mục nào bên dưới tiếp tục</string>
+    <string name="recordClosedParentClosed">đã bị thay thế - “%1$s” đã đóng</string>
+    <string name="recordClosedParentDropped">đã bị thay thế - “%2$s” (%1$s) đã bị bỏ qua</string>
+    <string name="recordClosedProgramDropped">đã bị thay thế - chương trình của nó đã bị bỏ qua</string>
+    <string name="recordClosedProgramEnded">đã bị thay thế - chương trình của nó đã kết thúc mà không chờ nó</string>
+    <string name="recordClosedProgramRead">đã được trả lời - chương trình của nó đã đọc kết quả</string>
+    <string name="recordClosedReleased">đã phát hành qua một quá trình bên ngoài</string>
+    <string name="recordClosedScriptFinished">tập lệnh của nó đã chạy xong</string>
+    <string name="recordClosedScriptStopped">tập lệnh của nó đã dừng: %1$s</string>
+    <string name="recordClosedSettled">đã giải quyết</string>
+    <string name="recordClosedSuperseded">đã bị thay thế</string>
+    <string name="recordClosedWithdrawn">đã rút lại vì lỗi thời</string>
     <string name="recordComparedComputers">Đã so sánh máy tính lúc bắt đầu</string>
     <string name="recordContinue">Tiếp tục</string>
     <string name="recordCreated">Đã tạo tác vụ “%1$s”</string>
@@ -4898,12 +4993,18 @@
     <string name="recordHelperAskFirstMate">Nhờ thuyền phó của bạn thay đổi các mục này cho tác vụ này.</string>
     <string name="recordHelperClosed">Tác vụ này đã đóng. Các thiết lập của nó được giữ lại làm lịch sử.</string>
     <string name="recordHelperLocalCare">Gộp cục bộ dùng độ kỹ lưỡng Mặc định; mức Cẩn thận vẫn được yêu cầu cho pull request.</string>
+    <string name="recordHitProblem">gặp sự cố: %1$s</string>
+    <string name="recordInterruptRequested">đã yêu cầu ngắt</string>
     <string name="recordKnowledgeUsedNote">Những gì công việc này khai báo là đã dựa vào, theo đúng phiên bản đã dùng. Mở xem một mục không ghi nhận là đã sử dụng.</string>
     <string name="recordLabelKnowledgeUsed">Kiến thức đã dùng</string>
     <string name="recordLabelLiveValidation">Kiểm chứng trực tiếp</string>
     <string name="recordLabelMore">Thêm</string>
     <string name="recordLandsCare">độ kỹ lưỡng: %1$s</string>
     <string name="recordLandsMerged">đã gộp</string>
+    <string name="recordLinkedFollowUp">đã đưa tác vụ tiếp nối vào kho chờ: “%2$s” (%1$s)</string>
+    <string name="recordLinkedRelated">liên quan đến “%2$s” (%1$s)</string>
+    <string name="recordLinkedReplaces">thay thế “%2$s” (%1$s)</string>
+    <string name="recordLinkedWaitsFor">chờ “%2$s” (%1$s)</string>
     <string name="recordMergedPullRequest">Đã gộp pull request %1$s.</string>
     <string name="recordMergingAsksFirst">Hỏi trước</string>
     <string name="recordMergingOnItsOwn">Tự động gộp</string>
@@ -5017,6 +5118,16 @@
     <string name="recordStartedCrewmateOn">Một thủy thủ đã bắt đầu trên %1$s.</string>
     <string name="recordStartedOn">%2$s đã bắt đầu trên %1$s.</string>
     <string name="recordStarting">Đang khởi chạy</string>
+    <string name="recordStatusCardWaitLifted">Thẻ của nó không còn chờ %1$s</string>
+    <string name="recordStatusDirectionSaving">chỉ dẫn đã chọn đang chờ được lưu và xác minh</string>
+    <string name="recordStatusHeld">Tạm giữ cho đến khi việc chờ kết thúc: %1$s</string>
+    <string name="recordStatusHoldLifted">Đã hết tạm giữ</string>
+    <string name="recordStatusOpenAgainFiled">mở lại: một phần mới được đưa vào bên dưới (%1$s)</string>
+    <string name="recordStatusOpenAgainOpen">mở lại: một phần bên dưới vẫn đang mở</string>
+    <string name="recordStatusProgramStarted">chương trình đã khởi chạy</string>
+    <string name="recordStatusStartWaitLifted">Việc khởi chạy của nó không còn chờ %1$s</string>
+    <string name="recordStatusStartedOnRequest">đã khởi chạy theo yêu cầu</string>
+    <string name="recordStatusStarting">đang khởi chạy</string>
     <string name="recordSwitchKeep">Giữ %1$s</string>
     <string name="recordSwitchNow">Chuyển ngay</string>
     <string name="recordSwitchRunning">Đang chuyển sang %1$s. Nó tiếp tục từ chỗ lượt trước dừng lại.</string>
@@ -5028,6 +5139,10 @@
     <string name="recordToldCrewmateSomething">Bạn đã nói gì đó với thủy thủ.</string>
     <string name="recordTryAgain">Thử lại</string>
     <string name="recordUndated">Không ghi ngày · %1$s</string>
+    <string name="recordUnlinkedBlockedBy">không còn chờ “%1$s”</string>
+    <string name="recordUnlinkedDiscoveredFrom">“%1$s” không còn là tác vụ tiếp nối</string>
+    <string name="recordUnlinkedRelated">không còn liên quan đến “%1$s”</string>
+    <string name="recordUnlinkedReplacing">không còn thay thế “%1$s”</string>
     <string name="recordUnreadable">Không thể đọc hồ sơ này.</string>
     <string name="recordUseConcept">Khái niệm</string>
     <string name="recordUseCurrentRevision">đã dùng phiên bản %1$s, phiên bản hiện tại</string>
@@ -5219,10 +5334,10 @@
     <string name="secretsApprovalSecret">Bí mật</string>
     <string name="secretsApprovalSecrets">Các bí mật</string>
     <string name="secretsApprovalSends">Gửi tới</string>
-    <string name="secretsApprovalTaskMany">%1$s cùng các bí mật này, chạy bất kỳ tập lệnh nào</string>
-    <string name="secretsApprovalTaskManyOn">%2$s trên %1$s cùng các bí mật này, chạy bất kỳ tập lệnh nào</string>
-    <string name="secretsApprovalTaskOne">%1$s cùng bí mật này, chạy bất kỳ tập lệnh nào</string>
-    <string name="secretsApprovalTaskOneOn">%2$s trên %1$s cùng bí mật này, chạy bất kỳ tập lệnh nào</string>
+    <string name="secretsApprovalTaskMany">Mọi chương trình trong tác vụ này cùng các bí mật này, cho đến khi tác vụ đóng</string>
+    <string name="secretsApprovalTaskManyOn">Mọi chương trình trong tác vụ này trên %1$s cùng các bí mật này, cho đến khi tác vụ đóng</string>
+    <string name="secretsApprovalTaskOne">Mọi chương trình trong tác vụ này cùng bí mật này, cho đến khi tác vụ đóng</string>
+    <string name="secretsApprovalTaskOneOn">Mọi chương trình trong tác vụ này trên %1$s cùng bí mật này, cho đến khi tác vụ đóng</string>
     <string name="secretsApprovalTitleApp">Cấp %1$s cho Infinitary?</string>
     <string name="secretsApprovalTitleProgram">Cấp %2$s cho %1$s?</string>
     <string name="secretsApprovalTitleProgramOne">Cấp %1$s cho %2$s?</string>
@@ -5299,10 +5414,12 @@
     <string name="secretsKeyOpenTitle">Chọn khóa khôi phục riêng của tệp lưu trữ</string>
     <string name="secretsKeySaveMessage">Giữ khóa này tách biệt với tệp lưu trữ. Bất kỳ ai có cả hai đều có thể đọc các bí mật đã lưu. Khóa này không thể đặt lại.</string>
     <string name="secretsKeySaveTitle">Lưu khóa khôi phục riêng</string>
+    <string name="secretsMacConfirmAlways">cho phép %1$s lượt dùng trên %2$s và luôn cho phép mọi chương trình dùng các bí mật này</string>
     <string name="secretsMacConfirmBring">cấp các khóa đã lưu cho một chương trình một lần để lấy bí mật trên %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="other">cho phép %1$s lần dùng Bí mật một lần trên %2$s</item>
     </plurals>
+    <string name="secretsMacConfirmShort">cho phép lượt đọc này trên %1$s trong %2$s phút hoặc %3$s lượt dùng, tùy giới hạn nào đến trước</string>
     <plurals name="secretsMacConfirmTask">
         <item quantity="other">cho phép %1$s lần dùng Bí mật trong tác vụ của từng lần trên %2$s</item>
     </plurals>
@@ -5336,7 +5453,7 @@
         <item quantity="other">Cho phép %1$s chương trình đang hiển thị trong Infinitary dùng bí mật của chúng cho đến hết tác vụ của mỗi chương trình.</item>
     </plurals>
     <string name="secretsRowsDeny">Từ chối mọi dòng; từng thành viên tổ lái đều được báo</string>
-    <string name="secretsRowsEachTask">Chương trình của mỗi dòng được chọn cùng các bí mật của nó, chạy bất kỳ tập lệnh nào, trong tác vụ của dòng đó</string>
+    <string name="secretsRowsEachTask">Mọi chương trình trong tác vụ của mỗi dòng được chọn cùng các bí mật của dòng đó, cho đến khi tác vụ đóng</string>
     <string name="secretsRowsJoined">Thêm vào khi thẻ này đang chờ</string>
     <string name="secretsRowsLead">Đang chờ trên máy tính này, cũ nhất trước. Mỗi dòng đều được chọn sẵn; bỏ chọn Cho phép ở dòng bạn không muốn chạy.</string>
     <string name="secretsRowsNoneTicked">Không có dòng nào được chọn nên chưa cho phép gì. Hãy chọn một dòng hoặc chọn Để sau.</string>
@@ -5350,9 +5467,11 @@
     <string name="secretsWindowAdded">%1$s đã thêm %2$s vào Bí mật.</string>
     <string name="secretsWindowApprover">%1$s đã xác nhận %2$s được duyệt các lần dùng Bí mật.</string>
     <string name="secretsWindowCancelled">%1$s đã hủy yêu cầu đang chờ cho %2$s.</string>
+    <string name="secretsWindowDecision">Đã xác nhận trên %1$s: %2$s</string>
     <string name="secretsWindowEnded">%1$s đã kết thúc quyền truy cập vào %2$s.</string>
     <string name="secretsWindowForgot">%1$s đã xóa %2$s khỏi Bí mật.</string>
     <string name="secretsWindowHistory">%1$s đã xóa lịch sử dùng Bí mật.</string>
+    <string name="secretsWindowNamedDecision">Đã xác nhận trên %1$s: %3$s — %2$s</string>
     <string name="secretsWindowReplaced">%1$s đã thay thế %2$s trong Bí mật.</string>
     <string name="sentFilePasted">Văn bản đã dán</string>
     <string name="sentPictureGone">Bản sao đã lưu không còn nữa</string>
@@ -5364,6 +5483,9 @@
     <plurals name="settingsAccountsWaiting">
         <item quantity="other">%1$s · %2$s cần đăng nhập</item>
     </plurals>
+    <string name="settingsAddProjectAccount">Tài khoản</string>
+    <string name="settingsAddProjectAccountAutomatic">Tài khoản mở được dự án</string>
+    <string name="settingsAddProjectAccountCheckFailed">Infinitary không kiểm tra được tài khoản %1$s nào của bạn mở được dự án này. Hãy thử lại sau giây lát.</string>
     <string name="settingsAddProjectAdd">Thêm</string>
     <string name="settingsAddProjectAddFolder">Thêm thư mục</string>
     <string name="settingsAddProjectAdded">Đã thêm %1$s.</string>
@@ -5372,6 +5494,7 @@
     <string name="settingsAddProjectAddedMark">đã thêm</string>
     <string name="settingsAddProjectAdding">Đang thêm…</string>
     <string name="settingsAddProjectAlreadyAdded">%1$s đã được thêm. Hàng của dự án này đang mở.</string>
+    <string name="settingsAddProjectChooseAccount">Có hơn một tài khoản của bạn mở được dự án này: %1$s. Hãy chọn một tài khoản ở mục Tài khoản rồi thêm lại.</string>
     <string name="settingsAddProjectClose">Đóng</string>
     <string name="settingsAddProjectFind">Tìm dự án</string>
     <string name="settingsAddProjectFirstmate">Chuyển thiết lập kunchenguid/firstmate sang đây</string>
@@ -5385,6 +5508,7 @@
     <string name="settingsAddProjectName">Tên</string>
     <string name="settingsAddProjectNew">Dự án mới</string>
     <string name="settingsAddProjectNewProject">Một dự án trống trong %1$s. Các thay đổi của dự án được gộp trên %2$s; bạn có thể đổi điều này ở hàng của dự án.</string>
+    <string name="settingsAddProjectNoAccountOpens">Không tài khoản %1$s nào của bạn mở được dự án này. Hãy đăng nhập vào một tài khoản mở được, rồi thử lại.</string>
     <string name="settingsAddProjectNotAllListed">Không phải mọi dự án %1$s đều đã được kiểm tra, nên một số có thể chưa hiện ở đây. Để thêm, hãy dán liên kết của dự án bên dưới.</string>
     <string name="settingsAddProjectOrPasteLink">Hoặc dán liên kết %1$s</string>
     <string name="settingsAddProjectOtherHost">Với máy chủ dự án khác, hãy hỏi thuyền phó của bạn.</string>
@@ -5411,6 +5535,8 @@
     <string name="settingsAppearanceCardSizeDescription">Chọn cách thẻ mở ra. Bạn vẫn có thể đổi kích thước từng thẻ.</string>
     <string name="settingsAppearanceCardUsual">Thường</string>
     <string name="settingsAppearanceCardWide">Rộng</string>
+    <string name="settingsAppearanceCardsList">Hiển thị thẻ dưới dạng danh sách</string>
+    <string name="settingsAppearanceCardsStack">Hiển thị thẻ dạng xếp chồng</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Hình động thủy thủ đoàn nhóm theo máy tính</string>
     <string name="settingsAppearanceCrewGroupedByProject">Hình động thủy thủ đoàn nhóm theo dự án</string>
     <string name="settingsAppearanceCrewGrouping">Nhóm hình động thủy thủ đoàn</string>
@@ -6277,6 +6403,8 @@
     <string name="settingsFontReading">Phông chữ đọc</string>
     <string name="settingsFontReadingDescription">Nội dung thủy thủ đoàn viết trên các thẻ.</string>
     <string name="settingsFontSameAsApp">Giống phông chữ ứng dụng</string>
+    <string name="settingsForgeAccountSignInAgain">Infinitary không đọc được lần đăng nhập %1$s mà dự án của bạn dùng, nên không biết chúng dùng tài khoản nào. Hãy đăng nhập lại tài khoản đó rồi thử lại.</string>
+    <string name="settingsForgeAccountUnconfirmed">Infinitary không xác nhận được dự án của bạn đang dùng tài khoản %1$s nào, nên chưa có gì thay đổi. Hãy thử lại sau giây lát.</string>
     <string name="settingsForgeBrowserGitlabAdd">Thêm ứng dụng mới</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID ứng dụng</string>
     <string name="settingsForgeBrowserGitlabConfidential">Bảo mật</string>
@@ -6306,6 +6434,7 @@
     <string name="settingsForgeCommitsAs">Commit với tên</string>
     <string name="settingsForgeConnecting">Đang kết nối…</string>
     <string name="settingsForgeDeviceRole">clone và đẩy lên</string>
+    <string name="settingsForgeGithubCliTooOld">GitHub CLI cũ hơn %1$s, phiên bản đầu tiên có thể đăng nhập bằng một trong nhiều tài khoản. Hãy cập nhật GitHub CLI rồi thử lại.</string>
     <string name="settingsForgeKeyDataCenterScopes">Cấp cho mã thông báo quyền đọc Dự án và quyền ghi Kho lưu trữ.</string>
     <string name="settingsForgeKeyNotDataCenter">%1$s không phản hồi như Bitbucket Data Center 8.19 trở lên. Hãy kiểm tra lại địa chỉ.</string>
     <string name="settingsForgeMakeKey">Tạo khóa trên %1$s</string>
@@ -6530,6 +6659,8 @@
     <string name="settingsImageGenerationHeading">Tạo hình ảnh</string>
     <string name="settingsImageGenerationIntro">Thủy thủ tạo hình ảnh bằng các nguồn này khi công việc cần, chẳng hạn một biểu tượng, một sprite hay một hình minh họa.</string>
     <string name="settingsImageGenerationSaveFailed">Không lưu được danh sách tạo hình ảnh. Hãy thử lại.</string>
+    <string name="settingsIntegrationsAccountProjects">Các dự án dùng %1$s: %2$s. Hãy chuyển các dự án này sang tài khoản khác, hoặc để các tác vụ của chúng chờ đến khi %1$s đăng nhập lại.</string>
+    <string name="settingsIntegrationsAccountRemoval">Gỡ bỏ %1$s</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="other">%1$s thao tác</item>
     </plurals>
@@ -6576,7 +6707,10 @@
     </plurals>
     <string name="settingsIntegrationsHomeLineNone">Máy tính của thuyền phó.</string>
     <string name="settingsIntegrationsIntro">Những nơi thuyền phó và thủy thủ đoàn truy cập bên ngoài các dự án của bạn, và cách mỗi máy tính truy cập nơi lưu trữ dự án.</string>
+    <string name="settingsIntegrationsKeepAccount">Giữ tài khoản</string>
+    <string name="settingsIntegrationsLeaveProjectsWaiting">Để chúng chờ và gỡ bỏ</string>
     <string name="settingsIntegrationsMcpAdd">Máy chủ MCP</string>
+    <string name="settingsIntegrationsMoveProjects">Chuyển sang %1$s và gỡ bỏ</string>
     <string name="settingsIntegrationsPauseDetail">Không ai truy cập được cho đến khi bạn tiếp tục</string>
     <string name="settingsIntegrationsPaused">đang tạm dừng</string>
     <string name="settingsIntegrationsPlace">Luôn cho phép tại đây</string>
@@ -7226,6 +7360,9 @@
     <string name="settingsProjectsFolderPickerFailed">Không thể mở trình chọn thư mục. Vui lòng thử lại.</string>
     <string name="settingsProjectsFolderSave">Lưu</string>
     <string name="settingsProjectsFolderUseDefault">Dùng mặc định</string>
+    <string name="settingsProjectsForgeAccount">Tài khoản</string>
+    <string name="settingsProjectsForgeAccountDescription">Tài khoản trên máy chủ mã nguồn của dự án này dùng để lấy về, đẩy lên, mở pull request và đứng tên các commit.</string>
+    <string name="settingsProjectsForgeAccountSignedOut">Đã đăng xuất (tác vụ chờ tài khoản này)</string>
     <string name="settingsProjectsGroupNameDescription">Dự án của bạn vẫn giữ mã %1$s và lịch sử của nó. Mỗi kho lưu trữ giữ nguyên tên riêng.</string>
     <string name="settingsProjectsIntegrations">Tích hợp</string>
     <string name="settingsProjectsIntegrationsDescription">Các kết nối bị giới hạn bởi mục Dùng cho mà công việc của dự án này có thể dùng. Đổi mục Dùng cho của một kết nối trong Cài đặt → Tích hợp.</string>
@@ -7468,8 +7605,8 @@
     <string name="settingsSecretsAllowedBySetting">Được cho phép theo cài đặt của bạn</string>
     <string name="settingsSecretsAllowedForItsTask">Được cho phép cho tác vụ của nó</string>
     <string name="settingsSecretsAllowedForItsTaskOn">Được cho phép cho tác vụ của nó trên %1$s</string>
-    <string name="settingsSecretsAllowedForTaskRow">%1$s có thể dùng mục này cho “%2$s”</string>
-    <string name="settingsSecretsAllowedForTaskRowOn">%2$s trên %1$s có thể dùng mục này cho “%3$s”</string>
+    <string name="settingsSecretsAllowedForTaskRow">Mọi chương trình trong “%2$s” có thể dùng %1$s</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">Mọi chương trình trong “%3$s” trên %1$s có thể dùng %2$s</string>
     <string name="settingsSecretsAlwaysConfirm">Đặt %1$s thành “Luôn cho phép”, để mọi chương trình mà thủy thủ đoàn chạy đều có thể dùng nó mà không hỏi bạn.</string>
     <string name="settingsSecretsAlwaysLabel">Quyền dùng của thủy thủ đoàn</string>
     <string name="settingsSecretsAlwaysNote">Mọi chương trình thủy thủ đoàn của bạn chạy đều có thể dùng khóa này, trên mọi máy tính của bạn, mà không cần thẻ. Bên nhận nó có thể giữ lại hoặc gửi đi. Chỉ chọn điều này cho khóa có hạn mức chi tiêu tại nhà cung cấp.</string>
@@ -7729,6 +7866,8 @@
     <string name="settingsSubscriptionsClaudeOwnLogin">chỉ đăng nhập cho Infinitary</string>
     <string name="settingsSubscriptionsClaudeSignIn">Đăng nhập Claude trên %1$s</string>
     <string name="settingsSubscriptionsClaudeTerminalLogin">tài khoản đăng nhập Claude mà terminal của bạn dùng</string>
+    <string name="settingsSubscriptionsComputerMarked">%1$s: %2$s</string>
+    <string name="settingsSubscriptionsComputers">Máy tính</string>
     <string name="settingsSubscriptionsConnecting">Đang kết nối...</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailable">Mức dùng thêm đang bật</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailableUsed">Mức dùng thêm đang bật · đã dùng %1$s%% giới hạn tháng của bạn</string>
@@ -8570,8 +8709,67 @@
     <string name="taskBrowserStoppedIdle">đã dừng sau 30 phút không dùng</string>
     <string name="taskBrowserStoppedQuit">đã dừng khi Infinitary thoát</string>
     <string name="taskBrowserStoppedTaskClosed">đã dừng khi tác vụ đóng</string>
+    <string name="taskChecksAllowedToFail">được phép thất bại</string>
+    <plurals name="taskChecksAllowedToFailCount">
+        <item quantity="other">%1$s được phép thất bại</item>
+    </plurals>
+    <string name="taskChecksCancelled">đã hủy</string>
+    <plurals name="taskChecksCancelledCount">
+        <item quantity="other">%1$s đã hủy</item>
+    </plurals>
+    <string name="taskChecksDidNotStart">chưa khởi chạy</string>
+    <plurals name="taskChecksDidNotStartCount">
+        <item quantity="other">%1$s chưa khởi chạy</item>
+    </plurals>
+    <string name="taskChecksError">gặp sự cố</string>
+    <plurals name="taskChecksErrorCount">
+        <item quantity="other">%1$s gặp sự cố</item>
+    </plurals>
+    <string name="taskChecksFailed">thất bại</string>
+    <plurals name="taskChecksFailedCount">
+        <item quantity="other">%1$s thất bại</item>
+    </plurals>
+    <string name="taskChecksIncomplete">đọc chưa đầy đủ</string>
+    <string name="taskChecksNeedsDecision">cần quyết định</string>
+    <plurals name="taskChecksNeedsDecisionCount">
+        <item quantity="other">%1$s cần quyết định</item>
+    </plurals>
+    <string name="taskChecksNeutral">trung lập</string>
+    <plurals name="taskChecksNeutralCount">
+        <item quantity="other">%1$s trung lập</item>
+    </plurals>
+    <string name="taskChecksNone">không có kiểm tra nào</string>
+    <string name="taskChecksNoneReported">chưa có báo cáo</string>
+    <string name="taskChecksOutOfDate">đã cũ</string>
+    <plurals name="taskChecksOutOfDateCount">
+        <item quantity="other">%1$s đã cũ</item>
+    </plurals>
+    <string name="taskChecksPassed">đã đạt</string>
+    <plurals name="taskChecksPassedCount">
+        <item quantity="other">%1$s đã đạt</item>
+    </plurals>
     <string name="taskChecksRequiredNotReported">bắt buộc, chưa báo cáo</string>
+    <plurals name="taskChecksRequiredNotReportedCount">
+        <item quantity="other">%1$s bắt buộc, chưa báo cáo</item>
+    </plurals>
+    <string name="taskChecksRunning">đang chạy</string>
+    <plurals name="taskChecksRunningCount">
+        <item quantity="other">%1$s đang chạy</item>
+    </plurals>
+    <string name="taskChecksSkipped">đã bỏ qua</string>
+    <plurals name="taskChecksSkippedCount">
+        <item quantity="other">%1$s đã bỏ qua</item>
+    </plurals>
+    <string name="taskChecksTimedOut">hết thời gian chờ</string>
+    <plurals name="taskChecksTimedOutCount">
+        <item quantity="other">%1$s hết thời gian chờ</item>
+    </plurals>
+    <string name="taskChecksUnreadable">không thể đọc hết các kiểm tra: %1$s</string>
     <string name="taskChecksWaitingForBatch">đang chờ lô gộp</string>
+    <string name="taskChecksWaitingToStart">đang chờ khởi chạy</string>
+    <plurals name="taskChecksWaitingToStartCount">
+        <item quantity="other">%1$s đang chờ khởi chạy</item>
+    </plurals>
     <string name="taskFilesListen">Nghe</string>
     <string name="taskFilesNone">Chưa có thẻ nào của tác vụ này chứa tệp, ảnh, bản ghi hay đoạn âm thanh.</string>
     <string name="taskFilesOpenPicture">Mở ảnh: %1$s</string>

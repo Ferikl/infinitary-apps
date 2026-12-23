@@ -1048,6 +1048,11 @@
     </plurals>
     <string name="cardConsentUsesLine">Utilise %1$s : %2$s</string>
     <string name="cardConsentUsesWhy">Pourquoi, selon lui : « %1$s »</string>
+    <plurals name="cardContributionUncredited">
+        <item quantity="one">%1$s commit ne crédite personne : son adresse d\'auteur ou de committer n\'appartient à aucune personne</item>
+        <item quantity="many">%1$s commits ne créditent personne : leur adresse d\'auteur ou de committer n\'appartient à aucune personne</item>
+        <item quantity="other">%1$s commits ne créditent personne : leur adresse d\'auteur ou de committer n\'appartient à aucune personne</item>
+    </plurals>
     <string name="cardCreditsKeepWaiting">Continuer d\'attendre</string>
     <string name="cardCrewRefusedHeld">Aucun nouveau travail de l’équipage ne démarre sur ce compte, et celui qui y tourne déjà attend, tant que vous ne le reprenez pas. Mettre en pause ou retirer le compte reste dans les Réglages.</string>
     <string name="cardCrewRefusedKeep">Le garder en attente</string>
@@ -2520,6 +2525,7 @@
     <string name="feedCaptainSaid">Capitaine : %1$s</string>
     <string name="feedCaptainSet">Capitaine · %1$s</string>
     <string name="feedCaptainSetInPanel">Capitaine, dans le panneau %1$s · %2$s</string>
+    <string name="feedCardView">%3$s%1$s · %2$s</string>
     <string name="feedCareQuick">Rapide</string>
     <string name="feedCareReviewed">Minutieux</string>
     <string name="feedCareStandard">Par défaut</string>
@@ -3425,6 +3431,7 @@
     <string name="mergeHeldOther">Une autre demande de tirage est devenue le changement actuel de cette tâche après l’apparition de cette carte. Fusionner revient quand la carte l’affiche.</string>
     <string name="mergeHeldPushed">Une version plus récente a été poussée après l’apparition de cette carte. Fusionner revient quand la carte affiche la version plus récente.</string>
     <string name="mergeHeldUnpushed">La branche de cette tâche a des commits plus récents qui n’ont pas été poussés. Fusionner revient quand l’équipier les pousse et affiche à nouveau cette carte.</string>
+    <string name="mergeLocalConflict">Fusion impossible : conflit avec un travail plus récent dans %1$s (%2$s). L’équipier met la modification à jour.</string>
     <string name="mergeReadingAllLow">Une directive fusionne une modification seulement si chaque risque est faible.</string>
     <string name="mergeReadingAskAnyHigh">Une directive vous réserve une modification dont un risque est élevé.</string>
     <string name="mergeReadingAskHigh">Une directive vous réserve une modification évaluée élevée en %1$s.</string>
@@ -3759,6 +3766,7 @@
     <string name="panelChangeAutomationPauseAll">Mettre en pause toutes les automatisations</string>
     <string name="panelChangeAutomationState">Mettre en pause ou reprendre une automatisation</string>
     <string name="panelChangeCardSize">Taille des cartes</string>
+    <string name="panelChangeCardView">Afficher les cartes en attente en pile ou en liste</string>
     <string name="panelChangeCopyStop">Arrêter de garder une copie sur un autre ordinateur</string>
     <string name="panelChangeCostLimit">Quand une tâche demande avant de dépenser plus</string>
     <string name="panelChangeCrewGrouping">Comment l’animation groupe l’équipage</string>
@@ -4024,6 +4032,7 @@
     <string name="phoneCardsAddPhotos">Ajouter des photos</string>
     <string name="phoneCardsAnswerRequiredFirst">Répondez d’abord à chaque question obligatoire.</string>
     <string name="phoneCardsApprovalAsks">Ici, chaque « Autoriser » demande %1$s.</string>
+    <string name="phoneCardsApprovalComputer">Utilisez un Mac ou un PC Windows configuré pour approuver l’utilisation des secrets.</string>
     <string name="phoneCardsApprovalOnDevices">%1$s ne peut pas confirmer que c’est vous : autorisez donc cette fois sur %2$s.</string>
     <string name="phoneCardsApprovalStillWaiting">%1$s n’a pas accepté cette décision. L’utilisation est toujours en attente.</string>
     <string name="phoneCardsApprovalTurnOn">Pour autoriser ici, activez « Approuve l’utilisation des secrets » dans Réglages. Vous pouvez aussi autoriser sur %1$s.</string>
@@ -5053,6 +5062,7 @@
         <item quantity="many">%1$s tâches de %2$s se font désormais en local, sans demande de tirage.</item>
         <item quantity="other">%1$s tâches de %2$s se font désormais en local, sans demande de tirage.</item>
     </plurals>
+    <string name="projectsForgeAccountUpdate">%1$s doit être mis à jour avant de pouvoir travailler sur un projet qui utilise l’un de plusieurs comptes sur son hébergeur de code.</string>
     <string name="projectsHost">l’hébergeur du projet</string>
     <string name="projectsMoveAfterNew">Un projet à part (%1$s)</string>
     <string name="projectsMoveAfterRevive">De nouveau son propre projet (%1$s)</string>
@@ -5167,6 +5177,45 @@
     <string name="projectsTagTitle">Affiché seulement dans %1$s</string>
     <string name="projectsWorkingBranchMissing">%1$s n’est pas une branche là où ce projet vit, donc le travail ne peut pas en partir.</string>
     <string name="projectsWorkingBranchUpdate">%2$s doit être mis à jour avant qu’un nouveau travail puisse partir de %1$s.</string>
+    <string name="recordAbout">%2$s %1$s</string>
+    <string name="recordAboutAnswered">a reçu sa réponse.</string>
+    <string name="recordAboutBlocker">%1$s, que cette tâche attend,</string>
+    <string name="recordAboutBuiltOn">%1$s, construite sur cette tâche,</string>
+    <string name="recordAboutCarriedOn">a été fermée : %1$s poursuit son travail.</string>
+    <string name="recordAboutClosed">a été fermée.</string>
+    <string name="recordAboutCouldNotMerge">n’a pas pu être fusionnée.</string>
+    <string name="recordAboutDiscarded">a été abandonnée.</string>
+    <string name="recordAboutDropped">a été écartée.</string>
+    <string name="recordAboutDroppedFor">a été écartée : %1$s la remplace.</string>
+    <string name="recordAboutDroppedWhy">a été écartée : %1$s.</string>
+    <string name="recordAboutFailed">a échoué.</string>
+    <string name="recordAboutFiled">a été classée.</string>
+    <string name="recordAboutFiledFrom">Classée pendant le travail sur %1$s.</string>
+    <string name="recordAboutFinished">est terminée.</string>
+    <string name="recordAboutFollowUp">%1$s, classée par cette tâche,</string>
+    <string name="recordAboutMerged">a été fusionnée.</string>
+    <string name="recordAboutMergedBranch">a fusionné la branche %1$s.</string>
+    <string name="recordAboutMergedPullRequest">a fusionné la demande de tirage %1$s.</string>
+    <string name="recordAboutNoLongerFiledFrom">N’est plus issue de %1$s.</string>
+    <string name="recordAboutNoLongerRelated">%1$s n’est plus liée à cette tâche.</string>
+    <string name="recordAboutNoLongerReplaces">%1$s ne remplace plus cette tâche.</string>
+    <string name="recordAboutNoLongerWaits">%1$s n’attend plus cette tâche.</string>
+    <string name="recordAboutOpenedPull">a ouvert une demande de tirage.</string>
+    <string name="recordAboutOpenedPullRequest">a ouvert la demande de tirage %1$s.</string>
+    <string name="recordAboutOrigin">%1$s, dont cette tâche est issue,</string>
+    <string name="recordAboutParent">%1$s, dont cette tâche fait partie,</string>
+    <string name="recordAboutPart">%1$s, une partie de cette tâche,</string>
+    <string name="recordAboutPushedBranch">a poussé la branche %1$s.</string>
+    <string name="recordAboutRelated">%1$s est liée à cette tâche.</string>
+    <string name="recordAboutRelatedTask">%1$s, liée à cette tâche,</string>
+    <string name="recordAboutReleased">a été publiée.</string>
+    <string name="recordAboutReplaced">%1$s, que cette tâche a remplacée,</string>
+    <string name="recordAboutReplacement">%1$s, qui a remplacé cette tâche,</string>
+    <string name="recordAboutReplaces">%1$s remplace cette tâche.</string>
+    <string name="recordAboutStarted">a démarré.</string>
+    <string name="recordAboutVia">%1$s, qui a remplacé %2$s,</string>
+    <string name="recordAboutWaiter">%1$s, qui attend cette tâche,</string>
+    <string name="recordAboutWaits">%1$s attend cette tâche.</string>
     <plurals name="recordAgeDays">
         <item quantity="one">il y a %1$s jour</item>
         <item quantity="many">il y a %1$s jours</item>
@@ -5187,6 +5236,7 @@
     <string name="recordAgeShortHours">%1$s h</string>
     <string name="recordAgeShortMinutes">%1$s min</string>
     <string name="recordAgeShortNow">maintenant</string>
+    <string name="recordCancelRequested">annulation demandée</string>
     <string name="recordCardClosed">Fermée</string>
     <string name="recordCardDecision">Décision</string>
     <string name="recordCardNote">Note</string>
@@ -5195,7 +5245,54 @@
     <string name="recordCareCareful">Minutieux</string>
     <string name="recordCareDefault">Par défaut</string>
     <string name="recordCareQuick">Rapide</string>
+    <string name="recordChecksFailed">Les vérifications ont échoué.</string>
+    <string name="recordChecksFailedOnBranch">Les vérifications de la branche %1$s ont échoué.</string>
+    <string name="recordChecksFailedOnBranchRound">Les vérifications de la branche %1$s ont échoué, tour %2$s enregistré.</string>
+    <string name="recordChecksFailedOnPullRequest">Les vérifications de la demande de tirage %1$s ont échoué.</string>
+    <string name="recordChecksFailedOnPullRequestRound">Les vérifications de la demande de tirage %1$s ont échoué, tour %2$s enregistré.</string>
+    <string name="recordChecksFailedRound">Les vérifications ont échoué, tour %1$s enregistré.</string>
+    <string name="recordChecksMergedOutside">La demande de tirage a été fusionnée en dehors de l’app.</string>
+    <string name="recordChecksMergedOutsideNamed">La demande de tirage %1$s a été fusionnée en dehors de l’app.</string>
+    <string name="recordChecksPassed">Les vérifications ont réussi.</string>
+    <string name="recordChecksPassedOnBranch">Les vérifications de la branche %1$s ont réussi.</string>
+    <string name="recordChecksPassedOnPullRequest">Les vérifications de la demande de tirage %1$s ont réussi.</string>
+    <string name="recordChecksRead">Vérifications : %1$s.</string>
+    <string name="recordChecksReadOnBranch">Vérifications de la branche %1$s : %2$s.</string>
+    <string name="recordChecksReadOnPullRequest">Vérifications de la demande de tirage %1$s : %2$s.</string>
+    <string name="recordChecksRunning">Les vérifications sont en cours.</string>
+    <string name="recordChecksRunningOnBranch">Les vérifications de la branche %1$s sont en cours.</string>
+    <string name="recordChecksRunningOnPullRequest">Les vérifications de la demande de tirage %1$s sont en cours.</string>
+    <string name="recordClosedAllFinished">tout ce qu’elle contient est fini</string>
+    <string name="recordClosedAnswered">réponse donnée</string>
     <string name="recordClosedBeforeStart">Vous avez fermé cette tâche avant son démarrage.</string>
+    <string name="recordClosedBuilderClosed">remplacée – son constructeur est fermé</string>
+    <string name="recordClosedCancelled">annulée</string>
+    <string name="recordClosedCardGone">sa carte n’existe plus</string>
+    <string name="recordClosedChose">choix : « %1$s »</string>
+    <string name="recordClosedDiscarded">abandonnée</string>
+    <string name="recordClosedDroppedWhy">écartée – %1$s</string>
+    <string name="recordClosedFailed">échec : %1$s</string>
+    <string name="recordClosedFailedUnknown">échec : cause inconnue</string>
+    <string name="recordClosedFinished">terminée</string>
+    <string name="recordClosedFinishedWith">terminée : %1$s</string>
+    <string name="recordClosedLanded">fusionnée dans la branche principale</string>
+    <string name="recordClosedLandedFastForward">fusionnée dans la branche principale (avance rapide)</string>
+    <string name="recordClosedLandedMerge">fusionnée dans la branche principale (commit de fusion)</string>
+    <string name="recordClosedLandedPr">fusionnée dans la branche principale (demande de tirage)</string>
+    <string name="recordClosedMerged">fusionnée</string>
+    <string name="recordClosedNoLongerWanted">écartée – Plus souhaitée</string>
+    <string name="recordClosedNoneWentAhead">rien de ce qu’elle contient n’a abouti</string>
+    <string name="recordClosedParentClosed">remplacée – « %1$s » est fermée</string>
+    <string name="recordClosedParentDropped">remplacée – « %2$s » (%1$s) a été écartée</string>
+    <string name="recordClosedProgramDropped">remplacée – son programme a été écarté</string>
+    <string name="recordClosedProgramEnded">remplacée – son programme s’est terminé sans l’attendre</string>
+    <string name="recordClosedProgramRead">réponse donnée – son programme a lu son résultat</string>
+    <string name="recordClosedReleased">publiée par un processus externe</string>
+    <string name="recordClosedScriptFinished">son script s’est terminé</string>
+    <string name="recordClosedScriptStopped">son script s’est arrêté : %1$s</string>
+    <string name="recordClosedSettled">réglée</string>
+    <string name="recordClosedSuperseded">remplacée</string>
+    <string name="recordClosedWithdrawn">retirée car obsolète</string>
     <string name="recordComparedComputers">Ordinateurs comparés au démarrage</string>
     <string name="recordContinue">Poursuivre</string>
     <string name="recordCreated">Tâche créée : « %1$s »</string>
@@ -5264,12 +5361,18 @@
     <string name="recordHelperAskFirstMate">Demandez à votre second de les modifier pour cette tâche.</string>
     <string name="recordHelperClosed">Cette tâche est fermée. Ses règles sont conservées comme historique.</string>
     <string name="recordHelperLocalCare">La fusion locale utilise le soin Par défaut ; Minutieux reste demandé pour les demandes de tirage.</string>
+    <string name="recordHitProblem">a rencontré un problème : %1$s</string>
+    <string name="recordInterruptRequested">interruption demandée</string>
     <string name="recordKnowledgeUsedNote">Ce sur quoi ce travail a déclaré s’appuyer, selon la révision utilisée. En ouvrir une n’enregistre aucune utilisation.</string>
     <string name="recordLabelKnowledgeUsed">Connaissances utilisées</string>
     <string name="recordLabelLiveValidation">Validation en direct</string>
     <string name="recordLabelMore">Plus</string>
     <string name="recordLandsCare">soin : %1$s</string>
     <string name="recordLandsMerged">fusionnée</string>
+    <string name="recordLinkedFollowUp">tâche de suivi classée : « %2$s » (%1$s)</string>
+    <string name="recordLinkedRelated">liée à « %2$s » (%1$s)</string>
+    <string name="recordLinkedReplaces">remplace « %2$s » (%1$s)</string>
+    <string name="recordLinkedWaitsFor">attend « %2$s » (%1$s)</string>
     <string name="recordMergedPullRequest">Demande de tirage %1$s fusionnée.</string>
     <string name="recordMergingAsksFirst">Demande d’abord</string>
     <string name="recordMergingOnItsOwn">Fusionne seul</string>
@@ -5405,6 +5508,16 @@
     <string name="recordStartedCrewmateOn">Un équipier a démarré avec %1$s.</string>
     <string name="recordStartedOn">%2$s a démarré avec %1$s.</string>
     <string name="recordStarting">Démarrage</string>
+    <string name="recordStatusCardWaitLifted">Sa carte n’attend plus %1$s</string>
+    <string name="recordStatusDirectionSaving">la consigne choisie attend d’être enregistrée et vérifiée</string>
+    <string name="recordStatusHeld">Retenue jusqu’à la fin de son attente : %1$s</string>
+    <string name="recordStatusHoldLifted">Retenue levée</string>
+    <string name="recordStatusOpenAgainFiled">rouverte : une partie y a été classée (%1$s)</string>
+    <string name="recordStatusOpenAgainOpen">rouverte : une de ses parties est encore ouverte</string>
+    <string name="recordStatusProgramStarted">programme démarré</string>
+    <string name="recordStatusStartWaitLifted">Son démarrage n’attend plus %1$s</string>
+    <string name="recordStatusStartedOnRequest">démarrée sur demande</string>
+    <string name="recordStatusStarting">démarrage</string>
     <string name="recordSwitchKeep">Garder %1$s</string>
     <string name="recordSwitchNow">Changer maintenant</string>
     <string name="recordSwitchRunning">Passage à %1$s maintenant. Il reprend là où le dernier tour s\'est arrêté.</string>
@@ -5416,6 +5529,10 @@
     <string name="recordToldCrewmateSomething">Vous avez dit quelque chose à l’équipier.</string>
     <string name="recordTryAgain">Réessayer</string>
     <string name="recordUndated">Sans date · %1$s</string>
+    <string name="recordUnlinkedBlockedBy">n’est plus bloquée par « %1$s »</string>
+    <string name="recordUnlinkedDiscoveredFrom">« %1$s » n’est plus une tâche de suivi</string>
+    <string name="recordUnlinkedRelated">n’est plus liée à « %1$s »</string>
+    <string name="recordUnlinkedReplacing">ne remplace plus « %1$s »</string>
     <string name="recordUnreadable">Cette fiche n’a pas pu être lue.</string>
     <string name="recordUseConcept">Concept</string>
     <string name="recordUseCurrentRevision">révision %1$s utilisée, l’actuelle</string>
@@ -5617,10 +5734,10 @@
     <string name="secretsApprovalSecret">Secret</string>
     <string name="secretsApprovalSecrets">Secrets</string>
     <string name="secretsApprovalSends">Envoie à</string>
-    <string name="secretsApprovalTaskMany">%1$s avec ces secrets, quel que soit le script</string>
-    <string name="secretsApprovalTaskManyOn">%2$s sur %1$s avec ces secrets, quel que soit le script</string>
-    <string name="secretsApprovalTaskOne">%1$s avec ce secret, quel que soit le script</string>
-    <string name="secretsApprovalTaskOneOn">%2$s sur %1$s avec ce secret, quel que soit le script</string>
+    <string name="secretsApprovalTaskMany">N’importe quel programme de cette tâche avec ces secrets, jusqu’à la fin de la tâche</string>
+    <string name="secretsApprovalTaskManyOn">N’importe quel programme de cette tâche sur %1$s avec ces secrets, jusqu’à la fin de la tâche</string>
+    <string name="secretsApprovalTaskOne">N’importe quel programme de cette tâche avec ce secret, jusqu’à la fin de la tâche</string>
+    <string name="secretsApprovalTaskOneOn">N’importe quel programme de cette tâche sur %1$s avec ce secret, jusqu’à la fin de la tâche</string>
     <string name="secretsApprovalTitleApp">Donner %1$s à Infinitary ?</string>
     <string name="secretsApprovalTitleProgram">Donner %2$s à %1$s ?</string>
     <string name="secretsApprovalTitleProgramOne">Donner %1$s à %2$s ?</string>
@@ -5701,12 +5818,14 @@
     <string name="secretsKeyOpenTitle">Choisir sa clé de récupération séparée</string>
     <string name="secretsKeySaveMessage">Conservez cette clé à l’écart de l’archive. Quiconque possède les deux peut lire les secrets enregistrés. Cette clé ne peut pas être réinitialisée.</string>
     <string name="secretsKeySaveTitle">Enregistrer la clé de récupération séparée</string>
+    <string name="secretsMacConfirmAlways">autoriser %1$s utilisations sur %2$s et toujours autoriser leurs secrets pour tout programme</string>
     <string name="secretsMacConfirmBring">donner une fois des clés conservées à un programme pour importer des secrets sur %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="one">autoriser une fois %1$s utilisation des Secrets sur %2$s</item>
         <item quantity="many">autoriser une fois %1$s utilisations des Secrets sur %2$s</item>
         <item quantity="other">autoriser une fois %1$s utilisations des Secrets sur %2$s</item>
     </plurals>
+    <string name="secretsMacConfirmShort">autoriser cette lecture sur %1$s pendant %2$s minutes ou %3$s utilisations au maximum, selon la première limite atteinte</string>
     <plurals name="secretsMacConfirmTask">
         <item quantity="one">autoriser %1$s utilisation des Secrets pour sa tâche sur %2$s</item>
         <item quantity="many">autoriser %1$s utilisations des Secrets pour leurs tâches sur %2$s</item>
@@ -5748,7 +5867,7 @@
         <item quantity="other">Autoriser les %1$s programmes affichés dans Infinitary à utiliser leurs secrets jusqu’à la fin de leurs tâches.</item>
     </plurals>
     <string name="secretsRowsDeny">Refuse chaque ligne ; chaque membre d’équipage en est informé</string>
-    <string name="secretsRowsEachTask">Le programme de chaque ligne cochée avec ses secrets, quel que soit le script, pour la tâche de cette ligne</string>
+    <string name="secretsRowsEachTask">N’importe quel programme de la tâche de chaque ligne cochée avec les secrets de cette ligne, jusqu’à la fin de la tâche</string>
     <string name="secretsRowsJoined">Ajoutée pendant que cette carte attendait</string>
     <string name="secretsRowsLead">En attente sur cet ordinateur, de la plus ancienne à la plus récente. Chaque ligne est cochée ; décochez Autoriser pour celles que vous ne voulez pas exécuter.</string>
     <string name="secretsRowsNoneTicked">Aucune ligne n’est cochée, donc rien n’a été autorisé. Cochez une ligne ou choisissez Pas maintenant.</string>
@@ -5764,9 +5883,11 @@
     <string name="secretsWindowAdded">%1$s a ajouté %2$s à Secrets.</string>
     <string name="secretsWindowApprover">%1$s a confirmé que %2$s approuve les utilisations de Secrets.</string>
     <string name="secretsWindowCancelled">%1$s a annulé la demande en attente pour %2$s.</string>
+    <string name="secretsWindowDecision">Confirmation sur %1$s : %2$s</string>
     <string name="secretsWindowEnded">%1$s a mis fin à l’accès à %2$s.</string>
     <string name="secretsWindowForgot">%1$s a oublié %2$s dans Secrets.</string>
     <string name="secretsWindowHistory">%1$s a supprimé l’historique d’utilisation de Secrets.</string>
+    <string name="secretsWindowNamedDecision">Confirmation sur %1$s : %3$s — %2$s</string>
     <string name="secretsWindowReplaced">%1$s a remplacé %2$s dans Secrets.</string>
     <string name="sentFilePasted">Texte collé</string>
     <string name="sentPictureGone">Sa copie enregistrée a disparu</string>
@@ -5782,6 +5903,9 @@
         <item quantity="many">%1$s · %2$s nécessitent une connexion</item>
         <item quantity="other">%1$s · %2$s nécessitent une connexion</item>
     </plurals>
+    <string name="settingsAddProjectAccount">Compte</string>
+    <string name="settingsAddProjectAccountAutomatic">Celui qui peut l’ouvrir</string>
+    <string name="settingsAddProjectAccountCheckFailed">Infinitary n’a pas pu vérifier lequel de vos comptes %1$s peut ouvrir ce projet. Réessayez dans un instant.</string>
     <string name="settingsAddProjectAdd">Ajouter</string>
     <string name="settingsAddProjectAddFolder">Ajouter le dossier</string>
     <string name="settingsAddProjectAdded">%1$s ajouté.</string>
@@ -5790,6 +5914,7 @@
     <string name="settingsAddProjectAddedMark">ajouté</string>
     <string name="settingsAddProjectAdding">Ajout...</string>
     <string name="settingsAddProjectAlreadyAdded">%1$s est déjà ajouté. Sa ligne est ouverte.</string>
+    <string name="settingsAddProjectChooseAccount">Plusieurs de vos comptes peuvent ouvrir ce projet : %1$s. Choisissez-en un dans Compte, puis ajoutez-le à nouveau.</string>
     <string name="settingsAddProjectClose">Fermer</string>
     <string name="settingsAddProjectFind">Trouver un dépôt</string>
     <string name="settingsAddProjectFirstmate">Migrer une configuration kunchenguid/firstmate</string>
@@ -5803,6 +5928,7 @@
     <string name="settingsAddProjectName">Nom</string>
     <string name="settingsAddProjectNew">Nouveau projet</string>
     <string name="settingsAddProjectNewProject">Un projet vide dans %1$s. Ses modifications sont fusionnées sur %2$s ; vous pouvez changer cela dans sa ligne.</string>
+    <string name="settingsAddProjectNoAccountOpens">Aucun de vos comptes %1$s ne peut ouvrir ce projet. Connectez-vous à un compte qui le peut, puis réessayez.</string>
     <string name="settingsAddProjectNotAllListed">Tous vos dépôts %1$s n\'ont pas été vérifiés, il peut donc en manquer ici. Pour en ajouter un, collez son lien ci-dessous.</string>
     <string name="settingsAddProjectOrPasteLink">Ou collez un lien %1$s</string>
     <string name="settingsAddProjectOtherHost">Pour un autre hébergeur, demandez à votre second.</string>
@@ -5829,6 +5955,8 @@
     <string name="settingsAppearanceCardSizeDescription">Choisissez comment les cartes s’ouvrent. Vous pouvez toujours redimensionner chaque carte.</string>
     <string name="settingsAppearanceCardUsual">Habituelle</string>
     <string name="settingsAppearanceCardWide">Large</string>
+    <string name="settingsAppearanceCardsList">Cartes affichées en liste</string>
+    <string name="settingsAppearanceCardsStack">Cartes affichées en pile</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Animation de l’équipage groupée par ordinateur</string>
     <string name="settingsAppearanceCrewGroupedByProject">Animation de l’équipage groupée par projet</string>
     <string name="settingsAppearanceCrewGrouping">Grouper l’animation de l’équipage</string>
@@ -6721,6 +6849,8 @@
     <string name="settingsFontReading">Police de lecture</string>
     <string name="settingsFontReadingDescription">Ce que l’équipage écrit sur les cartes.</string>
     <string name="settingsFontSameAsApp">Comme la police de l’app</string>
+    <string name="settingsForgeAccountSignInAgain">Infinitary n’a pas pu lire la connexion %1$s qu’utilisent vos projets, il ne sait donc pas quel compte ils utilisent. Reconnectez-vous à ce compte, puis réessayez.</string>
+    <string name="settingsForgeAccountUnconfirmed">Infinitary n’a pas pu confirmer quel compte %1$s vos projets utilisent actuellement, donc rien n’a changé. Réessayez dans un instant.</string>
     <string name="settingsForgeBrowserGitlabAdd">Ajouter une nouvelle application</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID de l’application</string>
     <string name="settingsForgeBrowserGitlabConfidential">Confidentiel</string>
@@ -6750,6 +6880,7 @@
     <string name="settingsForgeCommitsAs">Commits au nom de</string>
     <string name="settingsForgeConnecting">Connexion...</string>
     <string name="settingsForgeDeviceRole">clone et pousse</string>
+    <string name="settingsForgeGithubCliTooOld">GitHub CLI est antérieur à %1$s, la première version capable de se connecter avec l’un de plusieurs comptes. Mettez à jour GitHub CLI, puis réessayez.</string>
     <string name="settingsForgeKeyDataCenterScopes">Donnez au jeton les autorisations Project read et Repository write.</string>
     <string name="settingsForgeKeyNotDataCenter">%1$s n’a pas répondu comme Bitbucket Data Center 8.19 ou plus récent. Vérifiez l’adresse.</string>
     <string name="settingsForgeMakeKey">Créer une clé sur %1$s</string>
@@ -6996,6 +7127,8 @@
     <string name="settingsImageGenerationHeading">Génération d’images</string>
     <string name="settingsImageGenerationIntro">Les équipiers créent des images avec ces sources quand leur travail en demande une, comme une icône, un sprite ou une illustration.</string>
     <string name="settingsImageGenerationSaveFailed">La liste de génération d’images n’a pas pu être enregistrée. Réessayez.</string>
+    <string name="settingsIntegrationsAccountProjects">Projets qui utilisent %1$s : %2$s. Déplacez-les vers un autre compte, ou laissez leurs tâches en attente jusqu’à ce que %1$s se reconnecte.</string>
+    <string name="settingsIntegrationsAccountRemoval">Retirer %1$s</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="one">%1$s action</item>
         <item quantity="many">%1$s actions</item>
@@ -7050,7 +7183,10 @@
     </plurals>
     <string name="settingsIntegrationsHomeLineNone">L’ordinateur du second.</string>
     <string name="settingsIntegrationsIntro">Ce que votre second et votre équipage atteignent en dehors de vos projets, et comment chaque ordinateur atteint là où vos projets sont hébergés.</string>
+    <string name="settingsIntegrationsKeepAccount">Garder le compte</string>
+    <string name="settingsIntegrationsLeaveProjectsWaiting">Les laisser en attente et retirer</string>
     <string name="settingsIntegrationsMcpAdd">Serveur MCP</string>
+    <string name="settingsIntegrationsMoveProjects">Les déplacer vers %1$s et retirer</string>
     <string name="settingsIntegrationsPauseDetail">Personne n’y accède tant que vous ne la reprenez pas</string>
     <string name="settingsIntegrationsPaused">en pause</string>
     <string name="settingsIntegrationsPlace">Toujours autorisée ici</string>
@@ -7724,6 +7860,9 @@
     <string name="settingsProjectsFolderPickerFailed">Impossible d’ouvrir le sélecteur de dossier. Veuillez réessayer.</string>
     <string name="settingsProjectsFolderSave">Enregistrer</string>
     <string name="settingsProjectsFolderUseDefault">Utiliser le dossier par défaut</string>
+    <string name="settingsProjectsForgeAccount">Compte</string>
+    <string name="settingsProjectsForgeAccountDescription">Le compte sur l’hébergeur de code de ce projet qui récupère, pousse, ouvre les demandes de tirage et donne son nom à ses commits.</string>
+    <string name="settingsProjectsForgeAccountSignedOut">Déconnecté (les tâches l’attendent)</string>
     <string name="settingsProjectsGroupNameDescription">Votre projet garde sa clé %1$s et son historique. Chaque dépôt garde son propre nom.</string>
     <string name="settingsProjectsIntegrations">Intégrations</string>
     <string name="settingsProjectsIntegrationsDescription">Les connexions limitées par « Utiliser pour » que le travail de ce projet peut atteindre. Modifiez le réglage « Utiliser pour » d’une connexion dans Réglages → Intégrations.</string>
@@ -7978,8 +8117,8 @@
     <string name="settingsSecretsAllowedBySetting">Autorisé par votre réglage</string>
     <string name="settingsSecretsAllowedForItsTask">Autorisé pour sa tâche</string>
     <string name="settingsSecretsAllowedForItsTaskOn">Autorisé pour sa tâche sur %1$s</string>
-    <string name="settingsSecretsAllowedForTaskRow">%1$s peut l’utiliser pour « %2$s »</string>
-    <string name="settingsSecretsAllowedForTaskRowOn">%2$s sur %1$s peut l’utiliser pour « %3$s »</string>
+    <string name="settingsSecretsAllowedForTaskRow">N’importe quel programme de « %2$s » peut utiliser %1$s</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">N’importe quel programme de « %3$s » sur %1$s peut utiliser %2$s</string>
     <string name="settingsSecretsAlwaysConfirm">Régler %1$s sur « Toujours autorisée », pour que n’importe quel programme exécuté par l’équipage puisse l’utiliser sans vous demander.</string>
     <string name="settingsSecretsAlwaysLabel">Utilisation par l’équipage</string>
     <string name="settingsSecretsAlwaysNote">N’importe quel programme exécuté par votre équipage peut utiliser cette clé, sur n’importe lequel de vos ordinateurs, sans carte. Ce qui la reçoit peut la garder ou l’envoyer. Choisissez ceci uniquement pour une clé avec un plafond de dépenses chez son fournisseur.</string>
@@ -8247,6 +8386,8 @@
     <string name="settingsSubscriptionsClaudeOwnLogin">connecté pour Infinitary uniquement</string>
     <string name="settingsSubscriptionsClaudeSignIn">connexion Claude de %1$s</string>
     <string name="settingsSubscriptionsClaudeTerminalLogin">la connexion Claude de votre terminal</string>
+    <string name="settingsSubscriptionsComputerMarked">%1$s : %2$s</string>
+    <string name="settingsSubscriptionsComputers">Ordinateurs</string>
     <string name="settingsSubscriptionsConnecting">Connexion...</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailable">Utilisation supplémentaire activée</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailableUsed">Utilisation supplémentaire activée · %1$s %% de votre limite mensuelle utilisés</string>
@@ -9120,8 +9261,95 @@
     <string name="taskBrowserStoppedIdle">arrêté après 30 min sans usage</string>
     <string name="taskBrowserStoppedQuit">arrêté quand Infinitary a quitté</string>
     <string name="taskBrowserStoppedTaskClosed">arrêté à la clôture de la tâche</string>
+    <string name="taskChecksAllowedToFail">échec autorisé</string>
+    <plurals name="taskChecksAllowedToFailCount">
+        <item quantity="one">échec autorisé : %1$s</item>
+        <item quantity="many">échec autorisé : %1$s</item>
+        <item quantity="other">échec autorisé : %1$s</item>
+    </plurals>
+    <string name="taskChecksCancelled">annulé</string>
+    <plurals name="taskChecksCancelledCount">
+        <item quantity="one">annulé : %1$s</item>
+        <item quantity="many">annulé : %1$s</item>
+        <item quantity="other">annulé : %1$s</item>
+    </plurals>
+    <string name="taskChecksDidNotStart">non démarrée</string>
+    <plurals name="taskChecksDidNotStartCount">
+        <item quantity="one">non démarrée : %1$s</item>
+        <item quantity="many">non démarrée : %1$s</item>
+        <item quantity="other">non démarrée : %1$s</item>
+    </plurals>
+    <string name="taskChecksError">anomalie</string>
+    <plurals name="taskChecksErrorCount">
+        <item quantity="one">anomalie : %1$s</item>
+        <item quantity="many">anomalie : %1$s</item>
+        <item quantity="other">anomalie : %1$s</item>
+    </plurals>
+    <string name="taskChecksFailed">échoué</string>
+    <plurals name="taskChecksFailedCount">
+        <item quantity="one">échoué : %1$s</item>
+        <item quantity="many">échoué : %1$s</item>
+        <item quantity="other">échoué : %1$s</item>
+    </plurals>
+    <string name="taskChecksIncomplete">lecture incomplète</string>
+    <string name="taskChecksNeedsDecision">décision requise</string>
+    <plurals name="taskChecksNeedsDecisionCount">
+        <item quantity="one">décision requise : %1$s</item>
+        <item quantity="many">décision requise : %1$s</item>
+        <item quantity="other">décision requise : %1$s</item>
+    </plurals>
+    <string name="taskChecksNeutral">neutre</string>
+    <plurals name="taskChecksNeutralCount">
+        <item quantity="one">neutre : %1$s</item>
+        <item quantity="many">neutre : %1$s</item>
+        <item quantity="other">neutre : %1$s</item>
+    </plurals>
+    <string name="taskChecksNone">aucune vérification</string>
+    <string name="taskChecksNoneReported">aucune signalée</string>
+    <string name="taskChecksOutOfDate">obsolète</string>
+    <plurals name="taskChecksOutOfDateCount">
+        <item quantity="one">obsolète : %1$s</item>
+        <item quantity="many">obsolète : %1$s</item>
+        <item quantity="other">obsolète : %1$s</item>
+    </plurals>
+    <string name="taskChecksPassed">réussi</string>
+    <plurals name="taskChecksPassedCount">
+        <item quantity="one">réussi : %1$s</item>
+        <item quantity="many">réussi : %1$s</item>
+        <item quantity="other">réussi : %1$s</item>
+    </plurals>
     <string name="taskChecksRequiredNotReported">obligatoire, non signalée</string>
+    <plurals name="taskChecksRequiredNotReportedCount">
+        <item quantity="one">obligatoire, non signalée : %1$s</item>
+        <item quantity="many">obligatoire, non signalée : %1$s</item>
+        <item quantity="other">obligatoire, non signalée : %1$s</item>
+    </plurals>
+    <string name="taskChecksRunning">en cours</string>
+    <plurals name="taskChecksRunningCount">
+        <item quantity="one">en cours : %1$s</item>
+        <item quantity="many">en cours : %1$s</item>
+        <item quantity="other">en cours : %1$s</item>
+    </plurals>
+    <string name="taskChecksSkipped">ignoré</string>
+    <plurals name="taskChecksSkippedCount">
+        <item quantity="one">ignoré : %1$s</item>
+        <item quantity="many">ignoré : %1$s</item>
+        <item quantity="other">ignoré : %1$s</item>
+    </plurals>
+    <string name="taskChecksTimedOut">délai dépassé</string>
+    <plurals name="taskChecksTimedOutCount">
+        <item quantity="one">délai dépassé : %1$s</item>
+        <item quantity="many">délai dépassé : %1$s</item>
+        <item quantity="other">délai dépassé : %1$s</item>
+    </plurals>
+    <string name="taskChecksUnreadable">impossible de lire toutes les vérifications : %1$s</string>
     <string name="taskChecksWaitingForBatch">en attente de son lot</string>
+    <string name="taskChecksWaitingToStart">en attente de lancement</string>
+    <plurals name="taskChecksWaitingToStartCount">
+        <item quantity="one">en attente de lancement : %1$s</item>
+        <item quantity="many">en attente de lancement : %1$s</item>
+        <item quantity="other">en attente de lancement : %1$s</item>
+    </plurals>
     <string name="taskFilesListen">Écouter</string>
     <string name="taskFilesNone">Aucune carte de cette tâche ne contient encore de fichier, d\'image, d\'enregistrement ou d\'extrait sonore.</string>
     <string name="taskFilesOpenPicture">Ouvrir l\'image : %1$s</string>

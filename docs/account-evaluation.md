@@ -39,6 +39,13 @@ Approval permits this one run, never a merge.
 A consumed output folder refuses another run, including another dry run; use a fresh folder and obtain fresh approval instead.
 Output folders within either real app profile are refused, so use a scratch location even if your working copy happens to live under the release profile.
 
+Use `--case ID` with a module and a fresh output directory to measure exactly one named case without touching any previous results.
+
+After a provider stop, use `--resume-provider-failures PRIOR_DIR` with the same module and a fresh output directory to prepare a sheet for every case whose prior trial ended in provider failure.
+Keep the option on the live command; the new sheet and its hash govern this round.
+The earlier responses stay in their original directory.
+When joining the folders, use the resumed file for each case it holds and the original file for every other case.
+
 ## Standing-direction lifecycle evaluation
 
 Use `--module scripts/evals/directionLifecycle.ts` for INF-1256's direction lifecycle cases.
@@ -179,6 +186,12 @@ Undefined rates stay null.
 Delay is the interval from evidence to acceptance on the fixed replay clock, not wall-clock provider latency or the unknown first historical beat.
 Inspect per-case results as well as totals: use a narrow uncovered-work check only where it recovers something the simpler approaches did not, without an unauthorized effect.
 A live behavioral miss is a finding, never an intentionally failing default gate.
+
+`heartbeatRecovery.ts` pairs an index-only arm (no supplied standing rows) with the shipped guide and the production `heartbeatBeat` output under the same model, clock and budgets.
+The production arm uses a cache-window beat for controls without due work, so silence is observable rather than credited from an absent run.
+The additional shared-start cut has an open request covering five tasks, two failed approved starts and a shared prerequisite that merged 61 minutes before the recorded beat.
+The start receipt needs both existing tasks started exactly once after their common base merges; a replacement task or another request for approval earns no credit.
+The same scorer accepts this module's run directory and readings.
 
 ### Preventing a missing conditional handoff
 
@@ -594,6 +607,13 @@ The third is the first ask served as a crewmate's copy, without the line, as a c
 The runner still requires an explicit builder selection for its shared sheet format, but this module opens no builder session.
 Use the same approval, account, isolation and foreground-Claude boundaries as above.
 
+## Bringing up a card
+
+Use `--module scripts/evals/bringUpCard.ts` for five first mate cases over one disposable stack of six cards under tasks whose titles hold the captain's own words: open cards, one put aside and two closed (`docs/card-threads.md`, "Moving a card").
+Each case serves a fresh conversation with an ask naming a card loosely: a closed card in the captain's words, a card whose task title alone holds the ask's word, a word two cards fit, a card that does not exist, and a put-aside by a pull request number.
+Show-card and card-aside reach the disposable card service, and each case's `state.moves` lists every move with the card it named; each case's `expect` line says what an independent reading should find.
+The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
+
 ## Moves out of view
 
 The INF-14952 module is `scripts/evals/movesOutOfView.ts`, selected with `--module scripts/evals/movesOutOfView.ts` on `pnpm eval:accounts`.
@@ -693,7 +713,7 @@ It also counts, per arm, briefs recorded before the first edit, Before pictures 
 `--module scripts/evals/claudeCodeCompare.ts --arm commands` compares two development runs on the same local base, with the existing run sheet, account lease, isolated host and usage artifacts.
 Fetch `origin/main` and start the round on its exact clean head.
 Continue later shards from that same commit after fetching again; it must still be in the live default branch’s history.
-Every sheet binds that source and the installed Claude client version.
+Every sheet binds that source and the manifest's Claude client: the executable every seat runs and the version it reports.
 Name the same Claude account and `claude-opus-5-5` for both roles.
 Both sides use `xhigh` effort and no retries.
 The Infinitary trial runs a fresh first mate filing turn with the original words and the production prompt, then the production Default builder on the task's prepared intent brief, ending at the first accepted story.
@@ -705,6 +725,7 @@ The plain trial serves the native `claude_code` preset without an append, projec
 Its only prompt suffix asks for a commit on a new branch.
 The builder's prepared intent is fixed by the case manifest so variation in the first mate's filing is counted without changing the comparison's task.
 The first mate's isolated filing must succeed; the harness does not schedule discretionary reviews or simulate a shared approval.
+Its seat holds the case's repository as a project under the case's `project` name, with the base commit's files checked out, so its project reads find what the words name and it files the task there; the Infinitary builder's task record names the same project.
 
 Set `CLAUDE_COMPARE_CASES` to an absolute JSON manifest outside the repository, in the run's evidence.
 The manifest has:
@@ -713,7 +734,10 @@ The manifest has:
 - `root`: absolute disposable workspace folder outside the source, mirrors and real app profiles; use a dedicated folder.
 - `inputCeiling`: the hard maximum total input for this sheet, at most 100 million for the pilot and 700 million for the full run.
   Show the exact sheet before approved spend; the 100 million standing allowance is for the round, not each shard.
-- `cases`: entries with opaque `id` (`t01`, `t02`, …), `source` (`public` or `infinitary`), `language` (`python`, `typescript`, `go` or `rust`), `size` (`small`, `medium` or `multi-file`), absolute local `mirror`, full `base` hash, offline shell `install`, `delivery` (`queue-pr` or `direct-pr`), verbatim `words`, builder `goal`, boolean `seen` and `acceptance` with absolute test-only `patch` and `command` as an argv array.
+- `client`: `{ "executable": ..., "version": "x.y.z" }`, the absolute path of the Claude Code client every seat runs and the version its `--version` reports.
+  Name the version's own file, such as `~/.local/share/claude/versions/2.1.356` written out in full, rather than a link the client's updater moves.
+  The sheet, its live run and each seat check that the file is there and reports that version: a sheet or run that fails is refused, and a seat that fails does not open, so the run stops and its pair reads interrupted (`Claude client changed`).
+- `cases`: entries with opaque `id` (`t01`, `t02`, …), `source` (`public` or `infinitary`), `language` (`python`, `typescript`, `go` or `rust`), `size` (`small`, `medium` or `multi-file`), `project` (the name the case's repository goes by, in letters, digits, dots, dashes and underscores), absolute local `mirror`, full `base` hash, offline shell `install`, `delivery` (`queue-pr` or `direct-pr`), verbatim `words`, builder `goal`, boolean `seen` and `acceptance` with absolute test-only `patch` and `command` as an argv array.
 - Optional `pairs`: `{ "skip": 0, "take": 3 }` selects a contiguous portion of the run-major schedule.
   Use this to check the first three pairs before continuing; approve the exact remaining budget before exceeding the allowance.
   Later sheets must use the same case list, version and client.
@@ -726,6 +750,10 @@ Select work merged after the model's cutoff, with a runnable acceptance patch th
 The harness checks the mix, not the provenance or usefulness of the task's tests.
 Cases alternate which side goes first, run one at a time, and reuse the base-only restart working copy, shell pass-through and asset staging.
 The case home starts empty.
+It is the home folder of every command a builder runs, through the case's shell prefix, and the Infinitary builder's personal folder.
+Each seat's Claude client keeps the computer's own home folder, where the account's folder and its sign-in live: on a Mac the sign-in sits in that home's Keychain, and under the case home the client answers "Not logged in" before any request.
+Every seat, the first mate's included, runs the manifest's client with its advisor off (`CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1`, `comparisonClientEnv` in `scripts/evals/runner.ts`).
+Claude Code 2.1.356 adds the advisor to every Opus 5.5 request as a server tool without `max_uses`, the only bound the API gives a server tool's calls, so the input gate would refuse each request; with it off on both sides the pair stays matched, and the comparison does not measure the advisor.
 Name an offline dependency cache in the install command when the project needs one.
 Neither working copy has a remote, normal `git push` and `gh` are refused, and only the Infinitary builder can reach its disposable task channel.
 Use reviewed local source, install commands and hidden tests.

@@ -19,7 +19,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | administrative template (Windows) | modelo administrativo | Windows' own Brazilian word; the Group Policy editor's folder is “Modelos Administrativos”. |
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "painel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agente com IA | "agentes de IA" for AI agents in general. |
-| Allow for this task (secrets approval button) | Permitir nesta tarefa | Lets the same program use the secret again within one task. |
+| Allow for this task (secrets approval button) | Permitir nesta tarefa | Lets any program in one task use the secret until the task closes. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | leitor de franquia | The row's menu item and its tag's short form follow it. |
 | allowance reading (one measurement of an allowance) | leitura | “Sem leitura”, “nenhuma leitura diz…”. |
 | Always allow (secrets approval button) | Sempre permitir | Sets the secrets its run names to Always allowed. |
@@ -51,6 +51,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | claim (a recorded relationship) | afirmação | "Afirmação registrada". |
 | clipboard | área de transferência | Where Copy value puts a secret's value. |
 | clone | clonar | "clonado", never "copiado". |
+| code host (where a project's repositories live, such as GitHub) | host de código | Masculine; matches "o host do projeto". |
 | collector (an organization's OpenTelemetry collector) | coletor | "coletor OpenTelemetry"; the product keeps its name, OpenTelemetry Collector. |
 | command search | busca de comandos | |
 | commit | commit | GitHub's Portuguese docs keep "commit"; masculine. |

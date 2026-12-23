@@ -7,7 +7,7 @@ source:
   "#which-project-a-card-is-about":
     "18593b55bd1241fb"
   "#the-list":
-    "67cce1561ba5ecb6"
+    "6996f6c16f6be832"
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
@@ -23,7 +23,7 @@ source:
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
-    "141f9d556dcc6aad"
+    "3f369a46eb6e767b"
   "#maximizing-a-card":
     "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
@@ -82,6 +82,7 @@ Chỉ vào một dự án, hoặc chuyển tới nó bằng Tab, để xem tóm 
 ## Danh sách {#the-list}
 
 Để xem mọi thẻ đang chờ cùng lúc, hãy nhấn **Danh sách** trong bộ chuyển chế độ xem ở bên trái các số thứ tự thẻ, hoặc ⇧⌘U (Ctrl+Shift+U trên Linux và Windows).
+Bạn cũng có thể nhờ thuyền phó chuyển giữa dạng danh sách và dạng xếp chồng.
 Bộ chuyển có ba phần, **Danh sách**, **Xếp chồng** và **Cuộc trò chuyện**, và làm sáng chế độ xem bạn đang thấy; ⌥⌘← và ⌥⌘→ hiện chế độ xem ở bên trái hoặc bên phải của nó.
 Khi không dùng tới, nó chỉ hiện chế độ xem bạn đang ở; hai phần còn lại hiện ra khi con trỏ hoặc bàn phím đến nó.
 Mỗi thẻ trở thành một hàng, theo cùng thứ tự với chồng thẻ, với loại thẻ, mã tác vụ, tiêu đề và thời điểm thẻ đến; một chấm xanh lam đánh dấu thẻ bạn chưa đọc, và một chấm cam đánh dấu thẻ có thủy thủ đang làm việc lúc này (thay cho chấm xanh lam trong khi tiêu đề vẫn sáng và in đậm).
@@ -220,6 +221,7 @@ Với một quyết định, công việc đang chờ quyết định đó vẫn
 
 Để đưa một thẻ trở lại, hãy nhấp vào tác vụ của nó trong Tác vụ.
 Thuyền phó của bạn chỉ đặt một thẻ sang một bên khi bạn yêu cầu, và có thể đưa một thẻ hoặc mọi thẻ trở lại.
+Bạn có thể gọi thẻ bằng lời của mình, kể cả thẻ đã đóng, thẻ đó trở lại ở chế độ chỉ đọc; khi lời bạn khớp với nhiều thẻ, thuyền phó sẽ hỏi bạn muốn nói thẻ nào.
 Thẻ hiện bên trong thẻ của một tự động hóa sẽ di chuyển cùng thẻ đó.
 
 ## Phóng to một thẻ {#maximizing-a-card}

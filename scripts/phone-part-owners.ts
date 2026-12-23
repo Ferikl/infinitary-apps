@@ -23,6 +23,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     // Each language's InfoPlist.strings, the words of the permission prompts every part can raise, and the Shortcuts
     // actions' Localizable.strings and AppShortcuts.strings, which iOS reads beside them.
     "ios/Infinitary/InfinitaryApp/ar.lproj/",
+    "ios/Infinitary/InfinitaryApp/cs.lproj/",
     "ios/Infinitary/InfinitaryApp/de.lproj/",
     "ios/Infinitary/InfinitaryApp/en.lproj/",
     "ios/Infinitary/InfinitaryApp/es.lproj/",
@@ -138,6 +139,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSwipeToDecide.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCrewGrouping.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCardDeckOrder.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCardDraw.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneMessages.generated.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneRecordRules.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneUpdate.swift",
@@ -293,6 +295,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneCrewPainter.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCrewScene.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCrewSummary.swift",
+    "ios/Infinitary/InfinitaryApp/PhoneCrewWeb.swift",
+    "ios/Infinitary/InfinitaryApp/PhoneCrewWebPaint.swift",
     "ios/Infinitary/InfinitaryApp/PhoneFixedStars.swift",
     "ios/Infinitary/InfinitaryApp/PhoneFocusLight.swift",
     "ios/Infinitary/InfinitaryApp/PhoneLargeFleet.swift",

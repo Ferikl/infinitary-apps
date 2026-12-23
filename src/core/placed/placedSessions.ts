@@ -174,6 +174,7 @@ export type PlacedSessionsOptions = {
   /** A project's saved address, cloned from while its folder here is missing (`PlacedCopies`). */
   projectOrigin?: (repoId: string) => string | null | undefined;
   workingBranch?: PlacedCopiesOptions["workingBranch"];
+  projectAccount?: PlacedCopiesOptions["projectAccount"];
   /** Every project's id, to find the one a leftover working copy there was cloned from. */
   projects?: () => readonly string[];
   /**
@@ -290,6 +291,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       folderMissing: options.folderMissing,
       projectOrigin: options.projectOrigin,
       workingBranch: options.workingBranch,
+      ...(options.projectAccount ? { projectAccount: options.projectAccount } : {}),
       projects: options.projects ?? (() => []),
       deviceName: (deviceId) => this.nameOf(deviceId),
       projectName: options.projectName,
@@ -1061,16 +1063,16 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   private release(deviceId: string): void {
     const ready: string[] = [];
     let behind = false;
-    for (const record of this.options.tasks.listLive()) {
-      if (record.deviceId !== deviceId) continue;
-      const placed = this.load(record.id, deviceId);
-      if (!this.ready(deviceId, record.id)) {
+    // A task absent from the roster is ready too: it has no events to replay.
+    for (const taskId of this.options.tasks.liveIdsOn(deviceId)) {
+      const placed = this.load(taskId, deviceId);
+      if (!this.ready(deviceId, taskId)) {
         behind = true;
         continue;
       }
       if (placed.released) continue;
       placed.released = true;
-      ready.push(record.id);
+      ready.push(taskId);
     }
     const device = this.device(deviceId);
     if (!behind && device.saidGone) {

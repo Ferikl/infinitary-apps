@@ -247,14 +247,19 @@ function SecretsPage() {
   useEffect(() => {
     if (linkReturns > 0) void refresh();
   }, [linkReturns, refresh]);
-  // Back in the window from Windows Settings, the words about a missing password come down once there is one.
+  // Back in the window from Windows Settings, the words about a missing password come down once there is one;
+  // back from unlocking the store elsewhere, such as GNOME Keyring after an automatic login, its secrets come back.
   const noPassword = view?.noPassword === true;
+  const unopened =
+    view?.availability === "locked" ||
+    view?.availability === "lost" ||
+    view?.availability === "unavailable";
   useEffect(() => {
-    if (!noPassword) return;
+    if (!noPassword && !unopened) return;
     const back = () => void refresh();
     window.addEventListener("focus", back);
     return () => window.removeEventListener("focus", back);
-  }, [noPassword, refresh]);
+  }, [noPassword, unopened, refresh]);
   const act: Act = async (input) => {
     setActError(null);
     setPairedCopyMessage(null);
@@ -887,13 +892,13 @@ function SecretRow({
           <span>
             {kept.computer
               ? m.settingsSecretsAllowedForTaskRowOn({
-                  program: kept.program,
                   task: kept.task,
                   computer: kept.computer,
+                  secrets: formatList(kept.secrets.map((ref) => secretName(view.entries, ref))),
                 })
               : m.settingsSecretsAllowedForTaskRow({
-                  program: kept.program,
                   task: kept.task,
+                  secrets: formatList(kept.secrets.map((ref) => secretName(view.entries, ref))),
                 })}
           </span>
           <Button
@@ -985,8 +990,7 @@ function OwnSecret({
 
 /**
  * A secret's crew use (docs/secrets.md, "Always allowed"): Asks you, or Always
- * allowed with no card. Turning it on confirms you in the first mate's
- * computer's own window; turning it off asks on this row first and then
+ * allowed with no card. Turning it on confirms you in the approving window; turning it off asks on this row first and then
  * confirms, as Remove does.
  */
 function CrewUse({ entry, asking }: { entry: Entry; asking: Asking }) {
@@ -1001,7 +1005,9 @@ function CrewUse({ entry, asking }: { entry: Entry; asking: Asking }) {
       : on
         ? removalRefusal(view, there)
         : there !== null
-          ? m.settingsSecretsAlwaysOnlyThere({ mac: there })
+          ? view.signedSettingsHere
+            ? undefined
+            : m.settingsSecretsAlwaysOnlyThere({ mac: there })
           : (view.allows ?? "here") === "here"
             ? undefined
             : SECRETS_CREW_OFF_WORDS.note;
@@ -1320,11 +1326,12 @@ function Decisions({ rules, at, asking }: { rules: readonly Rule[]; at: string; 
 
 /**
  * Why Add secret's crew-use choice cannot set Always allowed, or undefined
- * when it can: only the first mate's computer's own window confirms you.
+ * when it can confirm the change locally or sign the new key’s setting.
  */
 function alwaysAddRefusal(view: SecretsView, there: string | null): string | undefined {
   if (view.alwaysOff) return m.settingsSecretsAlwaysPolicyOff();
-  if (there !== null) return m.settingsSecretsAlwaysOnlyThere({ mac: there });
+  if (there !== null)
+    return view.signedSettingsHere ? undefined : m.settingsSecretsAlwaysOnlyThere({ mac: there });
   return (view.allows ?? "here") === "here" ? undefined : SECRETS_CREW_OFF_WORDS.note;
 }
 

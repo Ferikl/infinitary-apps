@@ -30,6 +30,7 @@ import {
   onStage,
   type PastCard,
 } from "@shared/cards";
+import { said } from "@shared/i18n/said";
 import { unknownCloseCardRefusal } from "@shared/refusalList";
 import { SPENT_START_CARD_PREFIX } from "@shared/spentStartAnswer";
 import { shortTaskTitle } from "@shared/taskTitle";
@@ -38,7 +39,12 @@ import { unstepped } from "../freeze/passSteps";
 import { decidedCardWidth } from "../pi/cardWidth";
 import type { WritingModel } from "../session/session";
 import type { EmittedCardInput } from "../session/tools";
-import type { CardResolution, DuplicateResult } from "../storage/cardStore";
+import type {
+  CardResolution,
+  CardSearchRow,
+  CardStore,
+  DuplicateResult,
+} from "../storage/cardStore";
 import type { SeenMergeAct } from "../storage/taskRecords";
 import { cardAskedOf } from "../tasks/taskOrigin";
 import { CardEmits, cardEmitter, FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
@@ -340,6 +346,11 @@ export class CardService {
   /** A card's row, open or resolved. */
   stored(id: string): Card | undefined {
     return this.host.cardStore.get(id);
+  }
+
+  /** Cards open or closed found by words in their title or task's title (`CardStore.searchByWords`). */
+  search(...args: Parameters<CardStore["searchByWords"]>): CardSearchRow[] {
+    return this.host.cardStore.searchByWords(...args);
   }
 
   /** The action that resolved a card, while it stays resolved (`CardStore.chosenAction`). */
@@ -1454,7 +1465,7 @@ export class CardService {
       status: "dropped",
       reason: "superseded",
       actor: "host",
-      text: "its card is gone",
+      said: said("recordClosedCardGone"),
       feed: false,
     });
   }

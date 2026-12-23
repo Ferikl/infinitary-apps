@@ -23,6 +23,7 @@ import type { BrokeredUse, SecretBroker } from "./brokers";
 import { type MoveSeal, type StandbyFiles, takeoverStart } from "./carriedApprovers";
 import { type CustodyRefusal, canonical, RootKeys, type SecretCustody, sha256 } from "./custody";
 import { type HistoryItem, type JournalEntry, UseJournal } from "./journal";
+import type { DecisionEntries } from "./keptDecisions";
 import { ReadAccess, type ReadPermission, SHORT_READ_SECONDS, SHORT_READ_USES } from "./readAccess";
 import {
   copiedSlots,
@@ -70,6 +71,7 @@ import {
   validInjection,
 } from "./requests";
 import { SecretCopies } from "./secretCopies";
+import { checkSignedUses } from "./signedUses";
 import { type TaskUse, type TaskUseSecret, TaskUses } from "./taskUses";
 import {
   type PreparedSecret,
@@ -408,9 +410,9 @@ export class ProtectedSecrets implements SecretsBackend {
         capture,
         inPlace,
       ).catch(() => undefined);
-    // A task holding an allowance for these secrets runs in place when the
-    // allowance covers the program; otherwise the run is prepared again as an
-    // exact run, from private copies.
+    // A task whose allowance names these secrets runs in place when it covers
+    // their records and no saved decision meets the run; otherwise the run is
+    // prepared again as an exact run, from private copies.
     const holds =
       !capture &&
       !!asker &&
@@ -461,8 +463,10 @@ export class ProtectedSecrets implements SecretsBackend {
   /**
    * The task allowance that covers this run (docs/secrets.md, "Allow for this
    * task"): the asking task's, on the computer the program runs on (absent
-   * for this one), for the program that runs and these exact secrets, and
-   * only where no saved decision covers the run, so Never and Ask still win.
+   * for this one), naming every secret the run names at its exact record,
+   * whatever program runs, and only where no saved decision covers the run,
+   * so Never and Ask still win. The run's own program stays bound by its
+   * recipient's facts, checked again right before it starts.
    */
   private allowanceFor(
     ready: Ready,
@@ -478,11 +482,9 @@ export class ProtectedSecrets implements SecretsBackend {
       recipient.operations,
     );
     if (saved.effect !== "ask" || saved.matched.length > 0) return undefined;
-    const program = recipient.facts.interpreter ?? recipient.facts.executable;
     return this.taskUses.find(
       asker.task,
       computer,
-      { path: program.path, sha256: program.sha256 },
       entries.map(({ ref, version, revision }) => ({ ref, version, revision })),
     );
   }
@@ -691,7 +693,7 @@ export class ProtectedSecrets implements SecretsBackend {
     // the saved decisions that meet this run, evaluated again here, so another
     // secret's write or a rule for another run leaves it waiting. A restore or
     // start-over retires this owner. A run under a task allowance stops if that
-    // allowance ended before it started.
+    // allowance ended, or no longer names one of its secrets, before it started.
     const decided = canonical(saved);
     const writes = () => refs.map((ref) => this.secretWrites.get(ref) ?? 0).join();
     const written = writes();
@@ -701,7 +703,7 @@ export class ProtectedSecrets implements SecretsBackend {
       this.ready === ready &&
       writes() === written &&
       canonical(this.evaluate(ready, refs, recipient.operations)) === decided &&
-      (!covered || this.taskUses.has(covered.id));
+      (!covered || this.taskUses.stillCovers(covered.id, versions));
     // The run that starts: the card's, or the same run bound again in place
     // once its task's allowance was granted on that card.
     let running = recipient;
@@ -865,23 +867,29 @@ export class ProtectedSecrets implements SecretsBackend {
     const epoch = this.readEpoch;
     let device: string | undefined;
     const broker = this.brokered.get(request);
-    const shortRead =
+    const localRead =
       broker?.description.shortReadEligible === true &&
       ready.local.consume(proof, `short-read:${request}`, this.shortReadDigest(digest));
     const script = this.described.get(request);
-    const eligible = !shortRead && script?.forTask !== undefined;
+    const eligible = !localRead && script?.forTask !== undefined;
     const localTask = eligible
       ? ready.local.consume(proof, `task-use:${request}`, this.taskUseDigest(request, digest))
       : false;
-    const local = shortRead || localTask || ready.local.consume(proof, `use:${request}`, digest);
+    const local = localRead || localTask || ready.local.consume(proof, `use:${request}`, digest);
     // A device's signed task yes is the same grant as this computer's own
     // (INF-10968's plan, part 3): only for a use the owner marked eligible.
     let forTask = localTask;
+    const remoteRead = broker?.description.shortReadEligible
+      ? ready.remote.spendKind(proof, request, digest, "short")
+      : undefined;
+    const shortRead = localRead || remoteRead !== undefined;
     if (!local) {
       const authority = ready.authority.authority;
       const deviceTask = eligible ? ready.remote.spendTask(proof, request, digest) : undefined;
       forTask = deviceTask !== undefined;
       device =
+        remoteRead ??
+        ready.remote.spendKind(proof, request, digest, "always") ??
         deviceTask ??
         ready.remote.spend(proof, request, digest) ??
         ready.remote.consume(proof, {
@@ -922,7 +930,7 @@ export class ProtectedSecrets implements SecretsBackend {
         task: script.forTask,
         // A run on a computer that runs work is allowed there only.
         ...(script.computer ? { computer: { ...script.computer } } : {}),
-        program: { path: program.path, sha256: program.sha256 },
+        program: program.path,
         secrets: records,
       });
       // The captain's choice on INF-7917's plan: the run on the card starts
@@ -1164,24 +1172,33 @@ export class ProtectedSecrets implements SecretsBackend {
    * kept challenges; a device removed or set up again since it read them
    * signs nothing that passes.
    */
-  confirmRemoteUses(
+  async confirmRemoteUses(
     decision: RowsDecision,
     uses: readonly { request: string; digest: string }[],
-  ): object[] | undefined {
+    computer?: string,
+  ) {
     const ready = this.ready;
-    if (!ready || uses.some(({ request }) => !this.described.has(request))) return undefined;
-    // A task yes spends nothing unless every use may be allowed for its task, as `confirmUses`.
-    if (
-      decision.kind === "task" &&
-      uses.some(({ request }) => this.described.get(request)?.forTask === undefined)
-    )
-      return undefined;
-    const authority = ready.authority.authority;
-    return ready.remote.consumeRows(decision, {
-      home: authority.home,
-      uses,
-      devices: authority.devices,
-    })?.proofs;
+    if (!ready) return undefined;
+    const keys = decision.kind === "always" ? await this.metadata() : [];
+    if (this.ready !== ready) return undefined;
+    const checked = checkSignedUses(this, ready.remote, decision, uses, keys, computer);
+    if (!checked) return undefined;
+    const { proofs, refs, authority } = checked;
+    if (decision.kind !== "always" || !computer) return { proofs, refs };
+    // Bind the setting to the signed uses before starting any program. A concurrent
+    // authority write, including removing this device, invalidates the whole save.
+    const next = ready.authority.allowKeys(refs, computer, keys);
+    const epoch = this.materialEpoch;
+    const save = () =>
+      this.writeAuthority(
+        next,
+        (current) =>
+          current === ready &&
+          this.standing() &&
+          this.authorizationCurrent(epoch, authority.revision) &&
+          ready.remote.launchedAlways(proofs),
+      );
+    return { proofs, refs, save };
   }
 
   /** The nonce an enrolled device signs with its decision on this use. */
@@ -1219,6 +1236,30 @@ export class ProtectedSecrets implements SecretsBackend {
     reason: string,
   ): Promise<LocalProof | undefined> {
     return this.ready?.local.confirm("authority", digest, expires, reason);
+  }
+
+  proposeAuthorityAddition(
+    ref: string,
+    paired: string,
+    expires: number,
+    permitted: () => boolean,
+    entries: DecisionEntries,
+  ) {
+    const addition = this.ready?.authority.addition(ref, paired, expires, this.now, entries);
+    if (!addition) return undefined;
+    const epoch = this.materialEpoch;
+    return {
+      challenge: addition.challenge,
+      save: async (proof: RemoteDecision | undefined) =>
+        (await this.writeAuthority(
+          addition.authority,
+          () =>
+            permitted() &&
+            this.standing() &&
+            epoch === this.materialEpoch &&
+            addition.consume(proof),
+        )) === "stored",
+    };
   }
 
   proposeAuthorityRemoval(next: AuthorityChange, paired: string, expires: number) {
@@ -1331,7 +1372,11 @@ export class ProtectedSecrets implements SecretsBackend {
       const leavesCopies = copies.some((slot) => slot === "script" || slot === "files");
       return {
         decision,
-        ...(bySetting ? { allowedBy: "setting" as const } : {}),
+        ...(bySetting
+          ? { allowedBy: "setting" as const }
+          : covered
+            ? { allowedBy: "task" as const }
+            : {}),
         program: facts.executable.path,
         ...(facts.interpreter ? { interpreter: facts.interpreter.path } : {}),
         files: facts.inputs.map((file) => file.path),
@@ -1396,7 +1441,7 @@ export class ProtectedSecrets implements SecretsBackend {
       computer.inPlace &&
       this.allowanceFor(ready, asker, entries, { facts, operations }, computer.id)
     )
-      return { decision: "allow", inPlace: true };
+      return { decision: "allow", inPlace: true, allowedBy: "task" };
     // The card offers Allow for this task as `offerUse` decides it.
     return decision === "ask" && evaluated.matched.length === 0 && asker && computer.inPlace
       ? { decision, firstInPlace: true }
@@ -1462,7 +1507,7 @@ export class ProtectedSecrets implements SecretsBackend {
       this.materialEpoch += 1;
       this.secretWrites.set(ref, (this.secretWrites.get(ref) ?? 0) + 1);
       this.endReadAccess();
-      // Only the allowances naming this secret end; another secret's write, such as a sign-in renewing its token, leaves them.
+      // Only this secret leaves the allowances naming it; another secret's write, such as a sign-in renewing its token, leaves them.
       this.taskUses.end({ ref });
       return this.ready?.vault.put(ref, label, value, options);
     });

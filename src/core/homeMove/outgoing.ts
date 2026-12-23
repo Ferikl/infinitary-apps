@@ -181,7 +181,7 @@ export type OutgoingHost = {
   projects: () => { id: string; path: string }[];
   /** This home's subscriptions, by provider, and the hosts where projects live it is signed in to. */
   providers: () => { id: string; name: string }[];
-  forges: () => { host: string; name: string }[];
+  forges: () => { host: string; name: string; user?: string }[];
   signInsThere?: (deviceId: string) => Promise<Record<"providers" | "forges", string[]> | null>;
   /** The provider of the model the first mate runs on, or null while it has not chosen one. */
   firstMateProvider?: () => string | null;
@@ -1236,7 +1236,7 @@ export class OutgoingHomeMove {
     projects: { id: string; path: string; remotes: MovedProject["remotes"] }[];
     signIns: {
       providers: { id: string; name: string }[];
-      forges: { host: string; name: string }[];
+      forges: { host: string; name: string; user?: string }[];
     };
     homeNumber: number;
   }> {
@@ -1281,10 +1281,14 @@ export class OutgoingHomeMove {
       if (bundled)
         await git(project.path, ["bundle", "create", file, "--all"], { timeoutMs: 30 * 60_000 });
       if (bundled) await this.record.sendOrTake(running, path, file);
+      const format = bundled
+        ? undefined
+        : await git(project.path, ["rev-parse", "--show-object-format"]);
       projects.push({
         id: project.id,
         path: project.path,
         ...(bundled ? { bundle: path } : {}),
+        ...(format === "sha1" || format === "sha256" ? { objectFormat: format } : {}),
         remotes,
       });
     }

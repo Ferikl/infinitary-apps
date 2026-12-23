@@ -852,6 +852,7 @@ cardConsentUsesActions	count,integration,names	count
 cardConsentUsesEvents	count,integration,names	count
 cardConsentUsesLine	integration,names	
 cardConsentUsesWhy	why	
+cardContributionUncredited	count	count
 cardCreditsKeepWaiting		
 cardCrewRefusedHeld		
 cardCrewRefusedKeep		
@@ -2164,6 +2165,7 @@ feedCaptainImage
 feedCaptainSaid	preview	
 feedCaptainSet	text	
 feedCaptainSetInPanel	panel,text	
+feedCardView	computer,view,who	
 feedCareQuick		
 feedCareReviewed		
 feedCareStandard		
@@ -2961,6 +2963,7 @@ mergeHeldEarlier
 mergeHeldOther		
 mergeHeldPushed		
 mergeHeldUnpushed		
+mergeLocalConflict	branch,files	
 mergeReadingAllLow		
 mergeReadingAskAnyHigh		
 mergeReadingAskHigh	dimension	
@@ -3247,6 +3250,7 @@ panelChangeAutomationEdit
 panelChangeAutomationPauseAll		
 panelChangeAutomationState		
 panelChangeCardSize		
+panelChangeCardView		
 panelChangeCopyStop		
 panelChangeCostLimit		
 panelChangeCrewGrouping		
@@ -3496,6 +3500,7 @@ phoneCardWebTooLarge
 phoneCardsAddPhotos		
 phoneCardsAnswerRequiredFirst		
 phoneCardsApprovalAsks	confirmation	
+phoneCardsApprovalComputer		
 phoneCardsApprovalOnDevices	computer,devices	
 phoneCardsApprovalStillWaiting	computer	
 phoneCardsApprovalTurnOn	computer	
@@ -4397,6 +4402,7 @@ projectSummaryWorking	count	count
 projectsAddressDiffers		
 projectsAddressKept		
 projectsContributionBuildLocally	count,project	count
+projectsForgeAccountUpdate	name	
 projectsHost		
 projectsMoveAfterNew	key	
 projectsMoveAfterRevive	key	
@@ -4455,6 +4461,45 @@ projectsTagCount	count	count
 projectsTagTitle	projects	
 projectsWorkingBranchMissing	branch	
 projectsWorkingBranchUpdate	branch,name	
+recordAbout	happened,subject	
+recordAboutAnswered		
+recordAboutBlocker	key	
+recordAboutBuiltOn	key	
+recordAboutCarriedOn	key	
+recordAboutClosed		
+recordAboutCouldNotMerge		
+recordAboutDiscarded		
+recordAboutDropped		
+recordAboutDroppedFor	key	
+recordAboutDroppedWhy	why	
+recordAboutFailed		
+recordAboutFiled		
+recordAboutFiledFrom	key	
+recordAboutFinished		
+recordAboutFollowUp	key	
+recordAboutMerged		
+recordAboutMergedBranch	change	
+recordAboutMergedPullRequest	change	
+recordAboutNoLongerFiledFrom	key	
+recordAboutNoLongerRelated	key	
+recordAboutNoLongerReplaces	key	
+recordAboutNoLongerWaits	key	
+recordAboutOpenedPull		
+recordAboutOpenedPullRequest	change	
+recordAboutOrigin	key	
+recordAboutParent	key	
+recordAboutPart	key	
+recordAboutPushedBranch	change	
+recordAboutRelated	key	
+recordAboutRelatedTask	key	
+recordAboutReleased		
+recordAboutReplaced	key	
+recordAboutReplacement	key	
+recordAboutReplaces	key	
+recordAboutStarted		
+recordAboutVia	key,via	
+recordAboutWaiter	key	
+recordAboutWaits	key	
 recordAgeDays	count	count
 recordAgeHours	count	count
 recordAgeJustNow		
@@ -4463,6 +4508,7 @@ recordAgeShortDays	days
 recordAgeShortHours	hours	
 recordAgeShortMinutes	minutes	
 recordAgeShortNow		
+recordCancelRequested		
 recordCardClosed		
 recordCardDecision		
 recordCardNote		
@@ -4471,7 +4517,54 @@ recordCardPutAside
 recordCareCareful		
 recordCareDefault		
 recordCareQuick		
+recordChecksFailed		
+recordChecksFailedOnBranch	change	
+recordChecksFailedOnBranchRound	change,round	
+recordChecksFailedOnPullRequest	change	
+recordChecksFailedOnPullRequestRound	change,round	
+recordChecksFailedRound	round	
+recordChecksMergedOutside		
+recordChecksMergedOutsideNamed	change	
+recordChecksPassed		
+recordChecksPassedOnBranch	change	
+recordChecksPassedOnPullRequest	change	
+recordChecksRead	tally	
+recordChecksReadOnBranch	change,tally	
+recordChecksReadOnPullRequest	change,tally	
+recordChecksRunning		
+recordChecksRunningOnBranch	change	
+recordChecksRunningOnPullRequest	change	
+recordClosedAllFinished		
+recordClosedAnswered		
 recordClosedBeforeStart		
+recordClosedBuilderClosed		
+recordClosedCancelled		
+recordClosedCardGone		
+recordClosedChose	label	
+recordClosedDiscarded		
+recordClosedDroppedWhy	why	
+recordClosedFailed	error	
+recordClosedFailedUnknown		
+recordClosedFinished		
+recordClosedFinishedWith	words	
+recordClosedLanded		
+recordClosedLandedFastForward		
+recordClosedLandedMerge		
+recordClosedLandedPr		
+recordClosedMerged		
+recordClosedNoLongerWanted		
+recordClosedNoneWentAhead		
+recordClosedParentClosed	title	
+recordClosedParentDropped	key,title	
+recordClosedProgramDropped		
+recordClosedProgramEnded		
+recordClosedProgramRead		
+recordClosedReleased		
+recordClosedScriptFinished		
+recordClosedScriptStopped	error	
+recordClosedSettled		
+recordClosedSuperseded		
+recordClosedWithdrawn		
 recordComparedComputers		
 recordContinue		
 recordCreated	title	
@@ -4528,12 +4621,18 @@ recordHandoffSized	handoff,head,lines
 recordHelperAskFirstMate		
 recordHelperClosed		
 recordHelperLocalCare		
+recordHitProblem	error	
+recordInterruptRequested		
 recordKnowledgeUsedNote		
 recordLabelKnowledgeUsed		
 recordLabelLiveValidation		
 recordLabelMore		
 recordLandsCare	care	
 recordLandsMerged		
+recordLinkedFollowUp	key,title	
+recordLinkedRelated	key,title	
+recordLinkedReplaces	key,title	
+recordLinkedWaitsFor	key,title	
 recordMergedPullRequest	change	
 recordMergingAsksFirst		
 recordMergingOnItsOwn		
@@ -4625,6 +4724,16 @@ recordStartedCrewmate
 recordStartedCrewmateOn	model	
 recordStartedOn	model,who	
 recordStarting		
+recordStatusCardWaitLifted	event	
+recordStatusDirectionSaving		
+recordStatusHeld	reason	
+recordStatusHoldLifted		
+recordStatusOpenAgainFiled	part	
+recordStatusOpenAgainOpen		
+recordStatusProgramStarted		
+recordStatusStartWaitLifted	event	
+recordStatusStartedOnRequest		
+recordStatusStarting		
 recordSwitchKeep	running	
 recordSwitchNow		
 recordSwitchRunning	to	
@@ -4636,6 +4745,10 @@ recordToldCrewmate	words
 recordToldCrewmateSomething		
 recordTryAgain		
 recordUndated	summary	
+recordUnlinkedBlockedBy	title	
+recordUnlinkedDiscoveredFrom	title	
+recordUnlinkedRelated	title	
+recordUnlinkedReplacing	title	
 recordUnreadable		
 recordUseConcept		
 recordUseCurrentRevision	revision	
@@ -4817,10 +4930,10 @@ secretsApprovalRuns
 secretsApprovalSecret		
 secretsApprovalSecrets		
 secretsApprovalSends		
-secretsApprovalTaskMany	program	
-secretsApprovalTaskManyOn	computer,program	
-secretsApprovalTaskOne	program	
-secretsApprovalTaskOneOn	computer,program	
+secretsApprovalTaskMany		
+secretsApprovalTaskManyOn	computer	
+secretsApprovalTaskOne		
+secretsApprovalTaskOneOn	computer	
 secretsApprovalTitleApp	secrets	
 secretsApprovalTitleProgram	program,secrets	
 secretsApprovalTitleProgramOne	name,program	
@@ -4893,8 +5006,10 @@ secretsHistoryExportTitle
 secretsKeyOpenTitle		
 secretsKeySaveMessage		
 secretsKeySaveTitle		
+secretsMacConfirmAlways	count,home	
 secretsMacConfirmBring	home	
 secretsMacConfirmRows	count,home	count
+secretsMacConfirmShort	home,minutes,uses	
 secretsMacConfirmTask	count,home	count
 secretsMacHomeCannotConfirm	devices,home	
 secretsMacSaveOnHomeTask	home	
@@ -4932,9 +5047,11 @@ secretsRowsTitle	count	count
 secretsWindowAdded	computer,secret	
 secretsWindowApprover	computer,device	
 secretsWindowCancelled	computer,secret	
+secretsWindowDecision	computer,decision	
 secretsWindowEnded	computer,secret	
 secretsWindowForgot	computer,secret	
 secretsWindowHistory	computer	
+secretsWindowNamedDecision	computer,decision,secret	
 secretsWindowReplaced	computer,secret	
 sentFilePasted		
 sentPictureGone		
@@ -4942,6 +5059,9 @@ sentPictureUnnamed
 sentPicturesViewerTitle		
 settingsAccountsCount	count	count
 settingsAccountsWaiting	accounts,count	count
+settingsAddProjectAccount		
+settingsAddProjectAccountAutomatic		
+settingsAddProjectAccountCheckFailed	host	
 settingsAddProjectAdd		
 settingsAddProjectAddFolder		
 settingsAddProjectAdded	name	
@@ -4950,6 +5070,7 @@ settingsAddProjectAddedLeftFolder	name
 settingsAddProjectAddedMark		
 settingsAddProjectAdding		
 settingsAddProjectAlreadyAdded	name	
+settingsAddProjectChooseAccount	accounts	
 settingsAddProjectClose		
 settingsAddProjectFind		
 settingsAddProjectFirstmate		
@@ -4963,6 +5084,7 @@ settingsAddProjectLimitedAccounts
 settingsAddProjectName		
 settingsAddProjectNew		
 settingsAddProjectNewProject	folder,place	
+settingsAddProjectNoAccountOpens	host	
 settingsAddProjectNotAllListed	host	
 settingsAddProjectOrPasteLink	host	
 settingsAddProjectOtherHost		
@@ -4989,6 +5111,8 @@ settingsAppearanceCardSize
 settingsAppearanceCardSizeDescription		
 settingsAppearanceCardUsual		
 settingsAppearanceCardWide		
+settingsAppearanceCardsList		
+settingsAppearanceCardsStack		
 settingsAppearanceCrewGroupedByComputer		
 settingsAppearanceCrewGroupedByProject		
 settingsAppearanceCrewGrouping		
@@ -5829,6 +5953,8 @@ settingsFontOwn	font
 settingsFontReading		
 settingsFontReadingDescription		
 settingsFontSameAsApp		
+settingsForgeAccountSignInAgain	host	
+settingsForgeAccountUnconfirmed	host	
 settingsForgeBrowserGitlabAdd		
 settingsForgeBrowserGitlabApplicationId		
 settingsForgeBrowserGitlabConfidential		
@@ -5858,6 +5984,7 @@ settingsForgeCommitUnreadable
 settingsForgeCommitsAs		
 settingsForgeConnecting		
 settingsForgeDeviceRole		
+settingsForgeGithubCliTooOld	version	
 settingsForgeKeyDataCenterScopes		
 settingsForgeKeyNotDataCenter	host	
 settingsForgeMakeKey	host	
@@ -6060,6 +6187,8 @@ settingsImageGenerationGrokWhere
 settingsImageGenerationHeading		
 settingsImageGenerationIntro		
 settingsImageGenerationSaveFailed		
+settingsIntegrationsAccountProjects	account,projects	
+settingsIntegrationsAccountRemoval	account	
 settingsIntegrationsActionCount	count	count
 settingsIntegrationsActionsLabel	name	
 settingsIntegrationsAs	account	
@@ -6098,7 +6227,10 @@ settingsIntegrationsGroupSends
 settingsIntegrationsHomeLine	count,hosts	count
 settingsIntegrationsHomeLineNone		
 settingsIntegrationsIntro		
+settingsIntegrationsKeepAccount		
+settingsIntegrationsLeaveProjectsWaiting		
 settingsIntegrationsMcpAdd		
+settingsIntegrationsMoveProjects	account	
 settingsIntegrationsPauseDetail		
 settingsIntegrationsPaused		
 settingsIntegrationsPlace		
@@ -6724,6 +6856,9 @@ settingsProjectsFolderLine
 settingsProjectsFolderPickerFailed		
 settingsProjectsFolderSave		
 settingsProjectsFolderUseDefault		
+settingsProjectsForgeAccount		
+settingsProjectsForgeAccountDescription		
+settingsProjectsForgeAccountSignedOut		
 settingsProjectsGroupNameDescription	key	
 settingsProjectsIntegrations		
 settingsProjectsIntegrationsDescription		
@@ -6954,8 +7089,8 @@ settingsSecretsAddedWithProgram
 settingsSecretsAllowedBySetting		
 settingsSecretsAllowedForItsTask		
 settingsSecretsAllowedForItsTaskOn	computer	
-settingsSecretsAllowedForTaskRow	program,task	
-settingsSecretsAllowedForTaskRowOn	computer,program,task	
+settingsSecretsAllowedForTaskRow	secrets,task	
+settingsSecretsAllowedForTaskRowOn	computer,secrets,task	
 settingsSecretsAlwaysConfirm	name	
 settingsSecretsAlwaysLabel		
 settingsSecretsAlwaysNote		
@@ -7207,6 +7342,8 @@ settingsSubscriptionsClaudeFirstRun	here
 settingsSubscriptionsClaudeOwnLogin		
 settingsSubscriptionsClaudeSignIn	here	
 settingsSubscriptionsClaudeTerminalLogin		
+settingsSubscriptionsComputerMarked	computer,why	
+settingsSubscriptionsComputers		
 settingsSubscriptionsConnecting		
 settingsSubscriptionsCreditsClaudeAvailable		
 settingsSubscriptionsCreditsClaudeAvailableUsed	percent	
@@ -8016,8 +8153,39 @@ taskBrowserStoppedGone
 taskBrowserStoppedIdle		
 taskBrowserStoppedQuit		
 taskBrowserStoppedTaskClosed		
+taskChecksAllowedToFail		
+taskChecksAllowedToFailCount	count	count
+taskChecksCancelled		
+taskChecksCancelledCount	count	count
+taskChecksDidNotStart		
+taskChecksDidNotStartCount	count	count
+taskChecksError		
+taskChecksErrorCount	count	count
+taskChecksFailed		
+taskChecksFailedCount	count	count
+taskChecksIncomplete		
+taskChecksNeedsDecision		
+taskChecksNeedsDecisionCount	count	count
+taskChecksNeutral		
+taskChecksNeutralCount	count	count
+taskChecksNone		
+taskChecksNoneReported		
+taskChecksOutOfDate		
+taskChecksOutOfDateCount	count	count
+taskChecksPassed		
+taskChecksPassedCount	count	count
 taskChecksRequiredNotReported		
+taskChecksRequiredNotReportedCount	count	count
+taskChecksRunning		
+taskChecksRunningCount	count	count
+taskChecksSkipped		
+taskChecksSkippedCount	count	count
+taskChecksTimedOut		
+taskChecksTimedOutCount	count	count
+taskChecksUnreadable	problem	
 taskChecksWaitingForBatch		
+taskChecksWaitingToStart		
+taskChecksWaitingToStartCount	count	count
 taskFilesListen		
 taskFilesNone		
 taskFilesOpenPicture	alt	

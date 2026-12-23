@@ -21,7 +21,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | administrative template (Windows) | 管理用テンプレート | Windows's own Japanese name in the Group Policy editor. |
 | agent plugins | エージェントプラグイン | Only the plugins turned on in the person's coding agent; a panel stays パネル. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI エージェント | Plain loanword, with a half-width space after AI. |
-| Allow for this task (secrets approval button) | このタスクで許可 | Lets the same program use the secret again within one task. |
+| Allow for this task (secrets approval button) | このタスクで許可 | Lets any program in one task use the secret until the task closes. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | 利用枠リーダー | The row's menu item and its tag's short form follow it. |
 | allowance reading (one measurement of an allowance) | 読み取り | 「読み取りなし」 when no allowance was read. |
 | Always allow (secrets approval button) | 常に許可 | Sets the secrets its run names to Always allowed. |
@@ -55,6 +55,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | check (of a finding) | 検証 | 「検証済み」「再検証が必要」; チェック stays for a pull request's checks. |
 | clipboard | クリップボード | Where Copy value puts a secret's value. |
 | clone | クローン | 「クローン済み」, never コピー. |
+| code host (where a project's repositories live, such as GitHub) | コードのホスト | Matches プロジェクトのホスト. |
 | collector (an organization's OpenTelemetry collector) | コレクター | Long-vowel mark; "OpenTelemetry Collector" stays as written when it names the product. |
 | command (run in Terminal) | コマンド | Run in 「ターミナル」, macOS's own Japanese name for Terminal. |
 | command search | コマンド検索 | Plain compound. |

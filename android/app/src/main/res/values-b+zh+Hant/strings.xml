@@ -952,6 +952,9 @@
     </plurals>
     <string name="cardConsentUsesLine">使用 %1$s：%2$s</string>
     <string name="cardConsentUsesWhy">原因，用它自己的話說：「%1$s」</string>
+    <plurals name="cardContributionUncredited">
+        <item quantity="other">%1$s 個提交未計入任何人名下：其作者或提交者地址不屬於任何人</item>
+    </plurals>
     <string name="cardCreditsKeepWaiting">繼續等待</string>
     <string name="cardCrewRefusedHeld">在你恢復之前，這個帳戶不會開始新的乘組工作，已在其上的乘組工作也會等待。暫停或移除帳戶仍在設定中進行。</string>
     <string name="cardCrewRefusedKeep">繼續保留</string>
@@ -2344,6 +2347,7 @@
     <string name="feedCaptainSaid">船長：%1$s</string>
     <string name="feedCaptainSet">船長 · %1$s</string>
     <string name="feedCaptainSetInPanel">船長，在 %1$s 面板中 · %2$s</string>
+    <string name="feedCardView">%3$s%1$s · %2$s</string>
     <string name="feedCareQuick">快速</string>
     <string name="feedCareReviewed">謹慎</string>
     <string name="feedCareStandard">預設</string>
@@ -3195,6 +3199,7 @@
     <string name="mergeHeldOther">這張卡片出現後，另一個 pull request 成了這個任務目前的變更。卡片顯示它之後，合併按鈕會回來。</string>
     <string name="mergeHeldPushed">這張卡片出現後，又推送了一個較新的版本。卡片顯示新版本後，合併按鈕會回來。</string>
     <string name="mergeHeldUnpushed">這個任務的分支有尚未推送的較新提交。船員推送它們並重新顯示這張卡片後，合併按鈕會回來。</string>
+    <string name="mergeLocalConflict">無法合併：與 %1$s 中較新的工作有衝突（%2$s）。船員正在更新這項變更。</string>
     <string name="mergeReadingAllLow">指示僅在每項風險都為低時合併變更。</string>
     <string name="mergeReadingAskAnyHigh">根據指示，任何風險為高的變更由你決定。</string>
     <string name="mergeReadingAskHigh">根據指示，%1$s 為高的變更由你決定。</string>
@@ -3505,6 +3510,7 @@
     <string name="panelChangeAutomationPauseAll">暫停所有自動化</string>
     <string name="panelChangeAutomationState">暫停或恢復自動化</string>
     <string name="panelChangeCardSize">卡片大小</string>
+    <string name="panelChangeCardView">以卡片堆或清單顯示等待中的卡片</string>
     <string name="panelChangeCopyStop">停止在另一台電腦上保留副本</string>
     <string name="panelChangeCostLimit">任務何時在多花之前詢問</string>
     <string name="panelChangeCrewGrouping">船員動畫如何分組船員</string>
@@ -3762,6 +3768,7 @@
     <string name="phoneCardsAddPhotos">加入照片</string>
     <string name="phoneCardsAnswerRequiredFirst">請先回答每個必答問題。</string>
     <string name="phoneCardsApprovalAsks">在這裡每次按「允許」都會要求%1$s。</string>
+    <string name="phoneCardsApprovalComputer">請在已設定為可核准密鑰使用的 Mac 或 Windows 電腦上操作。</string>
     <string name="phoneCardsApprovalOnDevices">%1$s 無法確認是你本人，請在 %2$s 上允許這一次。</string>
     <string name="phoneCardsApprovalStillWaiting">%1$s 沒有接受這個決定。這次使用仍在等待中。</string>
     <string name="phoneCardsApprovalTurnOn">若要在這裡允許，請到「設定」開啟「核准使用機密」。你也可以在 %1$s 上允許。</string>
@@ -4727,6 +4734,7 @@
     <plurals name="projectsContributionBuildLocally">
         <item quantity="other">%2$s 中的 %1$s 個任務現在改為在本機建置，不建立 pull request。</item>
     </plurals>
+    <string name="projectsForgeAccountUpdate">必須先更新 %1$s，它才能處理在程式碼主機上使用多個帳號之一的專案。</string>
     <string name="projectsHost">專案的主機</string>
     <string name="projectsMoveAfterNew">單獨的專案（%1$s）</string>
     <string name="projectsMoveAfterRevive">重新成為單獨的專案（%1$s）</string>
@@ -4813,6 +4821,45 @@
     <string name="projectsTagTitle">僅在 %1$s 中顯示</string>
     <string name="projectsWorkingBranchMissing">%1$s 不是此專案所在位置的分支，因此無法從它開始工作。</string>
     <string name="projectsWorkingBranchUpdate">必須先更新 %2$s，新工作才能從 %1$s 開始。</string>
+    <string name="recordAbout">%2$s %1$s</string>
+    <string name="recordAboutAnswered">已得到回答。</string>
+    <string name="recordAboutBlocker">這項任務等待的 %1$s</string>
+    <string name="recordAboutBuiltOn">基於這項任務建置的 %1$s</string>
+    <string name="recordAboutCarriedOn">已關閉：由 %1$s 接續它的工作。</string>
+    <string name="recordAboutClosed">已關閉。</string>
+    <string name="recordAboutCouldNotMerge">未能合併。</string>
+    <string name="recordAboutDiscarded">已捨棄。</string>
+    <string name="recordAboutDropped">已放棄。</string>
+    <string name="recordAboutDroppedFor">已放棄：由 %1$s 取代。</string>
+    <string name="recordAboutDroppedWhy">已放棄：%1$s。</string>
+    <string name="recordAboutFailed">已失敗。</string>
+    <string name="recordAboutFiled">已建立。</string>
+    <string name="recordAboutFiledFrom">這項任務是在處理 %1$s 時建立的。</string>
+    <string name="recordAboutFinished">已完成。</string>
+    <string name="recordAboutFollowUp">由這項任務建立的 %1$s</string>
+    <string name="recordAboutMerged">已合併。</string>
+    <string name="recordAboutMergedBranch">已合併分支 %1$s。</string>
+    <string name="recordAboutMergedPullRequest">已合併 pull request %1$s。</string>
+    <string name="recordAboutNoLongerFiledFrom">這項任務不再記為源自 %1$s。</string>
+    <string name="recordAboutNoLongerRelated">%1$s 不再與這項任務相關。</string>
+    <string name="recordAboutNoLongerReplaces">%1$s 不再取代這項任務。</string>
+    <string name="recordAboutNoLongerWaits">%1$s 不再等待這項任務。</string>
+    <string name="recordAboutOpenedPull">已開啟一個 pull request。</string>
+    <string name="recordAboutOpenedPullRequest">已開啟 pull request %1$s。</string>
+    <string name="recordAboutOrigin">這項任務源自的 %1$s</string>
+    <string name="recordAboutParent">這項任務的上層任務 %1$s</string>
+    <string name="recordAboutPart">這項任務的其中一個部分 %1$s</string>
+    <string name="recordAboutPushedBranch">已推送分支 %1$s。</string>
+    <string name="recordAboutRelated">%1$s 與這項任務相關。</string>
+    <string name="recordAboutRelatedTask">與這項任務相關的 %1$s</string>
+    <string name="recordAboutReleased">已發布。</string>
+    <string name="recordAboutReplaced">被這項任務取代的 %1$s</string>
+    <string name="recordAboutReplacement">取代了這項任務的 %1$s</string>
+    <string name="recordAboutReplaces">%1$s 取代這項任務。</string>
+    <string name="recordAboutStarted">已開始。</string>
+    <string name="recordAboutVia">取代了 %2$s 的 %1$s</string>
+    <string name="recordAboutWaiter">等待這項任務的 %1$s</string>
+    <string name="recordAboutWaits">%1$s 在等待這項任務。</string>
     <plurals name="recordAgeDays">
         <item quantity="other">%1$s 天前</item>
     </plurals>
@@ -4827,6 +4874,7 @@
     <string name="recordAgeShortHours">%1$s 小時</string>
     <string name="recordAgeShortMinutes">%1$s 分鐘</string>
     <string name="recordAgeShortNow">現在</string>
+    <string name="recordCancelRequested">已要求取消</string>
     <string name="recordCardClosed">已關閉</string>
     <string name="recordCardDecision">決定</string>
     <string name="recordCardNote">筆記</string>
@@ -4835,7 +4883,54 @@
     <string name="recordCareCareful">謹慎</string>
     <string name="recordCareDefault">預設</string>
     <string name="recordCareQuick">快速</string>
+    <string name="recordChecksFailed">檢查未通過。</string>
+    <string name="recordChecksFailedOnBranch">分支 %1$s 的檢查未通過。</string>
+    <string name="recordChecksFailedOnBranchRound">分支 %1$s 的檢查未通過，已記錄第 %2$s 輪。</string>
+    <string name="recordChecksFailedOnPullRequest">pull request %1$s 的檢查未通過。</string>
+    <string name="recordChecksFailedOnPullRequestRound">pull request %1$s 的檢查未通過，已記錄第 %2$s 輪。</string>
+    <string name="recordChecksFailedRound">檢查未通過，已記錄第 %1$s 輪。</string>
+    <string name="recordChecksMergedOutside">pull request 已在 Infinitary 之外合併。</string>
+    <string name="recordChecksMergedOutsideNamed">pull request %1$s 已在 Infinitary 之外合併。</string>
+    <string name="recordChecksPassed">檢查已通過。</string>
+    <string name="recordChecksPassedOnBranch">分支 %1$s 的檢查已通過。</string>
+    <string name="recordChecksPassedOnPullRequest">pull request %1$s 的檢查已通過。</string>
+    <string name="recordChecksRead">檢查：%1$s。</string>
+    <string name="recordChecksReadOnBranch">分支 %1$s 的檢查：%2$s。</string>
+    <string name="recordChecksReadOnPullRequest">pull request %1$s 的檢查：%2$s。</string>
+    <string name="recordChecksRunning">檢查執行中。</string>
+    <string name="recordChecksRunningOnBranch">分支 %1$s 的檢查執行中。</string>
+    <string name="recordChecksRunningOnPullRequest">pull request %1$s 的檢查執行中。</string>
+    <string name="recordClosedAllFinished">底下的項目都已結束</string>
+    <string name="recordClosedAnswered">已回答</string>
     <string name="recordClosedBeforeStart">你在這項任務開始前關閉了它。</string>
+    <string name="recordClosedBuilderClosed">已無需繼續，它的建置者已關閉</string>
+    <string name="recordClosedCancelled">已取消</string>
+    <string name="recordClosedCardGone">它的卡片已不存在</string>
+    <string name="recordClosedChose">選了「%1$s」</string>
+    <string name="recordClosedDiscarded">已捨棄</string>
+    <string name="recordClosedDroppedWhy">已放棄，%1$s</string>
+    <string name="recordClosedFailed">失敗：%1$s</string>
+    <string name="recordClosedFailedUnknown">失敗：未知錯誤</string>
+    <string name="recordClosedFinished">已完成</string>
+    <string name="recordClosedFinishedWith">已完成：%1$s</string>
+    <string name="recordClosedLanded">已合併到主分支</string>
+    <string name="recordClosedLandedFastForward">已合併到主分支（快轉）</string>
+    <string name="recordClosedLandedMerge">已合併到主分支（合併提交）</string>
+    <string name="recordClosedLandedPr">已合併到主分支（pull request）</string>
+    <string name="recordClosedMerged">已合併</string>
+    <string name="recordClosedNoLongerWanted">已放棄，不再需要</string>
+    <string name="recordClosedNoneWentAhead">底下沒有任何項目繼續進行</string>
+    <string name="recordClosedParentClosed">已無需繼續，「%1$s」已關閉</string>
+    <string name="recordClosedParentDropped">已無需繼續，「%2$s」（%1$s）已放棄</string>
+    <string name="recordClosedProgramDropped">已無需繼續，它的程序已被放棄</string>
+    <string name="recordClosedProgramEnded">已無需繼續，它的程序沒等它就結束了</string>
+    <string name="recordClosedProgramRead">已回答，它的程序已讀取它的結果</string>
+    <string name="recordClosedReleased">已透過外部流程發布</string>
+    <string name="recordClosedScriptFinished">它的指令碼已執行完畢</string>
+    <string name="recordClosedScriptStopped">它的指令碼已停止：%1$s</string>
+    <string name="recordClosedSettled">已解決</string>
+    <string name="recordClosedSuperseded">已被取代</string>
+    <string name="recordClosedWithdrawn">已因過時而撤回</string>
     <string name="recordComparedComputers">開始時比較過的電腦</string>
     <string name="recordContinue">繼續</string>
     <string name="recordCreated">建立了任務「%1$s」</string>
@@ -4898,12 +4993,18 @@
     <string name="recordHelperAskFirstMate">想為這項任務更改這些設定，請告訴你的大副。</string>
     <string name="recordHelperClosed">這項任務已關閉。它的規則會保留為歷史紀錄。</string>
     <string name="recordHelperLocalCare">本機合併使用預設謹慎度；pull request 仍要求謹慎。</string>
+    <string name="recordHitProblem">遇到問題：%1$s</string>
+    <string name="recordInterruptRequested">已要求中斷</string>
     <string name="recordKnowledgeUsedNote">這項工作宣告所依據的知識，依它使用的修訂列出。開啟其中一項不會記錄為使用。</string>
     <string name="recordLabelKnowledgeUsed">用到的知識</string>
     <string name="recordLabelLiveValidation">實際驗證</string>
     <string name="recordLabelMore">更多</string>
     <string name="recordLandsCare">謹慎度：%1$s</string>
     <string name="recordLandsMerged">已合併</string>
+    <string name="recordLinkedFollowUp">已建立後續任務：「%2$s」（%1$s）</string>
+    <string name="recordLinkedRelated">與「%2$s」（%1$s）相關</string>
+    <string name="recordLinkedReplaces">取代「%2$s」（%1$s）</string>
+    <string name="recordLinkedWaitsFor">等待「%2$s」（%1$s）</string>
     <string name="recordMergedPullRequest">已合併 pull request %1$s。</string>
     <string name="recordMergingAsksFirst">先問過你</string>
     <string name="recordMergingOnItsOwn">自行合併</string>
@@ -5017,6 +5118,16 @@
     <string name="recordStartedCrewmateOn">一位船員已使用 %1$s 開始。</string>
     <string name="recordStartedOn">%2$s 已使用 %1$s 開始。</string>
     <string name="recordStarting">正在啟動</string>
+    <string name="recordStatusCardWaitLifted">它的卡片不再等待 %1$s</string>
+    <string name="recordStatusDirectionSaving">選定的指引正在等待儲存並驗證</string>
+    <string name="recordStatusHeld">暫緩，直到等待結束：%1$s</string>
+    <string name="recordStatusHoldLifted">暫緩已結束</string>
+    <string name="recordStatusOpenAgainFiled">重新開啟：底下建立了一個部分（%1$s）</string>
+    <string name="recordStatusOpenAgainOpen">重新開啟：底下仍有部分未關閉</string>
+    <string name="recordStatusProgramStarted">程序已開始</string>
+    <string name="recordStatusStartWaitLifted">它開始前不再等待 %1$s</string>
+    <string name="recordStatusStartedOnRequest">已依要求開始</string>
+    <string name="recordStatusStarting">正在啟動</string>
     <string name="recordSwitchKeep">保留 %1$s</string>
     <string name="recordSwitchNow">立即切換</string>
     <string name="recordSwitchRunning">正在切換到 %1$s。它會從上一輪停下的地方繼續。</string>
@@ -5028,6 +5139,10 @@
     <string name="recordToldCrewmateSomething">你對船員說了些什麼。</string>
     <string name="recordTryAgain">再試一次</string>
     <string name="recordUndated">無日期 · %1$s</string>
+    <string name="recordUnlinkedBlockedBy">不再被「%1$s」擋住</string>
+    <string name="recordUnlinkedDiscoveredFrom">「%1$s」不再是後續任務</string>
+    <string name="recordUnlinkedRelated">不再與「%1$s」相關</string>
+    <string name="recordUnlinkedReplacing">不再取代「%1$s」</string>
     <string name="recordUnreadable">無法讀取這份紀錄。</string>
     <string name="recordUseConcept">概念</string>
     <string name="recordUseCurrentRevision">使用了修訂 %1$s，也就是目前的修訂</string>
@@ -5219,10 +5334,10 @@
     <string name="secretsApprovalSecret">機密</string>
     <string name="secretsApprovalSecrets">機密</string>
     <string name="secretsApprovalSends">傳送到</string>
-    <string name="secretsApprovalTaskMany">使用這些機密的 %1$s，可執行任何指令碼</string>
-    <string name="secretsApprovalTaskManyOn">%1$s 上使用這些機密的 %2$s，可執行任何指令碼</string>
-    <string name="secretsApprovalTaskOne">使用此機密的 %1$s，可執行任何指令碼</string>
-    <string name="secretsApprovalTaskOneOn">%1$s 上使用此機密的 %2$s，可執行任何指令碼</string>
+    <string name="secretsApprovalTaskMany">此任務中的任何程式都可使用這些機密，直到任務關閉</string>
+    <string name="secretsApprovalTaskManyOn">此任務中在 %1$s 上的任何程式都可使用這些機密，直到任務關閉</string>
+    <string name="secretsApprovalTaskOne">此任務中的任何程式都可使用此機密，直到任務關閉</string>
+    <string name="secretsApprovalTaskOneOn">此任務中在 %1$s 上的任何程式都可使用此機密，直到任務關閉</string>
     <string name="secretsApprovalTitleApp">把 %1$s 交給 Infinitary？</string>
     <string name="secretsApprovalTitleProgram">將 %2$s 交給 %1$s？</string>
     <string name="secretsApprovalTitleProgramOne">將 %1$s 交給 %2$s？</string>
@@ -5299,10 +5414,12 @@
     <string name="secretsKeyOpenTitle">選擇它另外存放的復原金鑰</string>
     <string name="secretsKeySaveMessage">請將這把金鑰和封存檔分開保管。同時擁有兩者的人就能讀取儲存的機密。金鑰無法重設。</string>
     <string name="secretsKeySaveTitle">儲存另外存放的復原金鑰</string>
+    <string name="secretsMacConfirmAlways">允許在 %2$s 上使用 %1$s 次，並一律允許任何程式使用這些密鑰</string>
     <string name="secretsMacConfirmBring">在 %1$s 上帶入機密時，把保存的金鑰交給程式一次</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="other">在 %2$s 上允許一次 %1$s 次機密使用</item>
     </plurals>
+    <string name="secretsMacConfirmShort">允許在 %1$s 上進行此讀取，最多 %2$s 分鐘或 %3$s 次，以先到者為準</string>
     <plurals name="secretsMacConfirmTask">
         <item quantity="other">在 %2$s 上於各自任務中允許 %1$s 次機密使用</item>
     </plurals>
@@ -5336,7 +5453,7 @@
         <item quantity="other">允許 Infinitary 中顯示的 %1$s 個程式在各自任務的剩餘時間裡使用其機密。</item>
     </plurals>
     <string name="secretsRowsDeny">拒絕每一列；每位船員都會收到通知</string>
-    <string name="secretsRowsEachTask">每個已勾選列的程式及其機密，可執行任何指令碼，限該列的任務</string>
+    <string name="secretsRowsEachTask">每個已勾選列的任務中的任何程式都可使用該列的機密，直到任務關閉</string>
     <string name="secretsRowsJoined">在此卡片等待時加入</string>
     <string name="secretsRowsLead">在這台電腦上等待，最早的在前。每一列都已勾選；不想執行的，取消勾選「允許」。</string>
     <string name="secretsRowsNoneTicked">沒有勾選任何列，因此沒有允許任何使用。請勾選一列，或選擇「暫時不要」。</string>
@@ -5350,9 +5467,11 @@
     <string name="secretsWindowAdded">%1$s 在機密中新增了 %2$s。</string>
     <string name="secretsWindowApprover">%1$s 確認了 %2$s 可以核准機密的使用。</string>
     <string name="secretsWindowCancelled">%1$s 取消了對 %2$s 的待處理請求。</string>
+    <string name="secretsWindowDecision">已在 %1$s 上確認：%2$s</string>
     <string name="secretsWindowEnded">%1$s 結束了對 %2$s 的存取。</string>
     <string name="secretsWindowForgot">%1$s 在機密中忘記了 %2$s。</string>
     <string name="secretsWindowHistory">%1$s 刪除了機密的使用歷史紀錄。</string>
+    <string name="secretsWindowNamedDecision">已在 %1$s 上確認：%3$s — %2$s</string>
     <string name="secretsWindowReplaced">%1$s 在機密中取代了 %2$s。</string>
     <string name="sentFilePasted">貼上的文字</string>
     <string name="sentPictureGone">已儲存的副本不見了</string>
@@ -5364,6 +5483,9 @@
     <plurals name="settingsAccountsWaiting">
         <item quantity="other">%1$s · %2$s 個需要登入</item>
     </plurals>
+    <string name="settingsAddProjectAccount">帳號</string>
+    <string name="settingsAddProjectAccountAutomatic">能開啟它的帳號</string>
+    <string name="settingsAddProjectAccountCheckFailed">Infinitary 無法確認你的哪個 %1$s 帳號可以開啟這個專案。請稍後再試一次。</string>
     <string name="settingsAddProjectAdd">加入</string>
     <string name="settingsAddProjectAddFolder">加入資料夾</string>
     <string name="settingsAddProjectAdded">已加入 %1$s。</string>
@@ -5372,6 +5494,7 @@
     <string name="settingsAddProjectAddedMark">已加入</string>
     <string name="settingsAddProjectAdding">正在加入…</string>
     <string name="settingsAddProjectAlreadyAdded">%1$s 已經加入過了。它的那一列已開啟。</string>
+    <string name="settingsAddProjectChooseAccount">你有多個帳號可以開啟這個專案：%1$s。請在「帳號」中選擇一個，然後再加入一次。</string>
     <string name="settingsAddProjectClose">關閉</string>
     <string name="settingsAddProjectFind">尋找存放庫</string>
     <string name="settingsAddProjectFirstmate">移轉 kunchenguid/firstmate 設定</string>
@@ -5385,6 +5508,7 @@
     <string name="settingsAddProjectName">名稱</string>
     <string name="settingsAddProjectNew">新專案</string>
     <string name="settingsAddProjectNewProject">%1$s 中的一個空專案。它的變更會在 %2$s 上合併；你可以在它的那一列中更改。</string>
+    <string name="settingsAddProjectNoAccountOpens">你的 %1$s 帳號都無法開啟這個專案。請登入一個可以開啟它的帳號，然後再試一次。</string>
     <string name="settingsAddProjectNotAllListed">並未檢查你所有的 %1$s 存放庫，因此這裡可能缺少一些。要加入其中一個，請在下方貼上它的連結。</string>
     <string name="settingsAddProjectOrPasteLink">或貼上 %1$s 連結</string>
     <string name="settingsAddProjectOtherHost">如果是其他主機，請問你的大副。</string>
@@ -5411,6 +5535,8 @@
     <string name="settingsAppearanceCardSizeDescription">選擇卡片開啟時的大小。你仍然可以調整每張卡片的大小。</string>
     <string name="settingsAppearanceCardUsual">一般</string>
     <string name="settingsAppearanceCardWide">寬</string>
+    <string name="settingsAppearanceCardsList">卡片以清單顯示</string>
+    <string name="settingsAppearanceCardsStack">卡片以卡片堆顯示</string>
     <string name="settingsAppearanceCrewGroupedByComputer">船員動畫已按電腦分組</string>
     <string name="settingsAppearanceCrewGroupedByProject">船員動畫已按專案分組</string>
     <string name="settingsAppearanceCrewGrouping">分組船員動畫</string>
@@ -6277,6 +6403,8 @@
     <string name="settingsFontReading">閱讀字體</string>
     <string name="settingsFontReadingDescription">船員在卡片上寫的內容。</string>
     <string name="settingsFontSameAsApp">與應用程式字體相同</string>
+    <string name="settingsForgeAccountSignInAgain">Infinitary 無法讀取你的專案所用的 %1$s 登入，因此不知道它們使用哪個帳號。請重新登入那個帳號，然後再試一次。</string>
+    <string name="settingsForgeAccountUnconfirmed">Infinitary 無法確認你的專案現在使用哪個 %1$s 帳號，所以沒有做任何變更。請稍後再試一次。</string>
     <string name="settingsForgeBrowserGitlabAdd">新增應用程式</string>
     <string name="settingsForgeBrowserGitlabApplicationId">應用程式 ID</string>
     <string name="settingsForgeBrowserGitlabConfidential">機密</string>
@@ -6306,6 +6434,7 @@
     <string name="settingsForgeCommitsAs">提交身分</string>
     <string name="settingsForgeConnecting">正在連線…</string>
     <string name="settingsForgeDeviceRole">複製並推送</string>
+    <string name="settingsForgeGithubCliTooOld">GitHub CLI 早於 %1$s，這是第一個能用多個帳號之一登入的版本。請更新 GitHub CLI 後再試。</string>
     <string name="settingsForgeKeyDataCenterScopes">為權杖授予 Project read 和 Repository write 權限。</string>
     <string name="settingsForgeKeyNotDataCenter">%1$s 沒有像 Bitbucket Data Center 8.19 或更新版本那樣回應。請檢查位址。</string>
     <string name="settingsForgeMakeKey">在 %1$s 上產生金鑰</string>
@@ -6530,6 +6659,8 @@
     <string name="settingsImageGenerationHeading">圖像生成</string>
     <string name="settingsImageGenerationIntro">當工作需要圖片時，例如圖示、精靈圖或插圖，船員用這些來源生成圖片。</string>
     <string name="settingsImageGenerationSaveFailed">無法儲存圖像生成清單。請再試一次。</string>
+    <string name="settingsIntegrationsAccountProjects">使用 %1$s 的專案：%2$s。把它們移到另一個帳號，或讓它們的任務一直等到 %1$s 重新登入。</string>
+    <string name="settingsIntegrationsAccountRemoval">移除 %1$s</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="other">%1$s 個動作</item>
     </plurals>
@@ -6576,7 +6707,10 @@
     </plurals>
     <string name="settingsIntegrationsHomeLineNone">大副所在的電腦。</string>
     <string name="settingsIntegrationsIntro">你的大副和船員能在你的專案之外存取的內容，以及每台電腦如何存取專案所在處。</string>
+    <string name="settingsIntegrationsKeepAccount">保留帳號</string>
+    <string name="settingsIntegrationsLeaveProjectsWaiting">讓它們等待並移除</string>
     <string name="settingsIntegrationsMcpAdd">MCP 伺服器</string>
+    <string name="settingsIntegrationsMoveProjects">移到 %1$s 並移除</string>
     <string name="settingsIntegrationsPauseDetail">在你繼續之前，誰都無法使用它</string>
     <string name="settingsIntegrationsPaused">已暫停</string>
     <string name="settingsIntegrationsPlace">在這裡一律允許</string>
@@ -7226,6 +7360,9 @@
     <string name="settingsProjectsFolderPickerFailed">無法開啟資料夾選擇器。請再試一次。</string>
     <string name="settingsProjectsFolderSave">儲存</string>
     <string name="settingsProjectsFolderUseDefault">使用預設</string>
+    <string name="settingsProjectsForgeAccount">帳號</string>
+    <string name="settingsProjectsForgeAccountDescription">這個專案在程式碼主機上的帳號，用來擷取、推送、開啟 pull request，並以它的名義署名提交。</string>
+    <string name="settingsProjectsForgeAccountSignedOut">已登出（任務會等待它）</string>
     <string name="settingsProjectsGroupNameDescription">你的專案會保留它的任務編號前綴 %1$s 和歷史。每個存放庫保留自己的名稱。</string>
     <string name="settingsProjectsIntegrations">整合</string>
     <string name="settingsProjectsIntegrationsDescription">受「用於」限制、這個專案的工作可以使用的連線。在 設定 → 整合 中變更連線的「用於」。</string>
@@ -7468,8 +7605,8 @@
     <string name="settingsSecretsAllowedBySetting">依你的設定允許</string>
     <string name="settingsSecretsAllowedForItsTask">已為其任務允許</string>
     <string name="settingsSecretsAllowedForItsTaskOn">已在 %1$s 上為其任務允許</string>
-    <string name="settingsSecretsAllowedForTaskRow">%1$s 可在「%2$s」中使用</string>
-    <string name="settingsSecretsAllowedForTaskRowOn">%1$s 上的 %2$s 可在「%3$s」中使用</string>
+    <string name="settingsSecretsAllowedForTaskRow">「%2$s」中的任何程式都可使用 %1$s</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">「%3$s」中在 %1$s 上的任何程式都可使用 %2$s</string>
     <string name="settingsSecretsAlwaysConfirm">將 %1$s 設為「一律允許」，讓船員執行的任何程式都能使用它，不必詢問你。</string>
     <string name="settingsSecretsAlwaysLabel">船員使用</string>
     <string name="settingsSecretsAlwaysNote">船員執行的任何程式都能在你的任何電腦上不經卡片使用這把金鑰。接收它的一方可以保留或傳送它。只為在供應商處設有支出上限的金鑰選擇此項。</string>
@@ -7729,6 +7866,8 @@
     <string name="settingsSubscriptionsClaudeOwnLogin">僅為 Infinitary 登入</string>
     <string name="settingsSubscriptionsClaudeSignIn">%1$s 上的 Claude 登入</string>
     <string name="settingsSubscriptionsClaudeTerminalLogin">你終端機裡的 Claude 登入</string>
+    <string name="settingsSubscriptionsComputerMarked">%1$s：%2$s</string>
+    <string name="settingsSubscriptionsComputers">電腦</string>
     <string name="settingsSubscriptionsConnecting">連結中...</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailable">額外用量已開啟</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailableUsed">額外用量已開啟 · 已用每月上限的 %1$s%%</string>
@@ -8570,8 +8709,67 @@
     <string name="taskBrowserStoppedIdle">閒置 30 分鐘後已停止</string>
     <string name="taskBrowserStoppedQuit">Infinitary 結束時已停止</string>
     <string name="taskBrowserStoppedTaskClosed">任務關閉時已停止</string>
+    <string name="taskChecksAllowedToFail">允許失敗</string>
+    <plurals name="taskChecksAllowedToFailCount">
+        <item quantity="other">%1$s 項允許失敗</item>
+    </plurals>
+    <string name="taskChecksCancelled">已取消</string>
+    <plurals name="taskChecksCancelledCount">
+        <item quantity="other">%1$s 項已取消</item>
+    </plurals>
+    <string name="taskChecksDidNotStart">未開始</string>
+    <plurals name="taskChecksDidNotStartCount">
+        <item quantity="other">%1$s 項未開始</item>
+    </plurals>
+    <string name="taskChecksError">錯誤</string>
+    <plurals name="taskChecksErrorCount">
+        <item quantity="other">%1$s 項錯誤</item>
+    </plurals>
+    <string name="taskChecksFailed">未通過</string>
+    <plurals name="taskChecksFailedCount">
+        <item quantity="other">%1$s 項未通過</item>
+    </plurals>
+    <string name="taskChecksIncomplete">讀取不完整</string>
+    <string name="taskChecksNeedsDecision">需要決定</string>
+    <plurals name="taskChecksNeedsDecisionCount">
+        <item quantity="other">%1$s 項需要決定</item>
+    </plurals>
+    <string name="taskChecksNeutral">中性</string>
+    <plurals name="taskChecksNeutralCount">
+        <item quantity="other">%1$s 項中性</item>
+    </plurals>
+    <string name="taskChecksNone">沒有檢查</string>
+    <string name="taskChecksNoneReported">沒有回報任何檢查</string>
+    <string name="taskChecksOutOfDate">已過時</string>
+    <plurals name="taskChecksOutOfDateCount">
+        <item quantity="other">%1$s 項已過時</item>
+    </plurals>
+    <string name="taskChecksPassed">已通過</string>
+    <plurals name="taskChecksPassedCount">
+        <item quantity="other">%1$s 項已通過</item>
+    </plurals>
     <string name="taskChecksRequiredNotReported">必要，未回報</string>
+    <plurals name="taskChecksRequiredNotReportedCount">
+        <item quantity="other">%1$s 項必要，未回報</item>
+    </plurals>
+    <string name="taskChecksRunning">執行中</string>
+    <plurals name="taskChecksRunningCount">
+        <item quantity="other">%1$s 項執行中</item>
+    </plurals>
+    <string name="taskChecksSkipped">已略過</string>
+    <plurals name="taskChecksSkippedCount">
+        <item quantity="other">%1$s 項已略過</item>
+    </plurals>
+    <string name="taskChecksTimedOut">已逾時</string>
+    <plurals name="taskChecksTimedOutCount">
+        <item quantity="other">%1$s 項已逾時</item>
+    </plurals>
+    <string name="taskChecksUnreadable">無法讀取所有檢查：%1$s</string>
     <string name="taskChecksWaitingForBatch">等待批次</string>
+    <string name="taskChecksWaitingToStart">等待啟動</string>
+    <plurals name="taskChecksWaitingToStartCount">
+        <item quantity="other">%1$s 項等待啟動</item>
+    </plurals>
     <string name="taskFilesListen">收聽</string>
     <string name="taskFilesNone">這個任務的卡片還沒有檔案、圖片、錄影或聲音片段。</string>
     <string name="taskFilesOpenPicture">開啟圖片：%1$s</string>

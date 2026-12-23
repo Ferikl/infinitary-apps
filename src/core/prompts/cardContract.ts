@@ -139,7 +139,9 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   'A <button data-inf-draft="words"> starts the captain\'s message with its words on their press.',
   // Outside request #501 (INF-11793's plan, part block-copy): a drafted email the
   // captain selected by hand; one mark gives every window and phone one Copy.
-  "Text the captain will take out of the app as written, such as a drafted email, message, reply or command, sits whole in one block marked data-inf-copy holding only that text; the app draws its Copy.",
+  // A step's card escapes its instructions, so words to send there get no Copy
+  // (INF-16337 finding 1, the captain's choice: an instruction tweak only).
+  "Text the captain will take out of the app as written, such as a drafted email, message, reply or command, sits whole in one block marked data-inf-copy holding only that text; the app draws its Copy. A step's instructions and a thread reply draw none, so words the captain is to copy from either also sit in such a block on a card.",
   crewOnly(
     "A figure plays only when a press shows what one still drawing cannot hold - the same thing in two places or more states than panels would fit - and a figure with one value the reader would vary takes one control that redraws it. Every other figure stays still, a timeline, a chart, numbered steps and a flow among them; a cursor or highlight sweeping a drawing that already shows every state adds nothing. Previews are exempt: they draw something that does not exist yet. Motion runs on the captain's press or drag, one pass, never on arrival and never in a loop; a moving figure's script sits inside its <figure>; the resting markup is the whole explanation without the script, its labels in the markup where the size check reads them, and when the duration tokens (--dur-med, --dur-slow) read zero every move is a cut.",
   ),
@@ -551,8 +553,21 @@ export const CARD_PARAMS = {
    * alone, the card kept as it is (INF-6128: with a body required, a
    * placeholder sent beside an answer replaced the card's own). The id it
    * writes under is the about line's; the refusal names it when missing.
+   * It and `firstmateTitle` each fit `templatePlaceholder` word for word
+   * (`TEMPLATE_PLACEHOLDER_MAX` characters, no quote or angle bracket), so
+   * emit's call template serves them to a first mate on commands, whose
+   * prompt carries no field descriptions: worded past that limit as "Leave
+   * it and title out to write only reply", it showed as `--body "<body>"`,
+   * and a Claude first mate on commands sent the card's body with every
+   * sign-off and settle reply (INF-16635).
    */
   firstmateBody: "Leave it out to write only reply; the card stays as it is.",
+  /**
+   * The first mate's title, optional only for a reply alone, which writes a
+   * line under a card the host already titled (INF-15553); a body sent
+   * without one is refused (`FIRSTMATE_TITLE_REFUSAL`).
+   */
+  firstmateTitle: "Short sentence-case title; a reply alone may leave it out.",
   firstmateSignsOff:
     "With reply alone and answers_message on your own card: ends it as read, as Done does, so the message it answers counts it. close_card withdraws it and answers nothing.",
   firstmateSettles:

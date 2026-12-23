@@ -952,6 +952,9 @@
     </plurals>
     <string name="cardConsentUsesLine">%1$s を使用: %2$s</string>
     <string name="cardConsentUsesWhy">理由（パネル自身の言葉）:「%1$s」</string>
+    <plurals name="cardContributionUncredited">
+        <item quantity="other">%1$s 件のコミットは誰の功績にもなりません。作成者またはコミッターのアドレスがどの人にも結び付いていません</item>
+    </plurals>
     <string name="cardCreditsKeepWaiting">このまま待つ</string>
     <string name="cardCrewRefusedHeld">再開するまで、このアカウントでは新しい乗組員の作業は始まらず、すでに動いている乗組員の作業も待機します。アカウントの一時停止や削除は引き続き設定で行います。</string>
     <string name="cardCrewRefusedKeep">保留のままにする</string>
@@ -2344,6 +2347,7 @@
     <string name="feedCaptainSaid">船長：%1$s</string>
     <string name="feedCaptainSet">船長 · %1$s</string>
     <string name="feedCaptainSetInPanel">船長（%1$s パネル）· %2$s</string>
+    <string name="feedCardView">%3$s%1$s · %2$s</string>
     <string name="feedCareQuick">クイック</string>
     <string name="feedCareReviewed">慎重</string>
     <string name="feedCareStandard">標準</string>
@@ -3195,6 +3199,7 @@
     <string name="mergeHeldOther">このカードの表示後に、別のプルリクエストがこのタスクの現在の変更になりました。カードがそれを表示すると、マージが戻ります。</string>
     <string name="mergeHeldPushed">このカードの表示後に新しいバージョンがプッシュされました。カードが新しいバージョンを表示すると、マージが戻ります。</string>
     <string name="mergeHeldUnpushed">このタスクのブランチに、プッシュされていない新しいコミットがあります。乗組員がそれをプッシュしてこのカードをもう一度表示すると、マージが戻ります。</string>
+    <string name="mergeLocalConflict">マージできません。%1$s の新しい作業と競合しています（%2$s）。担当の乗組員が変更を最新の状態に更新しています。</string>
     <string name="mergeReadingAllLow">指示は、すべてのリスクが低のときだけ変更をマージします。</string>
     <string name="mergeReadingAskAnyHigh">指示により、高のリスクがある変更はあなたが判断します。</string>
     <string name="mergeReadingAskHigh">指示により、%1$s が高の変更はあなたが判断します。</string>
@@ -3505,6 +3510,7 @@
     <string name="panelChangeAutomationPauseAll">すべての自動化を一時停止</string>
     <string name="panelChangeAutomationState">自動化の一時停止と再開</string>
     <string name="panelChangeCardSize">カードのサイズ</string>
+    <string name="panelChangeCardView">待っているカードをスタックまたはリストで表示</string>
     <string name="panelChangeCopyStop">別のコンピュータでのコピー保持をやめる</string>
     <string name="panelChangeCostLimit">タスクが追加の支出前に確認するタイミング</string>
     <string name="panelChangeCrewGrouping">乗組員のアニメーションのまとめ方</string>
@@ -3762,6 +3768,7 @@
     <string name="phoneCardsAddPhotos">写真を追加</string>
     <string name="phoneCardsAnswerRequiredFirst">先に必須の質問すべてに答えてください。</string>
     <string name="phoneCardsApprovalAsks">ここでの「許可」のたびに %1$s が求められます。</string>
+    <string name="phoneCardsApprovalComputer">シークレットの使用を承認できるよう設定した Mac または Windows PC で操作してください。</string>
     <string name="phoneCardsApprovalOnDevices">%1$s ではご本人の確認ができません。%2$s で、今回だけ許可してください。</string>
     <string name="phoneCardsApprovalStillWaiting">%1$s はこの判断を受け付けませんでした。使用はまだ待機しています。</string>
     <string name="phoneCardsApprovalTurnOn">ここで許可するには、「設定」で「シークレットの使用を承認」をオンにしてください。%1$s で許可することもできます。</string>
@@ -4727,6 +4734,7 @@
     <plurals name="projectsContributionBuildLocally">
         <item quantity="other">%2$s のタスク%1$s件は、プルリクエストを作らずにローカルで作業するようになりました。</item>
     </plurals>
+    <string name="projectsForgeAccountUpdate">コードのホストで複数あるアカウントの 1 つを使うプロジェクトで作業する前に、%1$s を更新する必要があります。</string>
     <string name="projectsHost">プロジェクトのホスト</string>
     <string name="projectsMoveAfterNew">単独のプロジェクト（%1$s）</string>
     <string name="projectsMoveAfterRevive">再び単独のプロジェクト（%1$s）</string>
@@ -4813,6 +4821,45 @@
     <string name="projectsTagTitle">%1$s でのみ表示</string>
     <string name="projectsWorkingBranchMissing">%1$s はこのプロジェクトがある場所のブランチではないため、そこから作業を始められません。</string>
     <string name="projectsWorkingBranchUpdate">新しい作業を %1$s から始める前に、%2$s を更新する必要があります。</string>
+    <string name="recordAbout">%2$s%1$s</string>
+    <string name="recordAboutAnswered">回答されました。</string>
+    <string name="recordAboutBlocker">このタスクが待っている %1$s は</string>
+    <string name="recordAboutBuiltOn">このタスクを土台にした %1$s は</string>
+    <string name="recordAboutCarriedOn">終了し、%1$s がその作業を引き継ぎます。</string>
+    <string name="recordAboutClosed">終了しました。</string>
+    <string name="recordAboutCouldNotMerge">マージできませんでした。</string>
+    <string name="recordAboutDiscarded">破棄されました。</string>
+    <string name="recordAboutDropped">取りやめになりました。</string>
+    <string name="recordAboutDroppedFor">取りやめになり、%1$s に置き換えられました。</string>
+    <string name="recordAboutDroppedWhy">取りやめになりました：%1$s。</string>
+    <string name="recordAboutFailed">失敗しました。</string>
+    <string name="recordAboutFiled">登録されました。</string>
+    <string name="recordAboutFiledFrom">%1$s の作業中に登録されました。</string>
+    <string name="recordAboutFinished">完了しました。</string>
+    <string name="recordAboutFollowUp">このタスクが登録した %1$s は</string>
+    <string name="recordAboutMerged">マージされました。</string>
+    <string name="recordAboutMergedBranch">ブランチ %1$s をマージしました。</string>
+    <string name="recordAboutMergedPullRequest">プルリクエスト %1$s をマージしました。</string>
+    <string name="recordAboutNoLongerFiledFrom">登録元は %1$s ではなくなりました。</string>
+    <string name="recordAboutNoLongerRelated">%1$s はもうこのタスクに関連していません。</string>
+    <string name="recordAboutNoLongerReplaces">%1$s はもうこのタスクを置き換えません。</string>
+    <string name="recordAboutNoLongerWaits">%1$s はもうこのタスクを待っていません。</string>
+    <string name="recordAboutOpenedPull">プルリクエストを開きました。</string>
+    <string name="recordAboutOpenedPullRequest">プルリクエスト %1$s を開きました。</string>
+    <string name="recordAboutOrigin">このタスクの登録元である %1$s は</string>
+    <string name="recordAboutParent">このタスクの親タスク %1$s は</string>
+    <string name="recordAboutPart">このタスクのパート %1$s は</string>
+    <string name="recordAboutPushedBranch">ブランチ %1$s をプッシュしました。</string>
+    <string name="recordAboutRelated">%1$s はこのタスクに関連しています。</string>
+    <string name="recordAboutRelatedTask">このタスクに関連する %1$s は</string>
+    <string name="recordAboutReleased">リリースされました。</string>
+    <string name="recordAboutReplaced">このタスクが置き換えた %1$s は</string>
+    <string name="recordAboutReplacement">このタスクを置き換えた %1$s は</string>
+    <string name="recordAboutReplaces">%1$s はこのタスクを置き換えます。</string>
+    <string name="recordAboutStarted">開始されました。</string>
+    <string name="recordAboutVia">%2$s を置き換えた %1$s は</string>
+    <string name="recordAboutWaiter">このタスクを待っている %1$s は</string>
+    <string name="recordAboutWaits">%1$s はこのタスクを待っています。</string>
     <plurals name="recordAgeDays">
         <item quantity="other">%1$s日前</item>
     </plurals>
@@ -4827,6 +4874,7 @@
     <string name="recordAgeShortHours">%1$s時間</string>
     <string name="recordAgeShortMinutes">%1$s分</string>
     <string name="recordAgeShortNow">今</string>
+    <string name="recordCancelRequested">キャンセルを要求</string>
     <string name="recordCardClosed">終了</string>
     <string name="recordCardDecision">判断</string>
     <string name="recordCardNote">お知らせ</string>
@@ -4835,7 +4883,54 @@
     <string name="recordCareCareful">慎重</string>
     <string name="recordCareDefault">標準</string>
     <string name="recordCareQuick">クイック</string>
+    <string name="recordChecksFailed">チェックに失敗しました。</string>
+    <string name="recordChecksFailedOnBranch">ブランチ %1$s のチェックに失敗しました。</string>
+    <string name="recordChecksFailedOnBranchRound">ブランチ %1$s のチェックに失敗しました（記録上の第%2$sラウンド）。</string>
+    <string name="recordChecksFailedOnPullRequest">プルリクエスト %1$s のチェックに失敗しました。</string>
+    <string name="recordChecksFailedOnPullRequestRound">プルリクエスト %1$s のチェックに失敗しました（記録上の第%2$sラウンド）。</string>
+    <string name="recordChecksFailedRound">チェックに失敗しました（記録上の第%1$sラウンド）。</string>
+    <string name="recordChecksMergedOutside">プルリクエストはアプリの外でマージされました。</string>
+    <string name="recordChecksMergedOutsideNamed">プルリクエスト %1$s はアプリの外でマージされました。</string>
+    <string name="recordChecksPassed">チェックに合格しました。</string>
+    <string name="recordChecksPassedOnBranch">ブランチ %1$s のチェックに合格しました。</string>
+    <string name="recordChecksPassedOnPullRequest">プルリクエスト %1$s のチェックに合格しました。</string>
+    <string name="recordChecksRead">チェック：%1$s。</string>
+    <string name="recordChecksReadOnBranch">ブランチ %1$s のチェック：%2$s。</string>
+    <string name="recordChecksReadOnPullRequest">プルリクエスト %1$s のチェック：%2$s。</string>
+    <string name="recordChecksRunning">チェックを実行中です。</string>
+    <string name="recordChecksRunningOnBranch">ブランチ %1$s のチェックを実行中です。</string>
+    <string name="recordChecksRunningOnPullRequest">プルリクエスト %1$s のチェックを実行中です。</string>
+    <string name="recordClosedAllFinished">配下の作業はすべて終わりました</string>
+    <string name="recordClosedAnswered">回答済み</string>
     <string name="recordClosedBeforeStart">開始前にこのタスクを閉じました。</string>
+    <string name="recordClosedBuilderClosed">置き換え済み - ビルダーのタスクが終了しました</string>
+    <string name="recordClosedCancelled">キャンセル済み</string>
+    <string name="recordClosedCardGone">カードがなくなりました</string>
+    <string name="recordClosedChose">「%1$s」を選択</string>
+    <string name="recordClosedDiscarded">破棄</string>
+    <string name="recordClosedDroppedWhy">取りやめ - %1$s</string>
+    <string name="recordClosedFailed">失敗：%1$s</string>
+    <string name="recordClosedFailedUnknown">失敗：不明なエラー</string>
+    <string name="recordClosedFinished">完了</string>
+    <string name="recordClosedFinishedWith">完了：%1$s</string>
+    <string name="recordClosedLanded">メインブランチにマージ済み</string>
+    <string name="recordClosedLandedFastForward">メインブランチにマージ済み（早送り）</string>
+    <string name="recordClosedLandedMerge">メインブランチにマージ済み（マージコミット）</string>
+    <string name="recordClosedLandedPr">メインブランチにマージ済み（PR）</string>
+    <string name="recordClosedMerged">マージ済み</string>
+    <string name="recordClosedNoLongerWanted">取りやめ - 不要になりました</string>
+    <string name="recordClosedNoneWentAhead">配下の作業はどれも進みませんでした</string>
+    <string name="recordClosedParentClosed">置き換え済み - 「%1$s」が終了しました</string>
+    <string name="recordClosedParentDropped">置き換え済み - 「%2$s」（%1$s）が取りやめになりました</string>
+    <string name="recordClosedProgramDropped">置き換え済み - プログラムが取りやめになりました</string>
+    <string name="recordClosedProgramEnded">置き換え済み - プログラムがこのタスクを待たずに終了しました</string>
+    <string name="recordClosedProgramRead">回答済み - プログラムが結果を読み取りました</string>
+    <string name="recordClosedReleased">外部のプロセスでリリース済み</string>
+    <string name="recordClosedScriptFinished">スクリプトが完了しました</string>
+    <string name="recordClosedScriptStopped">スクリプトが停止しました：%1$s</string>
+    <string name="recordClosedSettled">解決済み</string>
+    <string name="recordClosedSuperseded">置き換え済み</string>
+    <string name="recordClosedWithdrawn">古くなったため取り下げ</string>
     <string name="recordComparedComputers">開始時に比較したコンピューター</string>
     <string name="recordContinue">続行</string>
     <string name="recordCreated">タスク「%1$s」を作成しました</string>
@@ -4898,12 +4993,18 @@
     <string name="recordHelperAskFirstMate">このタスクのこれらの設定を変えるには、一等航海士に頼んでください。</string>
     <string name="recordHelperClosed">このタスクは終了しています。方針は履歴として残ります。</string>
     <string name="recordHelperLocalCare">ローカルマージでは慎重さが「標準」になります。プルリクエストには引き続き「慎重」を求めます。</string>
+    <string name="recordHitProblem">問題が発生しました：%1$s</string>
+    <string name="recordInterruptRequested">中断を要求</string>
     <string name="recordKnowledgeUsedNote">この作業が拠り所にしたと宣言したナレッジを、使用した改訂ごとに示します。開いても使用は記録されません。</string>
     <string name="recordLabelKnowledgeUsed">使用したナレッジ</string>
     <string name="recordLabelLiveValidation">実地検証</string>
     <string name="recordLabelMore">その他</string>
     <string name="recordLandsCare">慎重さ：%1$s</string>
     <string name="recordLandsMerged">マージ済み</string>
+    <string name="recordLinkedFollowUp">フォローアップを登録：「%2$s」（%1$s）</string>
+    <string name="recordLinkedRelated">「%2$s」（%1$s）に関連付け</string>
+    <string name="recordLinkedReplaces">「%2$s」（%1$s）を置き換え</string>
+    <string name="recordLinkedWaitsFor">「%2$s」（%1$s）を待つ</string>
     <string name="recordMergedPullRequest">プルリクエスト %1$s をマージしました。</string>
     <string name="recordMergingAsksFirst">先に確認</string>
     <string name="recordMergingOnItsOwn">自動でマージ</string>
@@ -5017,6 +5118,16 @@
     <string name="recordStartedCrewmateOn">乗組員が %1$s で開始しました。</string>
     <string name="recordStartedOn">%2$s が %1$s で開始しました。</string>
     <string name="recordStarting">開始中</string>
+    <string name="recordStatusCardWaitLifted">カードは %1$s を待たなくなりました</string>
+    <string name="recordStatusDirectionSaving">選んだ方針の保存と確認を待っています</string>
+    <string name="recordStatusHeld">待ちが終わるまで保留：%1$s</string>
+    <string name="recordStatusHoldLifted">保留が解けました</string>
+    <string name="recordStatusOpenAgainFiled">再オープン：配下にパートが登録されました（%1$s）</string>
+    <string name="recordStatusOpenAgainOpen">再オープン：配下に未完了のパートがあります</string>
+    <string name="recordStatusProgramStarted">プログラムを開始</string>
+    <string name="recordStatusStartWaitLifted">開始は %1$s を待たなくなりました</string>
+    <string name="recordStatusStartedOnRequest">依頼により開始</string>
+    <string name="recordStatusStarting">開始中</string>
     <string name="recordSwitchKeep">%1$s のままにする</string>
     <string name="recordSwitchNow">今すぐ切り替える</string>
     <string name="recordSwitchRunning">今 %1$s に切り替えています。前のターンが止まったところから続けます。</string>
@@ -5028,6 +5139,10 @@
     <string name="recordToldCrewmateSomething">乗組員に何かを伝えました。</string>
     <string name="recordTryAgain">もう一度試す</string>
     <string name="recordUndated">日付なし · %1$s</string>
+    <string name="recordUnlinkedBlockedBy">「%1$s」の待ちを解除</string>
+    <string name="recordUnlinkedDiscoveredFrom">「%1$s」はフォローアップではなくなりました</string>
+    <string name="recordUnlinkedRelated">「%1$s」との関連を解除</string>
+    <string name="recordUnlinkedReplacing">「%1$s」の置き換えを解除</string>
     <string name="recordUnreadable">この記録を読み取れませんでした。</string>
     <string name="recordUseConcept">概念</string>
     <string name="recordUseCurrentRevision">改訂%1$sを使用（現在の改訂）</string>
@@ -5219,10 +5334,10 @@
     <string name="secretsApprovalSecret">シークレット</string>
     <string name="secretsApprovalSecrets">シークレット</string>
     <string name="secretsApprovalSends">送信先</string>
-    <string name="secretsApprovalTaskMany">これらのシークレットを使う %1$s。どのスクリプトでも</string>
-    <string name="secretsApprovalTaskManyOn">%1$s でこれらのシークレットを使う %2$s。どのスクリプトでも</string>
-    <string name="secretsApprovalTaskOne">このシークレットを使う %1$s。どのスクリプトでも</string>
-    <string name="secretsApprovalTaskOneOn">%1$s でこのシークレットを使う %2$s。どのスクリプトでも</string>
+    <string name="secretsApprovalTaskMany">このタスク内のどのプログラムでも、これらのシークレットを使えます。タスクが閉じるまで</string>
+    <string name="secretsApprovalTaskManyOn">%1$s 上のこのタスク内のどのプログラムでも、これらのシークレットを使えます。タスクが閉じるまで</string>
+    <string name="secretsApprovalTaskOne">このタスク内のどのプログラムでも、このシークレットを使えます。タスクが閉じるまで</string>
+    <string name="secretsApprovalTaskOneOn">%1$s 上のこのタスク内のどのプログラムでも、このシークレットを使えます。タスクが閉じるまで</string>
     <string name="secretsApprovalTitleApp">%1$s を Infinitary に渡しますか？</string>
     <string name="secretsApprovalTitleProgram">%2$s を %1$s に渡しますか？</string>
     <string name="secretsApprovalTitleProgramOne">%1$s を %2$s に渡しますか？</string>
@@ -5299,10 +5414,12 @@
     <string name="secretsKeyOpenTitle">対応する別の復元キーを選択</string>
     <string name="secretsKeySaveMessage">このキーはアーカイブとは別に保管してください。両方を持つ人は誰でも保存されたシークレットを読めます。キーのリセットはできません。</string>
     <string name="secretsKeySaveTitle">アーカイブとは別の復元キーを保存</string>
+    <string name="secretsMacConfirmAlways">%2$s で %1$s 件の使用を許可し、すべてのプログラムによるこれらのシークレットの使用を常に許可する</string>
     <string name="secretsMacConfirmBring">%1$s でシークレットを取り込むため、保管中のキーをプログラムに一度だけ渡す</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="other">%2$s でシークレットの使用 %1$s 件を1回だけ許可する</item>
     </plurals>
+    <string name="secretsMacConfirmShort">%1$s でこの読み取りを %2$s 分間または %3$s 回のいずれか早い方まで許可する</string>
     <plurals name="secretsMacConfirmTask">
         <item quantity="other">%2$s でシークレットの使用 %1$s 件をそれぞれのタスクで許可する</item>
     </plurals>
@@ -5336,7 +5453,7 @@
         <item quantity="other">Infinitary に表示された %1$s 個のプログラムが、それぞれのタスクが終わるまでそのシークレットを使えるようにします。</item>
     </plurals>
     <string name="secretsRowsDeny">すべての行を断ります。各クルーに伝わります</string>
-    <string name="secretsRowsEachTask">チェックした各行のプログラムとそのシークレット。どのスクリプトでも、その行のタスクで</string>
+    <string name="secretsRowsEachTask">チェックした各行のタスク内のどのプログラムでも、その行のシークレットを使えます。タスクが閉じるまで</string>
     <string name="secretsRowsJoined">このカードの待機中に追加</string>
     <string name="secretsRowsLead">このコンピュータで待機中です。古い順に並んでいます。どの行もチェック済みです。実行したくない行は「許可」のチェックを外してください。</string>
     <string name="secretsRowsNoneTicked">チェックした行がないため、何も許可していません。行にチェックを入れるか、「今はしない」を選んでください。</string>
@@ -5350,9 +5467,11 @@
     <string name="secretsWindowAdded">%1$s がシークレットに %2$s を追加しました。</string>
     <string name="secretsWindowApprover">%1$s が、%2$s でシークレットの使用を承認できるよう確認しました。</string>
     <string name="secretsWindowCancelled">%1$s が %2$s の保留中のリクエストを取り消しました。</string>
+    <string name="secretsWindowDecision">%1$s で確認済み：%2$s</string>
     <string name="secretsWindowEnded">%1$s が %2$s へのアクセスを終了しました。</string>
     <string name="secretsWindowForgot">%1$s がシークレットの %2$s を削除しました。</string>
     <string name="secretsWindowHistory">%1$s がシークレットの使用履歴を削除しました。</string>
+    <string name="secretsWindowNamedDecision">%1$s で確認済み：%3$s — %2$s</string>
     <string name="secretsWindowReplaced">%1$s がシークレットの %2$s を置き換えました。</string>
     <string name="sentFilePasted">貼り付けたテキスト</string>
     <string name="sentPictureGone">保存したコピーがありません</string>
@@ -5364,6 +5483,9 @@
     <plurals name="settingsAccountsWaiting">
         <item quantity="other">%1$s · %2$s件はサインインが必要</item>
     </plurals>
+    <string name="settingsAddProjectAccount">アカウント</string>
+    <string name="settingsAddProjectAccountAutomatic">開けるアカウント</string>
+    <string name="settingsAddProjectAccountCheckFailed">Infinitary は、%1$s のどのアカウントでこのプロジェクトを開けるか確認できませんでした。少ししてからもう一度お試しください。</string>
     <string name="settingsAddProjectAdd">追加</string>
     <string name="settingsAddProjectAddFolder">フォルダを追加</string>
     <string name="settingsAddProjectAdded">%1$s を追加しました。</string>
@@ -5372,6 +5494,7 @@
     <string name="settingsAddProjectAddedMark">追加済み</string>
     <string name="settingsAddProjectAdding">追加中...</string>
     <string name="settingsAddProjectAlreadyAdded">%1$s はすでに追加されています。その行を開きました。</string>
+    <string name="settingsAddProjectChooseAccount">このプロジェクトを開けるアカウントが複数あります：%1$s。「アカウント」で1つ選んでから、もう一度追加してください。</string>
     <string name="settingsAddProjectClose">閉じる</string>
     <string name="settingsAddProjectFind">リポジトリを検索</string>
     <string name="settingsAddProjectFirstmate">kunchenguid/firstmate の環境を移行</string>
@@ -5385,6 +5508,7 @@
     <string name="settingsAddProjectName">名前</string>
     <string name="settingsAddProjectNew">新しいプロジェクト</string>
     <string name="settingsAddProjectNewProject">%1$s 内の空のプロジェクト。変更は %2$s でマージされます。これはプロジェクトの行で変更できます。</string>
+    <string name="settingsAddProjectNoAccountOpens">%1$s のどのアカウントでもこのプロジェクトを開けません。開けるアカウントでサインインしてから、もう一度お試しください。</string>
     <string name="settingsAddProjectNotAllListed">%1$s のリポジトリをすべて確認したわけではないため、ここにないものがあるかもしれません。追加するには、下にそのリンクを貼り付けてください。</string>
     <string name="settingsAddProjectOrPasteLink">または %1$s のリンクを貼り付け</string>
     <string name="settingsAddProjectOtherHost">ほかのホストについては、一等航海士に頼んでください。</string>
@@ -5411,6 +5535,8 @@
     <string name="settingsAppearanceCardSizeDescription">カードを開くときの大きさを選びます。各カードのサイズはあとから変更できます。</string>
     <string name="settingsAppearanceCardUsual">通常</string>
     <string name="settingsAppearanceCardWide">ワイド</string>
+    <string name="settingsAppearanceCardsList">カードをリストで表示</string>
+    <string name="settingsAppearanceCardsStack">カードをスタックで表示</string>
     <string name="settingsAppearanceCrewGroupedByComputer">乗組員のアニメーションをコンピューターごとにまとめました</string>
     <string name="settingsAppearanceCrewGroupedByProject">乗組員のアニメーションをプロジェクトごとにまとめました</string>
     <string name="settingsAppearanceCrewGrouping">乗組員のアニメーションのまとめ方</string>
@@ -6277,6 +6403,8 @@
     <string name="settingsFontReading">読むためのフォント</string>
     <string name="settingsFontReadingDescription">乗組員がカードに書く文章です。</string>
     <string name="settingsFontSameAsApp">アプリのフォントと同じ</string>
+    <string name="settingsForgeAccountSignInAgain">Infinitary は、プロジェクトが使っている %1$s のサインインを読み取れなかったため、どのアカウントを使っているか分かりません。そのアカウントにもう一度サインインしてからお試しください。</string>
+    <string name="settingsForgeAccountUnconfirmed">Infinitary は、プロジェクトが今使っている %1$s のアカウントを確認できなかったため、何も変更しませんでした。少ししてからもう一度お試しください。</string>
     <string name="settingsForgeBrowserGitlabAdd">新しいアプリケーションを追加</string>
     <string name="settingsForgeBrowserGitlabApplicationId">アプリケーションID</string>
     <string name="settingsForgeBrowserGitlabConfidential">機密</string>
@@ -6306,6 +6434,7 @@
     <string name="settingsForgeCommitsAs">コミットの作成者</string>
     <string name="settingsForgeConnecting">接続中...</string>
     <string name="settingsForgeDeviceRole">クローンしてプッシュ</string>
+    <string name="settingsForgeGithubCliTooOld">GitHub CLI が %1$s より古いバージョンです。複数のアカウントのうち 1 つでサインインできるのは %1$s 以降です。GitHub CLI を更新してから、もう一度お試しください。</string>
     <string name="settingsForgeKeyDataCenterScopes">トークンに Project read と Repository write の権限を付与します。</string>
     <string name="settingsForgeKeyNotDataCenter">%1$s は Bitbucket Data Center 8.19 以降として応答しませんでした。アドレスを確認してください。</string>
     <string name="settingsForgeMakeKey">%1$s でキーを作成</string>
@@ -6530,6 +6659,8 @@
     <string name="settingsImageGenerationHeading">画像生成</string>
     <string name="settingsImageGenerationIntro">乗組員は、アイコンやスプライト、イラストなど、作業に画像が必要なときにこれらで画像を作ります。</string>
     <string name="settingsImageGenerationSaveFailed">画像生成のリストを保存できませんでした。もう一度お試しください。</string>
+    <string name="settingsIntegrationsAccountProjects">%1$s を使うプロジェクト: %2$s。別のアカウントに移すか、%1$s がもう一度サインインするまでタスクを待たせてください。</string>
+    <string name="settingsIntegrationsAccountRemoval">%1$s を削除</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="other">%1$s件の操作</item>
     </plurals>
@@ -6576,7 +6707,10 @@
     </plurals>
     <string name="settingsIntegrationsHomeLineNone">一等航海士のコンピュータです。</string>
     <string name="settingsIntegrationsIntro">一等航海士と乗組員がプロジェクトの外で届く先と、各コンピュータがプロジェクトの保管先に届く方法です。</string>
+    <string name="settingsIntegrationsKeepAccount">アカウントを残す</string>
+    <string name="settingsIntegrationsLeaveProjectsWaiting">待たせたまま削除</string>
     <string name="settingsIntegrationsMcpAdd">MCP サーバー</string>
+    <string name="settingsIntegrationsMoveProjects">%1$s に移して削除</string>
     <string name="settingsIntegrationsPauseDetail">再開するまで誰もアクセスできません</string>
     <string name="settingsIntegrationsPaused">一時停止中</string>
     <string name="settingsIntegrationsPlace">ここでは常に許可</string>
@@ -7226,6 +7360,9 @@
     <string name="settingsProjectsFolderPickerFailed">フォルダの選択画面を開けませんでした。もう一度お試しください。</string>
     <string name="settingsProjectsFolderSave">保存</string>
     <string name="settingsProjectsFolderUseDefault">既定を使う</string>
+    <string name="settingsProjectsForgeAccount">アカウント</string>
+    <string name="settingsProjectsForgeAccountDescription">このプロジェクトのコードのホストでフェッチ、プッシュ、プルリクエストの作成を行い、コミットに名前が入るアカウントです。</string>
+    <string name="settingsProjectsForgeAccountSignedOut">サインアウト済み（タスクは待機します）</string>
     <string name="settingsProjectsGroupNameDescription">プロジェクトのタスクキー %1$s と履歴はそのまま残ります。各リポジトリは自分の名前を保ちます。</string>
     <string name="settingsProjectsIntegrations">連携</string>
     <string name="settingsProjectsIntegrationsDescription">使用先で制限された接続のうち、このプロジェクトの作業が使えるものです。接続の使用先は 設定 → 連携 で変更します。</string>
@@ -7468,8 +7605,8 @@
     <string name="settingsSecretsAllowedBySetting">あなたの設定で許可</string>
     <string name="settingsSecretsAllowedForItsTask">そのタスクで許可済み</string>
     <string name="settingsSecretsAllowedForItsTaskOn">%1$s でそのタスクに許可済み</string>
-    <string name="settingsSecretsAllowedForTaskRow">%1$s は「%2$s」で使えます</string>
-    <string name="settingsSecretsAllowedForTaskRowOn">%1$s の %2$s は「%3$s」で使えます</string>
+    <string name="settingsSecretsAllowedForTaskRow">「%2$s」内のどのプログラムでも %1$s を使えます</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%1$s 上の「%3$s」内のどのプログラムでも %2$s を使えます</string>
     <string name="settingsSecretsAlwaysConfirm">%1$s を「常に許可」にして、乗組員が実行するどのプログラムも確認なしで使えるようにします。</string>
     <string name="settingsSecretsAlwaysLabel">乗組員による使用</string>
     <string name="settingsSecretsAlwaysNote">乗組員が実行するどのプログラムも、どのコンピューターでも、カードなしでこのキーを使えます。受け取った側はそれを保持したり送信したりできます。プロバイダー側で支出上限を設定したキーにだけ選んでください。</string>
@@ -7729,6 +7866,8 @@
     <string name="settingsSubscriptionsClaudeOwnLogin">Infinitary 専用にサインイン済み</string>
     <string name="settingsSubscriptionsClaudeSignIn">%1$s の Claude のサインイン</string>
     <string name="settingsSubscriptionsClaudeTerminalLogin">ターミナルの Claude サインイン</string>
+    <string name="settingsSubscriptionsComputerMarked">%1$s：%2$s</string>
+    <string name="settingsSubscriptionsComputers">コンピューター</string>
     <string name="settingsSubscriptionsConnecting">接続中...</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailable">追加使用量オン</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailableUsed">追加使用量オン · 月間上限の%1$s%%を使用</string>
@@ -8570,8 +8709,67 @@
     <string name="taskBrowserStoppedIdle">30分間使われず停止しました</string>
     <string name="taskBrowserStoppedQuit">Infinitary の終了時に停止しました</string>
     <string name="taskBrowserStoppedTaskClosed">タスクの終了とともに停止しました</string>
+    <string name="taskChecksAllowedToFail">失敗を許容</string>
+    <plurals name="taskChecksAllowedToFailCount">
+        <item quantity="other">失敗を許容 %1$s件</item>
+    </plurals>
+    <string name="taskChecksCancelled">キャンセル</string>
+    <plurals name="taskChecksCancelledCount">
+        <item quantity="other">キャンセル %1$s件</item>
+    </plurals>
+    <string name="taskChecksDidNotStart">開始されず</string>
+    <plurals name="taskChecksDidNotStartCount">
+        <item quantity="other">開始されず %1$s件</item>
+    </plurals>
+    <string name="taskChecksError">エラー</string>
+    <plurals name="taskChecksErrorCount">
+        <item quantity="other">エラー %1$s件</item>
+    </plurals>
+    <string name="taskChecksFailed">失敗</string>
+    <plurals name="taskChecksFailedCount">
+        <item quantity="other">失敗 %1$s件</item>
+    </plurals>
+    <string name="taskChecksIncomplete">取得が不完全</string>
+    <string name="taskChecksNeedsDecision">判断が必要</string>
+    <plurals name="taskChecksNeedsDecisionCount">
+        <item quantity="other">判断が必要 %1$s件</item>
+    </plurals>
+    <string name="taskChecksNeutral">中立</string>
+    <plurals name="taskChecksNeutralCount">
+        <item quantity="other">中立 %1$s件</item>
+    </plurals>
+    <string name="taskChecksNone">チェックなし</string>
+    <string name="taskChecksNoneReported">報告なし</string>
+    <string name="taskChecksOutOfDate">最新ではない</string>
+    <plurals name="taskChecksOutOfDateCount">
+        <item quantity="other">最新ではない %1$s件</item>
+    </plurals>
+    <string name="taskChecksPassed">合格</string>
+    <plurals name="taskChecksPassedCount">
+        <item quantity="other">合格 %1$s件</item>
+    </plurals>
     <string name="taskChecksRequiredNotReported">必須、未報告</string>
+    <plurals name="taskChecksRequiredNotReportedCount">
+        <item quantity="other">必須、未報告 %1$s件</item>
+    </plurals>
+    <string name="taskChecksRunning">実行中</string>
+    <plurals name="taskChecksRunningCount">
+        <item quantity="other">実行中 %1$s件</item>
+    </plurals>
+    <string name="taskChecksSkipped">スキップ</string>
+    <plurals name="taskChecksSkippedCount">
+        <item quantity="other">スキップ %1$s件</item>
+    </plurals>
+    <string name="taskChecksTimedOut">タイムアウト</string>
+    <plurals name="taskChecksTimedOutCount">
+        <item quantity="other">タイムアウト %1$s件</item>
+    </plurals>
+    <string name="taskChecksUnreadable">一部のチェックを取得できません：%1$s</string>
     <string name="taskChecksWaitingForBatch">一括プルリクエスト待ち</string>
+    <string name="taskChecksWaitingToStart">開始待ち</string>
+    <plurals name="taskChecksWaitingToStartCount">
+        <item quantity="other">開始待ち %1$s件</item>
+    </plurals>
     <string name="taskFilesListen">聴く</string>
     <string name="taskFilesNone">このタスクのカードには、まだファイル、画像、録画、サウンドクリップがありません。</string>
     <string name="taskFilesOpenPicture">画像を開く: %1$s</string>

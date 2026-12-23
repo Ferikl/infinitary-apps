@@ -364,8 +364,10 @@ describe("ipc contract", () => {
       "inf:cards:view-close",
       "inf:cards:view-file",
       "inf:cards:view-piece",
-      // The window's unsent message lent to the card overlay, and words the overlay kept with
-      // no window to take them (docs/card-overlay.md, "The message box").
+      // The window's unsent message lent to the card overlay, words the overlay kept with
+      // no window to take them, and words the window gives back to be kept because it was
+      // typed in as they came (docs/card-overlay.md, "The message box").
+      "inf:composer:keep",
       "inf:composer:lent",
       "inf:composer:take-kept",
       // A move from a controlling window: only that computer's program may confirm the transfer of Secrets.
@@ -577,6 +579,7 @@ describe("ipc contract", () => {
       "inf:call:card",
       "inf:call:end",
       "inf:call:moved",
+      "inf:call:output",
       "inf:call:shown",
       "inf:call:start",
       "inf:card-link-input:card",
@@ -764,6 +767,9 @@ describe("ipc contract", () => {
       "inf:plugins:off-panels",
       "inf:plugins:personal:list",
       "inf:plugins:personal:mounts",
+      // A panel the captain pressed in from any window may start sound on its later loads
+      // (docs/live-prototype-security.md, "Sound").
+      "inf:plugins:pressed",
       "inf:plugins:remove",
       "inf:plugins:retry",
       // The captain asked why the Batches panel on another device shows no Start or Pause:

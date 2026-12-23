@@ -66,6 +66,11 @@ import { resetHandlers } from "./dispatcher/resetHandlers";
 import { signInActionHandlers } from "./dispatcher/signInActions";
 import type { CoreEventSink } from "./events";
 import { SignInRequiredError, signInRefusal } from "./forge";
+import {
+  configureWithAccount,
+  setupWithAccount,
+  withMovedAccount,
+} from "./forge/projectAccountChoice";
 import { homeMoveHandlers } from "./homeMove/handlers";
 import type { OutgoingHomeMove } from "./homeMove/outgoing";
 import type { HostCapabilities } from "./host";
@@ -186,6 +191,7 @@ export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvok
   "inf:call:audio",
   "inf:call:card",
   "inf:call:moved",
+  "inf:call:output",
   "inf:call:end",
 ]);
 
@@ -465,7 +471,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:repos:setup": async (spec, accounts) => {
       try {
-        const result = await services.repos.setup(spec);
+        const result = await setupWithAccount(services, spec);
         if (result.repo.kind === "personal")
           throw new Error("Your personal workspace is already managed and cannot be added here.");
         if (result.created) {
@@ -555,6 +561,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
           "Finish or drop the project’s planned and working tasks before changing its folder.",
         );
       try {
+        const before = services.repos.get(repoId);
+        changes = await withMovedAccount(services, before, changes);
         await services.repos.checkDetails(repoId, changes);
         const current = services.repos.get(repoId);
         if (
@@ -571,7 +579,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         const batched = changes.delivery === "queue-pr" && current?.delivery !== "queue-pr";
         if (batched && changes.origin === undefined)
           await services.batches.refuseSquashOnly(repoId);
-        return services.repos.configure(repoId, changes);
+        return configureWithAccount(services, before, repoId, changes);
       } catch (caught) {
         const text = caught instanceof Error ? caught.message : String(caught);
         services.broadcastEvent({
@@ -999,6 +1007,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:call:audio": refuse(CALL_WINDOW_ONLY),
     "inf:call:card": refuse(CALL_WINDOW_ONLY),
     "inf:call:moved": refuse(CALL_WINDOW_ONLY),
+    "inf:call:output": refuse(CALL_WINDOW_ONLY),
     "inf:call:end": refuse(CALL_WINDOW_ONLY),
     ...localYesHandlers(services),
 
@@ -1505,6 +1514,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return runbook ? services.projectRunbooks.allow(runbook) : false;
     },
     "inf:plugins:ask-firstmate": (extensionId) => services.personal.askFirstmate(extensionId),
+    "inf:plugins:pressed": (extensionId) => services.personal.notePressed(extensionId),
     "inf:plugins:off-panels": () => services.personal.offPanels(),
     "inf:plugins:remove": (extensionId, source) => services.removePanel(extensionId, source),
     "inf:plugins:integrations": (extensionId, request, options) =>
@@ -1642,6 +1652,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     if (channel === "inf:call:moved") {
       const [callId, moveId, moved] = parseInvokeRequest("inf:call:moved", rawArgs);
       services.calls.moved(callId, moveId, moved);
+      return { ok: true };
+    }
+    if (channel === "inf:call:output") {
+      const [callId, output] = parseInvokeRequest("inf:call:output", rawArgs);
+      services.calls.output(callId, output);
       return { ok: true };
     }
     if (channel === "inf:call:end") {

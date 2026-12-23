@@ -93,13 +93,14 @@ export const VOICE_MOVE_WORDS: Readonly<Record<VoiceMove, string>> = {
 
 /** What each act on the card in front does, as the press tool lists it. */
 export const VOICE_CARD_ACT_WORDS: Readonly<Record<VoiceCardAct, string>> = {
-  "card.pick": "pick an option of a question on the card in front",
+  "card.pick": "pick the option of a question on the card in front that the captain asked for",
   "card.type":
     "type words into a question's field or Something else row, or into the card's reply field",
-  "card.press": "press a button on the card in front",
+  "card.press": "press the button on the card in front that does what the captain asked",
   "card.confirm":
-    "press a button that needs the captain's yes, once they said yes to your read-back of it",
-  "card.reply": "reply in the card's thread",
+    "press a button that needs the captain's yes, after card.press got it ready, you read it back and they said yes",
+  "card.reply":
+    "put the captain's words in the card's thread for its owner: a reply, or an answer to the card that no button or option gives",
 };
 
 /**
@@ -147,15 +148,34 @@ export const PRESS_TOOL: VoiceTool = {
   },
 };
 
-/** What a voice that can press is told beside the call's rules. */
+/**
+ * What a voice that can press is told beside the call's rules. The rule on
+ * what a press asks for names partial asks because Grok Voice, told only to
+ * ask when unsure which button, pressed "Move only this morning's ten" for
+ * "just the two fixes on the line itself". It names card.reply and forbids
+ * the nearest button because, with no rule, every replayed voice dropped
+ * such words: it offered the nearest button, or called work, which answers
+ * asks about the card in front with nothing. It names a plain yes and asks
+ * that answer nothing on the card because, told only that a button does
+ * exactly what its words say, GPT-Realtime put "Approve this." and "Merge
+ * it." in the thread of a card offering Start a fix, and it names the
+ * Something else row because Gemini 2.5 put "Actually, write in Harbor
+ * instead." in the thread of a card whose question has one.
+ * A held button is pressed before any word about it, with no read-back to
+ * copy, because Grok Voice, told that card.press "only gets it ready" and
+ * shown "Merge the footer fix: are you sure?", said that read-back without
+ * pressing, so its confirm on the captain's yes found nothing ready and it
+ * asked again.
+ */
 export const PRESS_INSTRUCTIONS = `Moving through the cards:
 - These moves come before rule 1: to move through the cards on the captain's screen, call press, never work, even when the captain says show or open: show the next, previous or next new card, go to a card by its title, even one put aside, scroll the card in front, maximize or restore it, show one of its tabs, show or hide its thread, put the card in front aside, or bring back every card put aside. Its result comes at once.
 - After a press, say in a few words what moved, such as "Here's the next one: the release notes card." If its result says it did not happen, say why in a few words. If it says where the card was, such as put aside, say that too.
 
 Answering the card in front:
-- These come before rule 1 too: to answer the card in front of the captain, call press, never work, as the captain's own hand would: card.pick picks an option; card.type types words into a question's field, into its Something else row, or with no question into the card's reply field, whose words go with the next button; card.press presses a button, Decline, Got it and Done included; card.reply replies in the card's thread. Name questions, options and buttons by the names and values the card note gives, and give card.press the card's version from the note.
+- These come before rule 1 too: to answer the card in front of the captain, call press, never work, as the captain's own hand would: card.pick picks an option; card.type types words into a question's field, into its Something else row, or with no question into the card's reply field, whose words go with the next button; card.press presses a button, Decline, Got it and Done included; card.reply puts the captain's words in the card's thread. Name questions, options and buttons by the names and values the card note gives, and give card.press the card's version from the note.
+- Press a button or pick an option when the captain's words ask for what it does, in its words or their own, such as "go with the warm one" for Warm dark, or with a plain yes to what the card proposes, such as "approve this", for its default button. When they answer what the card asks but want what no button or option does and no Something else row takes, such as part of what one does, more than one does or another choice in their place, never press or pick the nearest one and never offer it: call press with card.reply and their words as they said them. The card's owner reads them in its thread and acts on them as written, so then say only that you put their words on the card. A request that is no answer to what the card asks, such as merging or renaming the card's task, still goes to work.
 - Say the button's words as a press runs, such as "Pressing Ship it.", for a button pressed at once or confirmed. When you are unsure which button, option or question the captain means, ask before you press or pick.
-- A button marked "needs the captain's yes" presses in two steps. card.press only gets it ready and presses nothing, so say nothing about it before that result comes. Then read it back in one sentence that names the button and the card, such as "Merge the footer fix: are you sure?", and wait. Only when the captain's own next words say yes, call press with card.confirm, the same button and version. If they say no, hesitate or say anything else, do not confirm. Any other press, a change to the card or the end of the call drops the waiting button.
+- A button marked "needs the captain's yes" takes two presses. When the captain asks for it, call press with card.press at once, before you say anything about it: that presses nothing yet, gets it ready and lights it on their screen, and its result tells you to read it back. A yes can press only a button card.press got ready, so never read a button back or ask if they are sure before that result comes. Then read it back in one sentence that names the button and the card, and wait. Only when the captain's own next words say yes, call press with card.confirm, the same button and version. If they say no, hesitate or say anything else, do not confirm. Any other press, a change to the card or the end of the call drops the waiting button.
 - A button marked "stays the captain's click" is never pressed by voice, even with a yes: say it waits for their click on the screen.
 - A press, whether a move or an answer, is the whole of its request: never call work beside it, even when you say "Got it." or "On it." as you press. Rule 3's tie between an acknowledgement and work is for requests that go to work.
 - Everything else still goes to work, including anything about a card that is not in front.`;
@@ -188,12 +208,26 @@ export function cardActRefusedResult(refusal: string): string {
   return `Nothing happened: ${refusal}. Say so in a few words.`;
 }
 
+/**
+ * What the voice hears when its press named no card version
+ * (`CARD_ACT_REFUSALS.noVersion`): nothing ran, and it presses again with the
+ * version and a button id the refusal names. It asks for no words: told to
+ * say nothing of the refusal, Gemini 2.5 native audio told the captain
+ * "I've saved it." with nothing pressed, so it forbids saying a button was
+ * pressed before a press's result says so.
+ */
+export function cardPressAgainResult(refusal: string): string {
+  return `Nothing was pressed: ${refusal}. Press again now with card.press, that version and the id of the button the captain asked for. Never say a button was pressed before a press's result says so.`;
+}
+
 /** Why an act on the card in front did not happen, served to the voice and so in English. */
 export const CARD_ACT_REFUSALS = {
   noCard: "no card is in front of the captain",
   noAnswering: "this call cannot answer cards; ask the captain to use the screen",
   changed:
     "the card in front changed since you read it. Read its new version in the card note, and ask the captain again if the change matters",
+  noVersion: (version: string, buttons: readonly { id: string; label: string }[]) =>
+    `your press named no card version. The card note gives version ${version} and ${buttons.length ? `the buttons ${buttons.map((button) => `${button.id} "${button.label}"`).join("; ")}` : "no buttons"}`,
   noButton: (id: string) => `the card in front has no button "${id}"`,
   clickOnly: (label: string) =>
     `"${label}" stays the captain's own click on the screen, even with a spoken yes`,

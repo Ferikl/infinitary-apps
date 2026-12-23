@@ -1192,6 +1192,14 @@
     </plurals>
     <string name="cardConsentUsesLine">يستخدم %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">السبب، بكلماتها: «%1$s»</string>
+    <plurals name="cardContributionUncredited">
+        <item quantity="zero">%1$s إيداعات لا تُنسب إلى أحد: عنوان المؤلف أو المُودِع فيها لا يخص أي شخص</item>
+        <item quantity="one">%1$s إيداع لا يُنسب إلى أحد: عنوان مؤلفه أو مُودِعه لا يخص أي شخص</item>
+        <item quantity="two">%1$s إيداعان لا يُنسبان إلى أحد: عنوان المؤلف أو المُودِع فيهما لا يخص أي شخص</item>
+        <item quantity="few">%1$s إيداعات لا تُنسب إلى أحد: عنوان المؤلف أو المُودِع فيها لا يخص أي شخص</item>
+        <item quantity="many">%1$s إيداعًا لا يُنسب إلى أحد: عنوان المؤلف أو المُودِع فيها لا يخص أي شخص</item>
+        <item quantity="other">%1$s إيداع لا يُنسب إلى أحد: عنوان المؤلف أو المُودِع فيها لا يخص أي شخص</item>
+    </plurals>
     <string name="cardCreditsKeepWaiting">متابعة الانتظار</string>
     <string name="cardCrewRefusedHeld">لن يبدأ أي عمل جديد للطاقم على هذا الحساب، وسينتظر عمل الطاقم الجاري عليه، حتى تستأنفه. يبقى إيقاف الحساب مؤقتًا أو إزالته في الإعدادات.</string>
     <string name="cardCrewRefusedKeep">إبقاؤه محتجزًا</string>
@@ -2784,6 +2792,7 @@
     <string name="feedCaptainSaid">القبطان: %1$s</string>
     <string name="feedCaptainSet">القبطان · %1$s</string>
     <string name="feedCaptainSetInPanel">القبطان، في لوحة %1$s · %2$s</string>
+    <string name="feedCardView">%3$s%1$s · %2$s</string>
     <string name="feedCareQuick">سريع</string>
     <string name="feedCareReviewed">متأنٍّ</string>
     <string name="feedCareStandard">افتراضي</string>
@@ -3770,6 +3779,7 @@
     <string name="mergeHeldOther">أصبح طلب سحب آخر هو التغيير الحالي لهذه المهمة بعد ظهور هذه البطاقة. يعود الدمج عندما تعرضه البطاقة.</string>
     <string name="mergeHeldPushed">دُفعت نسخة أحدث بعد ظهور هذه البطاقة. يعود الدمج عندما تعرض البطاقة النسخة الأحدث.</string>
     <string name="mergeHeldUnpushed">يحتوي فرع هذه المهمة على إيداعات أحدث لم تُدفع. يعود الدمج عندما يدفعها فرد الطاقم ويعرض هذه البطاقة من جديد.</string>
+    <string name="mergeLocalConflict">تعذّر الدمج: تعارض مع عمل أحدث في %1$s في الملفات التالية: %2$s. يعمل فرد الطاقم على تحديث التغيير.</string>
     <string name="mergeReadingAllLow">يدمج التوجيه التغيير فقط عندما تكون كل المخاطر منخفضة.</string>
     <string name="mergeReadingAskAnyHigh">يترك التوجيه لك قرار أي تغيير فيه خطر عالٍ.</string>
     <string name="mergeReadingAskHigh">يترك التوجيه لك قرار التغيير المقيَّم عاليًا في %1$s.</string>
@@ -4140,6 +4150,7 @@
     <string name="panelChangeAutomationPauseAll">إيقاف كل الأتمتة مؤقتًا</string>
     <string name="panelChangeAutomationState">إيقاف أتمتة مؤقتًا أو استئنافها</string>
     <string name="panelChangeCardSize">حجم البطاقات</string>
+    <string name="panelChangeCardView">عرض البطاقات المنتظرة في كومة أو قائمة</string>
     <string name="panelChangeCopyStop">إيقاف الاحتفاظ بنسخة على حاسوب آخر</string>
     <string name="panelChangeCostLimit">متى تسأل المهمة قبل أن تنفق أكثر</string>
     <string name="panelChangeCrewGrouping">كيف تجمّع رسوم الطاقم المتحركة الطاقم</string>
@@ -4417,6 +4428,7 @@
     <string name="phoneCardsAddPhotos">إضافة صور</string>
     <string name="phoneCardsAnswerRequiredFirst">أجب عن كل سؤال مطلوب أولًا.</string>
     <string name="phoneCardsApprovalAsks">كل «سماح» هنا يطلب %1$s.</string>
+    <string name="phoneCardsApprovalComputer">استخدم جهاز Mac أو كمبيوتر Windows مُعدًا للموافقة على استخدام الأسرار.</string>
     <string name="phoneCardsApprovalOnDevices">لا يستطيع %1$s التأكد من أنك أنت، لذا اسمح بهذا مرة واحدة على %2$s.</string>
     <string name="phoneCardsApprovalStillWaiting">لم يقبل %1$s هذا القرار. لا يزال الاستخدام بالانتظار.</string>
     <string name="phoneCardsApprovalTurnOn">للسماح من هنا، فعّل «يوافق على استخدام الأسرار» في الإعدادات. يمكنك أيضًا السماح على %1$s.</string>
@@ -5542,6 +5554,7 @@
         <item quantity="many">%1$s مهمةً في %2$s تُنفَّذ الآن محليًا، دون طلب سحب.</item>
         <item quantity="other">%1$s مهمة في %2$s تُنفَّذ الآن محليًا، دون طلب سحب.</item>
     </plurals>
+    <string name="projectsForgeAccountUpdate">يجب تحديث %1$s قبل أن يتمكن من العمل على مشروع يستخدم أحد عدة حسابات على مستضيف الشيفرة الخاص به.</string>
     <string name="projectsHost">مستضيف المشروع</string>
     <string name="projectsMoveAfterNew">مشروع مستقل (%1$s)</string>
     <string name="projectsMoveAfterRevive">مشروعه المستقل مجددًا (%1$s)</string>
@@ -5698,6 +5711,45 @@
     <string name="projectsTagTitle">تظهر فقط في %1$s</string>
     <string name="projectsWorkingBranchMissing">%1$s ليس فرعًا حيث يعيش هذا المشروع، لذلك لا يمكن أن يبدأ العمل منه.</string>
     <string name="projectsWorkingBranchUpdate">يجب تحديث %2$s قبل أن يبدأ العمل الجديد من %1$s.</string>
+    <string name="recordAbout">%2$s %1$s</string>
+    <string name="recordAboutAnswered">تمت الإجابة عنها.</string>
+    <string name="recordAboutBlocker">%1$s، التي تنتظرها هذه المهمة،</string>
+    <string name="recordAboutBuiltOn">%1$s، المبنية على هذه المهمة،</string>
+    <string name="recordAboutCarriedOn">أُغلقت: تواصل %1$s عملها.</string>
+    <string name="recordAboutClosed">أُغلقت.</string>
+    <string name="recordAboutCouldNotMerge">تعذّر دمجها.</string>
+    <string name="recordAboutDiscarded">تم تجاهلها.</string>
+    <string name="recordAboutDropped">أُسقطت.</string>
+    <string name="recordAboutDroppedFor">أُسقطت: تحل %1$s محلها.</string>
+    <string name="recordAboutDroppedWhy">أُسقطت: %1$s.</string>
+    <string name="recordAboutFailed">فشلت.</string>
+    <string name="recordAboutFiled">أُنشئت.</string>
+    <string name="recordAboutFiledFrom">أُنشئت هذه المهمة أثناء العمل على %1$s.</string>
+    <string name="recordAboutFinished">انتهت.</string>
+    <string name="recordAboutFollowUp">%1$s، التي أنشأتها هذه المهمة،</string>
+    <string name="recordAboutMerged">دُمجت.</string>
+    <string name="recordAboutMergedBranch">دمجت الفرع %1$s.</string>
+    <string name="recordAboutMergedPullRequest">دمجت طلب السحب %1$s.</string>
+    <string name="recordAboutNoLongerFiledFrom">لم تعد %1$s مصدرًا لهذه المهمة.</string>
+    <string name="recordAboutNoLongerRelated">لم تعد %1$s مرتبطة بهذه المهمة.</string>
+    <string name="recordAboutNoLongerReplaces">لم تعد %1$s تحل محل هذه المهمة.</string>
+    <string name="recordAboutNoLongerWaits">لم تعد %1$s تنتظر هذه المهمة.</string>
+    <string name="recordAboutOpenedPull">فتحت طلب سحب.</string>
+    <string name="recordAboutOpenedPullRequest">فتحت طلب السحب %1$s.</string>
+    <string name="recordAboutOrigin">%1$s، التي أُنشئت منها هذه المهمة،</string>
+    <string name="recordAboutParent">%1$s، التي هذه المهمة جزء منها،</string>
+    <string name="recordAboutPart">%1$s، وهي جزء من هذه المهمة،</string>
+    <string name="recordAboutPushedBranch">دفعت الفرع %1$s.</string>
+    <string name="recordAboutRelated">ترتبط %1$s بهذه المهمة.</string>
+    <string name="recordAboutRelatedTask">%1$s، المرتبطة بهذه المهمة،</string>
+    <string name="recordAboutReleased">أُصدرت.</string>
+    <string name="recordAboutReplaced">%1$s، التي حلّت هذه المهمة محلها،</string>
+    <string name="recordAboutReplacement">%1$s، التي حلّت محل هذه المهمة،</string>
+    <string name="recordAboutReplaces">تحل %1$s محل هذه المهمة.</string>
+    <string name="recordAboutStarted">بدأت.</string>
+    <string name="recordAboutVia">%1$s، التي حلّت محل %2$s،</string>
+    <string name="recordAboutWaiter">%1$s، التي تنتظر هذه المهمة،</string>
+    <string name="recordAboutWaits">تنتظر %1$s هذه المهمة.</string>
     <plurals name="recordAgeDays">
         <item quantity="zero">قبل %1$s يوم</item>
         <item quantity="one">قبل %1$s يوم</item>
@@ -5727,6 +5779,7 @@
     <string name="recordAgeShortHours">%1$s س</string>
     <string name="recordAgeShortMinutes">%1$s د</string>
     <string name="recordAgeShortNow">الآن</string>
+    <string name="recordCancelRequested">طُلب الإلغاء</string>
     <string name="recordCardClosed">مغلقة</string>
     <string name="recordCardDecision">قرار</string>
     <string name="recordCardNote">ملاحظة</string>
@@ -5735,7 +5788,54 @@
     <string name="recordCareCareful">متأنٍّ</string>
     <string name="recordCareDefault">افتراضي</string>
     <string name="recordCareQuick">سريع</string>
+    <string name="recordChecksFailed">فشلت الفحوصات.</string>
+    <string name="recordChecksFailedOnBranch">فشلت فحوصات الفرع %1$s.</string>
+    <string name="recordChecksFailedOnBranchRound">فشلت فحوصات الفرع %1$s، الجولة المسجّلة %2$s.</string>
+    <string name="recordChecksFailedOnPullRequest">فشلت فحوصات طلب السحب %1$s.</string>
+    <string name="recordChecksFailedOnPullRequestRound">فشلت فحوصات طلب السحب %1$s، الجولة المسجّلة %2$s.</string>
+    <string name="recordChecksFailedRound">فشلت الفحوصات، الجولة المسجّلة %1$s.</string>
+    <string name="recordChecksMergedOutside">دُمج طلب السحب خارج التطبيق.</string>
+    <string name="recordChecksMergedOutsideNamed">دُمج طلب السحب %1$s خارج التطبيق.</string>
+    <string name="recordChecksPassed">نجحت الفحوصات.</string>
+    <string name="recordChecksPassedOnBranch">نجحت فحوصات الفرع %1$s.</string>
+    <string name="recordChecksPassedOnPullRequest">نجحت فحوصات طلب السحب %1$s.</string>
+    <string name="recordChecksRead">الفحوصات: %1$s.</string>
+    <string name="recordChecksReadOnBranch">فحوصات الفرع %1$s: %2$s.</string>
+    <string name="recordChecksReadOnPullRequest">فحوصات طلب السحب %1$s: %2$s.</string>
+    <string name="recordChecksRunning">الفحوصات قيد التشغيل.</string>
+    <string name="recordChecksRunningOnBranch">فحوصات الفرع %1$s قيد التشغيل.</string>
+    <string name="recordChecksRunningOnPullRequest">فحوصات طلب السحب %1$s قيد التشغيل.</string>
+    <string name="recordClosedAllFinished">انتهى كل ما تحتها</string>
+    <string name="recordClosedAnswered">تمت الإجابة</string>
     <string name="recordClosedBeforeStart">أغلقت هذه المهمة قبل أن تبدأ.</string>
+    <string name="recordClosedBuilderClosed">لم تعد لازمة - أُغلقت مهمة من بنى التغيير</string>
+    <string name="recordClosedCancelled">أُلغيت</string>
+    <string name="recordClosedCardGone">لم تعد بطاقتها موجودة</string>
+    <string name="recordClosedChose">اختير «%1$s»</string>
+    <string name="recordClosedDiscarded">تم التجاهل</string>
+    <string name="recordClosedDroppedWhy">أُسقطت - %1$s</string>
+    <string name="recordClosedFailed">فشلت: %1$s</string>
+    <string name="recordClosedFailedUnknown">فشلت: السبب غير معروف</string>
+    <string name="recordClosedFinished">انتهت</string>
+    <string name="recordClosedFinishedWith">انتهت: %1$s</string>
+    <string name="recordClosedLanded">دُمجت في الفرع الرئيسي</string>
+    <string name="recordClosedLandedFastForward">دُمجت في الفرع الرئيسي (تقديم سريع)</string>
+    <string name="recordClosedLandedMerge">دُمجت في الفرع الرئيسي (إيداع دمج)</string>
+    <string name="recordClosedLandedPr">دُمجت في الفرع الرئيسي (طلب سحب)</string>
+    <string name="recordClosedMerged">دُمجت</string>
+    <string name="recordClosedNoLongerWanted">أُسقطت - لم تعد مطلوبة</string>
+    <string name="recordClosedNoneWentAhead">لم يمضِ شيء مما تحتها</string>
+    <string name="recordClosedParentClosed">لم تعد لازمة - أُغلقت «%1$s»</string>
+    <string name="recordClosedParentDropped">لم تعد لازمة - أُسقطت «%2$s» (%1$s)</string>
+    <string name="recordClosedProgramDropped">لم تعد لازمة - أُسقط برنامجها</string>
+    <string name="recordClosedProgramEnded">لم تعد لازمة - انتهى برنامجها دون أن ينتظرها</string>
+    <string name="recordClosedProgramRead">تمت الإجابة - قرأ برنامجها نتيجتها</string>
+    <string name="recordClosedReleased">أُصدرت عبر عملية خارجية</string>
+    <string name="recordClosedScriptFinished">انتهى نصها البرمجي</string>
+    <string name="recordClosedScriptStopped">توقف نصها البرمجي: %1$s</string>
+    <string name="recordClosedSettled">حُسمت</string>
+    <string name="recordClosedSuperseded">حلّ محلها غيرها</string>
+    <string name="recordClosedWithdrawn">سُحبت لتقادمها</string>
     <string name="recordComparedComputers">الحواسيب التي قورنت عند البدء</string>
     <string name="recordContinue">متابعة</string>
     <string name="recordCreated">أُنشئت المهمة «%1$s»</string>
@@ -5813,12 +5913,18 @@
     <string name="recordHelperAskFirstMate">اطلب من نائب القبطان تغيير هذه الإعدادات لهذه المهمة.</string>
     <string name="recordHelperClosed">هذه المهمة مغلقة. تبقى سياساتها محفوظة كسجل.</string>
     <string name="recordHelperLocalCare">يستخدم الدمج المحلي العناية «افتراضي»؛ وتبقى العناية «متأنٍّ» مطلوبة لطلبات السحب.</string>
+    <string name="recordHitProblem">واجهت مشكلة: %1$s</string>
+    <string name="recordInterruptRequested">طُلبت المقاطعة</string>
     <string name="recordKnowledgeUsedNote">ما أعلن هذا العمل أنه اعتمد عليه، بحسب التعديل الذي استخدمه. فتح أي منها لا يسجّل استخدامًا.</string>
     <string name="recordLabelKnowledgeUsed">المعرفة المستخدمة</string>
     <string name="recordLabelLiveValidation">التحقق المباشر</string>
     <string name="recordLabelMore">المزيد</string>
     <string name="recordLandsCare">العناية: %1$s</string>
     <string name="recordLandsMerged">دُمج</string>
+    <string name="recordLinkedFollowUp">أُنشئت مهمة لاحقة: «%2$s» (%1$s)</string>
+    <string name="recordLinkedRelated">مرتبطة بـ «%2$s» (%1$s)</string>
+    <string name="recordLinkedReplaces">تحل محل «%2$s» (%1$s)</string>
+    <string name="recordLinkedWaitsFor">تنتظر «%2$s» (%1$s)</string>
     <string name="recordMergedPullRequest">دُمج طلب السحب %1$s.</string>
     <string name="recordMergingAsksFirst">يسأل أولًا</string>
     <string name="recordMergingOnItsOwn">يدمج تلقائيًا</string>
@@ -5987,6 +6093,16 @@
     <string name="recordStartedCrewmateOn">بدأ فرد من الطاقم باستخدام %1$s.</string>
     <string name="recordStartedOn">بدأ %2$s باستخدام %1$s.</string>
     <string name="recordStarting">جارٍ البدء</string>
+    <string name="recordStatusCardWaitLifted">لم تعد بطاقتها تنتظر %1$s</string>
+    <string name="recordStatusDirectionSaving">التوجيه المختار بانتظار حفظه والتحقق منه</string>
+    <string name="recordStatusHeld">معلّقة حتى ينتهي انتظارها: %1$s</string>
+    <string name="recordStatusHoldLifted">رُفع التعليق</string>
+    <string name="recordStatusOpenAgainFiled">مفتوحة من جديد: أُنشئ جزء تحتها (%1$s)</string>
+    <string name="recordStatusOpenAgainOpen">مفتوحة من جديد: لا يزال جزء تحتها مفتوحًا</string>
+    <string name="recordStatusProgramStarted">بدأ البرنامج</string>
+    <string name="recordStatusStartWaitLifted">لم يعد بدؤها ينتظر %1$s</string>
+    <string name="recordStatusStartedOnRequest">بدأت بناءً على طلب</string>
+    <string name="recordStatusStarting">جارٍ البدء</string>
     <string name="recordSwitchKeep">الإبقاء على %1$s</string>
     <string name="recordSwitchNow">التبديل الآن</string>
     <string name="recordSwitchRunning">جارٍ التبديل إلى %1$s الآن. يتابع من حيث توقف الدور الأخير.</string>
@@ -5998,6 +6114,10 @@
     <string name="recordToldCrewmateSomething">قلت شيئًا لفرد الطاقم.</string>
     <string name="recordTryAgain">إعادة المحاولة</string>
     <string name="recordUndated">بلا تاريخ · %1$s</string>
+    <string name="recordUnlinkedBlockedBy">لم تعد «%1$s» تعيقها</string>
+    <string name="recordUnlinkedDiscoveredFrom">لم تعد «%1$s» مهمة لاحقة</string>
+    <string name="recordUnlinkedRelated">لم تعد مرتبطة بـ «%1$s»</string>
+    <string name="recordUnlinkedReplacing">لم تعد تحل محل «%1$s»</string>
     <string name="recordUnreadable">تعذّرت قراءة هذا السجل.</string>
     <string name="recordUseConcept">مفهوم</string>
     <string name="recordUseCurrentRevision">استُخدم التعديل %1$s، وهو الحالي</string>
@@ -6214,10 +6334,10 @@
     <string name="secretsApprovalSecret">السر</string>
     <string name="secretsApprovalSecrets">الأسرار</string>
     <string name="secretsApprovalSends">يرسل إلى</string>
-    <string name="secretsApprovalTaskMany">%1$s مع هذه الأسرار، مهما كان البرنامج النصي</string>
-    <string name="secretsApprovalTaskManyOn">%2$s على %1$s مع هذه الأسرار، مهما كان البرنامج النصي</string>
-    <string name="secretsApprovalTaskOne">%1$s مع هذا السر، مهما كان البرنامج النصي</string>
-    <string name="secretsApprovalTaskOneOn">%2$s على %1$s مع هذا السر، مهما كان البرنامج النصي</string>
+    <string name="secretsApprovalTaskMany">أي برنامج في هذه المهمة مع هذه الأسرار، حتى تُغلق المهمة</string>
+    <string name="secretsApprovalTaskManyOn">أي برنامج في هذه المهمة على %1$s مع هذه الأسرار، حتى تُغلق المهمة</string>
+    <string name="secretsApprovalTaskOne">أي برنامج في هذه المهمة مع هذا السر، حتى تُغلق المهمة</string>
+    <string name="secretsApprovalTaskOneOn">أي برنامج في هذه المهمة على %1$s مع هذا السر، حتى تُغلق المهمة</string>
     <string name="secretsApprovalTitleApp">هل تعطي %1$s إلى Infinitary؟</string>
     <string name="secretsApprovalTitleProgram">هل تعطي %2$s إلى %1$s؟</string>
     <string name="secretsApprovalTitleProgramOne">هل تعطي %1$s إلى %2$s؟</string>
@@ -6304,6 +6424,7 @@
     <string name="secretsKeyOpenTitle">اختيار مفتاح الاسترداد المنفصل الخاص به</string>
     <string name="secretsKeySaveMessage">احفظ هذا المفتاح بعيدًا عن الأرشيف. يستطيع أي شخص يملكهما معًا قراءة الأسرار المحفوظة. لا يمكن إعادة تعيين المفتاح.</string>
     <string name="secretsKeySaveTitle">حفظ مفتاح الاسترداد المنفصل</string>
+    <string name="secretsMacConfirmAlways">السماح بـ %1$s من الاستخدامات على %2$s والسماح دائمًا لأي برنامج باستخدام أسرارها</string>
     <string name="secretsMacConfirmBring">إعطاء مفاتيح محفوظة لبرنامج مرة واحدة لجلب الأسرار على %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="zero">السماح مرة واحدة بـ %1$s استخدام للأسرار على %2$s</item>
@@ -6313,6 +6434,7 @@
         <item quantity="many">السماح مرة واحدة بـ %1$s استخدامًا للأسرار على %2$s</item>
         <item quantity="other">السماح مرة واحدة بـ %1$s استخدام للأسرار على %2$s</item>
     </plurals>
+    <string name="secretsMacConfirmShort">السماح بهذه القراءة على %1$s لمدة %2$s دقيقة أو %3$s من الاستخدامات، أيهما أسبق</string>
     <plurals name="secretsMacConfirmTask">
         <item quantity="zero">السماح بـ %1$s استخدام للأسرار لمهامها على %2$s</item>
         <item quantity="one">السماح باستخدام واحد للأسرار لمهمته على %2$s</item>
@@ -6366,7 +6488,7 @@
         <item quantity="other">السماح لـ %1$s برنامج معروض في Infinitary باستخدام أسرارها حتى نهاية مهامها.</item>
     </plurals>
     <string name="secretsRowsDeny">يرفض كل الصفوف، ويعلم بذلك كل زميل في الطاقم</string>
-    <string name="secretsRowsEachTask">برنامج كل صف محدد مع أسراره، مهما كان البرنامج النصي، لمهمة ذلك الصف</string>
+    <string name="secretsRowsEachTask">أي برنامج في مهمة كل صف محدد مع أسرار ذلك الصف، حتى تُغلق المهمة</string>
     <string name="secretsRowsJoined">انضم بينما كانت هذه البطاقة تنتظر</string>
     <string name="secretsRowsLead">تنتظر على هذا الحاسوب، الأقدم أولًا. يأتي كل صف محددًا؛ ألغِ تحديد «السماح» لأي صف لا تريد تشغيله.</string>
     <string name="secretsRowsNoneTicked">لا يوجد صف محدد، لذا لم يُسمح بشيء. حدد صفًا، أو اختر «ليس الآن».</string>
@@ -6385,9 +6507,11 @@
     <string name="secretsWindowAdded">أضاف %1$s ‏%2$s إلى الأسرار.</string>
     <string name="secretsWindowApprover">أكّد %1$s أن %2$s يوافق على استخدامات الأسرار.</string>
     <string name="secretsWindowCancelled">ألغى %1$s الطلب المنتظر لـ %2$s.</string>
+    <string name="secretsWindowDecision">تأكيد على %1$s: %2$s</string>
     <string name="secretsWindowEnded">أنهى %1$s الوصول إلى %2$s.</string>
     <string name="secretsWindowForgot">نسي %1$s ‏%2$s في الأسرار.</string>
     <string name="secretsWindowHistory">حذف %1$s سجل استخدام الأسرار.</string>
+    <string name="secretsWindowNamedDecision">تأكيد على %1$s: %3$s — %2$s</string>
     <string name="secretsWindowReplaced">استبدل %1$s ‏%2$s في الأسرار.</string>
     <string name="sentFilePasted">نص ملصق</string>
     <string name="sentPictureGone">لم تعد نسختها المحفوظة موجودة</string>
@@ -6409,6 +6533,9 @@
         <item quantity="many">%1$s · %2$s تحتاج إلى تسجيل الدخول</item>
         <item quantity="other">%1$s · %2$s تحتاج إلى تسجيل الدخول</item>
     </plurals>
+    <string name="settingsAddProjectAccount">الحساب</string>
+    <string name="settingsAddProjectAccountAutomatic">الحساب الذي يستطيع فتحه</string>
+    <string name="settingsAddProjectAccountCheckFailed">تعذّر على Infinitary التحقق من أي حساباتك على %1$s يمكنه فتح هذا المشروع. حاول مجددًا بعد لحظات.</string>
     <string name="settingsAddProjectAdd">إضافة</string>
     <string name="settingsAddProjectAddFolder">إضافة مجلد</string>
     <string name="settingsAddProjectAdded">أُضيف %1$s.</string>
@@ -6417,6 +6544,7 @@
     <string name="settingsAddProjectAddedMark">مضاف</string>
     <string name="settingsAddProjectAdding">جارٍ الإضافة...</string>
     <string name="settingsAddProjectAlreadyAdded">%1$s مضاف بالفعل. صفه مفتوح.</string>
+    <string name="settingsAddProjectChooseAccount">يمكن لأكثر من حساب من حساباتك فتح هذا المشروع: %1$s. اختر حسابًا من «الحساب»، ثم أضفه مرة أخرى.</string>
     <string name="settingsAddProjectClose">إغلاق</string>
     <string name="settingsAddProjectFind">البحث عن مستودع</string>
     <string name="settingsAddProjectFirstmate">ترحيل إعداد kunchenguid/firstmate</string>
@@ -6430,6 +6558,7 @@
     <string name="settingsAddProjectName">الاسم</string>
     <string name="settingsAddProjectNew">مشروع جديد</string>
     <string name="settingsAddProjectNewProject">مشروع فارغ في %1$s. تُدمج تغييراته على %2$s؛ ويمكنك تغيير ذلك في صفه.</string>
+    <string name="settingsAddProjectNoAccountOpens">لا يمكن لأي من حساباتك على %1$s فتح هذا المشروع. سجّل الدخول إلى حساب يمكنه ذلك، ثم حاول مجددًا.</string>
     <string name="settingsAddProjectNotAllListed">لم يُفحص كل مستودع لك على %1$s، لذا قد يكون بعضها غير ظاهر هنا. لإضافة أحدها، الصق رابطه أدناه.</string>
     <string name="settingsAddProjectOrPasteLink">أو الصق رابطًا من %1$s</string>
     <string name="settingsAddProjectOtherHost">لمستضيف آخر، اسأل نائب القبطان.</string>
@@ -6456,6 +6585,8 @@
     <string name="settingsAppearanceCardSizeDescription">اختر كيف تُفتح البطاقات. يظل بإمكانك تغيير حجم كل بطاقة.</string>
     <string name="settingsAppearanceCardUsual">عادي</string>
     <string name="settingsAppearanceCardWide">عريض</string>
+    <string name="settingsAppearanceCardsList">عرض البطاقات في قائمة</string>
+    <string name="settingsAppearanceCardsStack">عرض البطاقات في كومة</string>
     <string name="settingsAppearanceCrewGroupedByComputer">جُمّعت رسوم الطاقم المتحركة حسب الحاسوب</string>
     <string name="settingsAppearanceCrewGroupedByProject">جُمّعت رسوم الطاقم المتحركة حسب المشروع</string>
     <string name="settingsAppearanceCrewGrouping">تجميع رسوم الطاقم المتحركة</string>
@@ -7387,6 +7518,8 @@
     <string name="settingsFontReading">خط القراءة</string>
     <string name="settingsFontReadingDescription">ما يكتبه الطاقم على البطاقات.</string>
     <string name="settingsFontSameAsApp">مثل خط التطبيق</string>
+    <string name="settingsForgeAccountSignInAgain">تعذّر على Infinitary قراءة تسجيل الدخول إلى %1$s الذي تستخدمه مشاريعك، لذا لا يعرف الحساب الذي تستخدمه. سجّل الدخول إلى ذلك الحساب مرة أخرى، ثم حاول.</string>
+    <string name="settingsForgeAccountUnconfirmed">تعذّر على Infinitary التأكد من حساب %1$s الذي تستخدمه مشاريعك الآن، لذا لم يتغيّر شيء. حاول مجددًا بعد لحظات.</string>
     <string name="settingsForgeBrowserGitlabAdd">إضافة تطبيق جديد</string>
     <string name="settingsForgeBrowserGitlabApplicationId">معرّف التطبيق</string>
     <string name="settingsForgeBrowserGitlabConfidential">سري</string>
@@ -7416,6 +7549,7 @@
     <string name="settingsForgeCommitsAs">يودِع باسم</string>
     <string name="settingsForgeConnecting">جارٍ الاتصال...</string>
     <string name="settingsForgeDeviceRole">يستنسخ ويدفع</string>
+    <string name="settingsForgeGithubCliTooOld">إصدار GitHub CLI أقدم من %1$s، وهو أول إصدار يمكنه تسجيل الدخول بحساب واحد من عدة حسابات. حدّث GitHub CLI ثم حاول مجددًا.</string>
     <string name="settingsForgeKeyDataCenterScopes">امنح الرمز صلاحيتي Project read وRepository write.</string>
     <string name="settingsForgeKeyNotDataCenter">لم يستجب %1$s كما يستجيب Bitbucket Data Center 8.19 أو أحدث. تحقّق من العنوان.</string>
     <string name="settingsForgeMakeKey">إنشاء مفتاح على %1$s</string>
@@ -7695,6 +7829,8 @@
     <string name="settingsImageGenerationHeading">إنشاء الصور</string>
     <string name="settingsImageGenerationIntro">يصنع أفراد الطاقم الصور بهذه المصادر عندما يحتاج عملهم إلى صورة، مثل أيقونة أو رسم لشخصية أو رسم توضيحي.</string>
     <string name="settingsImageGenerationSaveFailed">تعذّر حفظ قائمة إنشاء الصور. حاول مرة أخرى.</string>
+    <string name="settingsIntegrationsAccountProjects">المشاريع التي تستخدم %1$s: %2$s. انقلها إلى حساب آخر، أو اترك مهامها في الانتظار حتى يُسجَّل الدخول إلى %1$s مجددًا.</string>
+    <string name="settingsIntegrationsAccountRemoval">إزالة %1$s</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="zero">%1$s إجراء</item>
         <item quantity="one">%1$s إجراء</item>
@@ -7761,7 +7897,10 @@
     </plurals>
     <string name="settingsIntegrationsHomeLineNone">حاسوب نائب القبطان.</string>
     <string name="settingsIntegrationsIntro">ما يصل إليه نائب القبطان وطاقمك خارج مشاريعك، وكيف يصل كل حاسوب إلى حيث تُستضاف مشاريعك.</string>
+    <string name="settingsIntegrationsKeepAccount">الإبقاء على الحساب</string>
+    <string name="settingsIntegrationsLeaveProjectsWaiting">تركها في الانتظار والإزالة</string>
     <string name="settingsIntegrationsMcpAdd">خادم MCP</string>
+    <string name="settingsIntegrationsMoveProjects">نقلها إلى %1$s والإزالة</string>
     <string name="settingsIntegrationsPauseDetail">لا يصل إليه أحد حتى تستأنفه</string>
     <string name="settingsIntegrationsPaused">متوقف مؤقتًا</string>
     <string name="settingsIntegrationsPlace">مسموح دائمًا هنا</string>
@@ -8471,6 +8610,9 @@
     <string name="settingsProjectsFolderPickerFailed">تعذّر فتح منتقي المجلدات. يُرجى المحاولة مجددًا.</string>
     <string name="settingsProjectsFolderSave">حفظ</string>
     <string name="settingsProjectsFolderUseDefault">استخدام الافتراضي</string>
+    <string name="settingsProjectsForgeAccount">الحساب</string>
+    <string name="settingsProjectsForgeAccountDescription">الحساب على مستضيف الشيفرة لهذا المشروع، الذي يجلب التغييرات ويدفعها ويفتح طلبات السحب وتحمل الإيداعات اسمه.</string>
+    <string name="settingsProjectsForgeAccountSignedOut">تم تسجيل الخروج (تنتظره المهام)</string>
     <string name="settingsProjectsGroupNameDescription">يحتفظ مشروعك برمزه %1$s وسجله. ويحتفظ كل مستودع باسمه.</string>
     <string name="settingsProjectsIntegrations">التكاملات</string>
     <string name="settingsProjectsIntegrationsDescription">الاتصالات المقيّدة بـ«الاستخدام في» التي يمكن أن يصل إليها عمل هذا المشروع. غيّر «الاستخدام في» لاتصال من الإعدادات ← التكاملات.</string>
@@ -8743,8 +8885,8 @@
     <string name="settingsSecretsAllowedBySetting">مسموح بإعدادك</string>
     <string name="settingsSecretsAllowedForItsTask">مسموح لمهمته</string>
     <string name="settingsSecretsAllowedForItsTaskOn">مسموح لمهمته على %1$s</string>
-    <string name="settingsSecretsAllowedForTaskRow">يمكن لـ %1$s استخدامه في «%2$s»</string>
-    <string name="settingsSecretsAllowedForTaskRowOn">يمكن لـ %2$s على %1$s استخدامه في «%3$s»</string>
+    <string name="settingsSecretsAllowedForTaskRow">يمكن لأي برنامج في «%2$s» استخدام %1$s</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">يمكن لأي برنامج في «%3$s» على %1$s استخدام %2$s</string>
     <string name="settingsSecretsAlwaysConfirm">ضبط %1$s على «مسموح دائمًا»، ليتمكن أي برنامج يشغّله الطاقم من استخدامه دون أن يسألك.</string>
     <string name="settingsSecretsAlwaysLabel">استخدام الطاقم</string>
     <string name="settingsSecretsAlwaysNote">يستطيع أي برنامج يشغّله طاقمك استخدام هذا المفتاح، على أي حاسوب من حواسيبك، دون بطاقة. ما يتلقّاه يمكنه الاحتفاظ به أو إرساله. اختر هذا فقط لمفتاح له حد للإنفاق لدى مزوّده.</string>
@@ -9024,6 +9166,8 @@
     <string name="settingsSubscriptionsClaudeOwnLogin">مسجّل الدخول لـ Infinitary فقط</string>
     <string name="settingsSubscriptionsClaudeSignIn">تسجيل الدخول إلى Claude على %1$s</string>
     <string name="settingsSubscriptionsClaudeTerminalLogin">تسجيل دخول Claude في الطرفية لديك</string>
+    <string name="settingsSubscriptionsComputerMarked">%1$s: %2$s</string>
+    <string name="settingsSubscriptionsComputers">الحواسيب</string>
     <string name="settingsSubscriptionsConnecting">جارٍ الاتصال...</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailable">الاستخدام الإضافي مفعّل</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailableUsed">الاستخدام الإضافي مفعّل · استُخدم %1$s%% من حدّك الشهري</string>
@@ -9945,8 +10089,137 @@
     <string name="taskBrowserStoppedIdle">أُوقف بعد 30 دقيقة دون استخدام</string>
     <string name="taskBrowserStoppedQuit">توقف عند إغلاق Infinitary</string>
     <string name="taskBrowserStoppedTaskClosed">أُوقف عند إغلاق المهمة</string>
+    <string name="taskChecksAllowedToFail">مسموح بفشلها</string>
+    <plurals name="taskChecksAllowedToFailCount">
+        <item quantity="zero">مسموح بفشلها: %1$s</item>
+        <item quantity="one">مسموح بفشلها: %1$s</item>
+        <item quantity="two">مسموح بفشلها: %1$s</item>
+        <item quantity="few">مسموح بفشلها: %1$s</item>
+        <item quantity="many">مسموح بفشلها: %1$s</item>
+        <item quantity="other">مسموح بفشلها: %1$s</item>
+    </plurals>
+    <string name="taskChecksCancelled">أُلغيت</string>
+    <plurals name="taskChecksCancelledCount">
+        <item quantity="zero">أُلغيت: %1$s</item>
+        <item quantity="one">أُلغيت: %1$s</item>
+        <item quantity="two">أُلغيت: %1$s</item>
+        <item quantity="few">أُلغيت: %1$s</item>
+        <item quantity="many">أُلغيت: %1$s</item>
+        <item quantity="other">أُلغيت: %1$s</item>
+    </plurals>
+    <string name="taskChecksDidNotStart">لم يبدأ</string>
+    <plurals name="taskChecksDidNotStartCount">
+        <item quantity="zero">لم يبدأ: %1$s</item>
+        <item quantity="one">لم يبدأ: %1$s</item>
+        <item quantity="two">لم يبدأ: %1$s</item>
+        <item quantity="few">لم يبدأ: %1$s</item>
+        <item quantity="many">لم يبدأ: %1$s</item>
+        <item quantity="other">لم يبدأ: %1$s</item>
+    </plurals>
+    <string name="taskChecksError">خطأ</string>
+    <plurals name="taskChecksErrorCount">
+        <item quantity="zero">خطأ: %1$s</item>
+        <item quantity="one">خطأ: %1$s</item>
+        <item quantity="two">خطأ: %1$s</item>
+        <item quantity="few">خطأ: %1$s</item>
+        <item quantity="many">خطأ: %1$s</item>
+        <item quantity="other">خطأ: %1$s</item>
+    </plurals>
+    <string name="taskChecksFailed">فشلت</string>
+    <plurals name="taskChecksFailedCount">
+        <item quantity="zero">فشلت: %1$s</item>
+        <item quantity="one">فشلت: %1$s</item>
+        <item quantity="two">فشلت: %1$s</item>
+        <item quantity="few">فشلت: %1$s</item>
+        <item quantity="many">فشلت: %1$s</item>
+        <item quantity="other">فشلت: %1$s</item>
+    </plurals>
+    <string name="taskChecksIncomplete">القراءة غير مكتملة</string>
+    <string name="taskChecksNeedsDecision">يحتاج إلى قرار</string>
+    <plurals name="taskChecksNeedsDecisionCount">
+        <item quantity="zero">يحتاج إلى قرار: %1$s</item>
+        <item quantity="one">يحتاج إلى قرار: %1$s</item>
+        <item quantity="two">يحتاج إلى قرار: %1$s</item>
+        <item quantity="few">يحتاج إلى قرار: %1$s</item>
+        <item quantity="many">يحتاج إلى قرار: %1$s</item>
+        <item quantity="other">يحتاج إلى قرار: %1$s</item>
+    </plurals>
+    <string name="taskChecksNeutral">محايد</string>
+    <plurals name="taskChecksNeutralCount">
+        <item quantity="zero">محايد: %1$s</item>
+        <item quantity="one">محايد: %1$s</item>
+        <item quantity="two">محايد: %1$s</item>
+        <item quantity="few">محايد: %1$s</item>
+        <item quantity="many">محايد: %1$s</item>
+        <item quantity="other">محايد: %1$s</item>
+    </plurals>
+    <string name="taskChecksNone">لا فحوصات</string>
+    <string name="taskChecksNoneReported">لم يُبلَّغ عن شيء</string>
+    <string name="taskChecksOutOfDate">قديم</string>
+    <plurals name="taskChecksOutOfDateCount">
+        <item quantity="zero">قديم: %1$s</item>
+        <item quantity="one">قديم: %1$s</item>
+        <item quantity="two">قديم: %1$s</item>
+        <item quantity="few">قديم: %1$s</item>
+        <item quantity="many">قديم: %1$s</item>
+        <item quantity="other">قديم: %1$s</item>
+    </plurals>
+    <string name="taskChecksPassed">نجحت</string>
+    <plurals name="taskChecksPassedCount">
+        <item quantity="zero">نجحت: %1$s</item>
+        <item quantity="one">نجحت: %1$s</item>
+        <item quantity="two">نجحت: %1$s</item>
+        <item quantity="few">نجحت: %1$s</item>
+        <item quantity="many">نجحت: %1$s</item>
+        <item quantity="other">نجحت: %1$s</item>
+    </plurals>
     <string name="taskChecksRequiredNotReported">مطلوب، لم يُبلَّغ عنه</string>
+    <plurals name="taskChecksRequiredNotReportedCount">
+        <item quantity="zero">مطلوب، لم يُبلَّغ عنه: %1$s</item>
+        <item quantity="one">مطلوب، لم يُبلَّغ عنه: %1$s</item>
+        <item quantity="two">مطلوب، لم يُبلَّغ عنه: %1$s</item>
+        <item quantity="few">مطلوب، لم يُبلَّغ عنه: %1$s</item>
+        <item quantity="many">مطلوب، لم يُبلَّغ عنه: %1$s</item>
+        <item quantity="other">مطلوب، لم يُبلَّغ عنه: %1$s</item>
+    </plurals>
+    <string name="taskChecksRunning">قيد التشغيل</string>
+    <plurals name="taskChecksRunningCount">
+        <item quantity="zero">قيد التشغيل: %1$s</item>
+        <item quantity="one">قيد التشغيل: %1$s</item>
+        <item quantity="two">قيد التشغيل: %1$s</item>
+        <item quantity="few">قيد التشغيل: %1$s</item>
+        <item quantity="many">قيد التشغيل: %1$s</item>
+        <item quantity="other">قيد التشغيل: %1$s</item>
+    </plurals>
+    <string name="taskChecksSkipped">متخطّى</string>
+    <plurals name="taskChecksSkippedCount">
+        <item quantity="zero">متخطّى: %1$s</item>
+        <item quantity="one">متخطّى: %1$s</item>
+        <item quantity="two">متخطّى: %1$s</item>
+        <item quantity="few">متخطّى: %1$s</item>
+        <item quantity="many">متخطّى: %1$s</item>
+        <item quantity="other">متخطّى: %1$s</item>
+    </plurals>
+    <string name="taskChecksTimedOut">انتهت مهلته</string>
+    <plurals name="taskChecksTimedOutCount">
+        <item quantity="zero">انتهت مهلته: %1$s</item>
+        <item quantity="one">انتهت مهلته: %1$s</item>
+        <item quantity="two">انتهت مهلته: %1$s</item>
+        <item quantity="few">انتهت مهلته: %1$s</item>
+        <item quantity="many">انتهت مهلته: %1$s</item>
+        <item quantity="other">انتهت مهلته: %1$s</item>
+    </plurals>
+    <string name="taskChecksUnreadable">تعذّرت قراءة كل الفحوصات: %1$s</string>
     <string name="taskChecksWaitingForBatch">بانتظار دفعتها</string>
+    <string name="taskChecksWaitingToStart">بانتظار بدء التشغيل</string>
+    <plurals name="taskChecksWaitingToStartCount">
+        <item quantity="zero">بانتظار بدء التشغيل: %1$s</item>
+        <item quantity="one">بانتظار بدء التشغيل: %1$s</item>
+        <item quantity="two">بانتظار بدء التشغيل: %1$s</item>
+        <item quantity="few">بانتظار بدء التشغيل: %1$s</item>
+        <item quantity="many">بانتظار بدء التشغيل: %1$s</item>
+        <item quantity="other">بانتظار بدء التشغيل: %1$s</item>
+    </plurals>
     <string name="taskFilesListen">استمع</string>
     <string name="taskFilesNone">لا تحمل أي بطاقة لهذه المهمة ملفًا أو صورة أو تسجيلًا أو مقطعًا صوتيًا بعد.</string>
     <string name="taskFilesOpenPicture">فتح الصورة: %1$s</string>

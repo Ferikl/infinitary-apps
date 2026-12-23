@@ -1237,6 +1237,7 @@ export type PanelChangeSetting =
   | "automation-pause-all"
   | "automation-state"
   | "card-size"
+  | "card-view"
   | "copy-stop"
   | "cost-limit"
   | "crew-grouping"

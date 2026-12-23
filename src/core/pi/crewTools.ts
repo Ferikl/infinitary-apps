@@ -433,7 +433,7 @@ export const DELIVERY_NOTE_PARAM = Type.Optional(
  */
 const SHAPE_FIELD_RULES = {
   ongoing:
-    "True for work continuing across turns until explicitly finished; routine personal-workspace turns commit without waking the first mate.",
+    "True for work continuing across turns until explicitly finished; its routine turns commit without waking you.",
   intelligence:
     "Low, medium or high; premium needs the captain's premium ask. To the captain a level is its difficulty: high Hard, medium Normal, low Simple, premium On demand.",
   kind: "Declare kind: read-only answers use plan/retrieval/research/reproduce; changes use implement/fix/chore. The classifier sorts what you omit; review is host-owned.",
@@ -459,7 +459,7 @@ const SHAPE_FIELD_RULES = {
   skipped_plan_because:
     "For a direct build without a chosen basis, which sequences test parts passed. The host shows it unjudged.",
   review_of:
-    "Task whose committed work an independent reviewer checks read-only; its fields: the delivery guide. On a planning task it critiques the ready plan card instead.",
+    "Task whose committed work an independent reviewer checks read-only; its fields: the delivery guide.",
   repairs_batch:
     "True only on the one task you start to repair a project's held batch, as its wake says.",
 } as const satisfies Record<keyof typeof SHAPE_FIELDS, string>;
@@ -468,7 +468,7 @@ const SHAPE_FIELD_RULES = {
 const START_AFTER_FIELD_RULES = {
   after_task: "the named task finishes; the same as one blocked_by entry",
   when_quota_resets:
-    "quota returns for a scope: a provider name from the quota line, or bucket:premium / bucket:high / bucket:medium / bucket:low",
+    "quota returns for a scope: a provider name from the quota line, or bucket:<premium|high|medium|low>",
   at_time: "an ISO 8601 date-time",
   reason: "with at_time only: one line of what it waits for",
 } as const satisfies Record<keyof typeof START_AFTER_FIELDS | "reason", string>;
@@ -692,7 +692,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       direction: Type.Optional(
         Type.String({
           description:
-            "The standing direction behind autonomy_ask, if any. While the merge decision use is on, autonomy_ask true takes one only as update_task's direction says, with direction_item; else autonomy_ask is only for the captain's own words for this task.",
+            "The standing direction behind autonomy_ask; while the merge decision use is on, only as update_task's direction says, with direction_item.",
         }),
       ),
       direction_item: Type.Optional(
@@ -900,7 +900,6 @@ export function createCrewTools(delegate: CrewDelegate) {
     label: "Steer crewmate",
     description:
       "Send guidance, feedback or a follow-up to a crewmate's running or idle task. " +
-      "The result says when it queued for the next turn. " +
       "Messages expect a correlated response by default; guidance-only response_mode needs none. Responses wake you at once.",
     parameters: Type.Object({
       task_id: Type.String({ description: "Task id or key from context or spawn" }),
@@ -1130,7 +1129,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       stay_from: Type.Optional(
         Type.String({
           description:
-            "Instead of a move, alone: the captain keeps this task where its run waits, by the card or d: id its wake names. The app records it in the feed, and later line waits leave the task off the move card until it closes; a move the captain asks for still goes.",
+            "Instead of a move, alone: the captain keeps this task where its run waits, by the card or d: id its wake names; a move the captain asks for still goes.",
         }),
       ),
     }),
