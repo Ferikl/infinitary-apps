@@ -3,7 +3,12 @@ import { hostEnv } from "@core/hostEnv";
 import koffi from "koffi";
 import { describe, expect, it } from "vitest";
 import { macNativeMemory } from "./macMemoryNative";
-import { macPagesFromVmStat, macPressureFromSysctl, macSwapFromSysctl } from "./resourceMemory";
+import {
+  macPagesFromVmStat,
+  macPressureFromSysctl,
+  macSwapFromSysctl,
+  macSwapTotalFromSysctl,
+} from "./resourceMemory";
 
 const run = (file: string, args: string[]) =>
   execFileSync(file, args, { encoding: "utf8", env: hostEnv(), timeout: 5_000 });
@@ -14,8 +19,13 @@ function commands() {
     pressure: macPressureFromSysctl(
       run("/usr/sbin/sysctl", ["-n", "kern.memorystatus_vm_pressure_level"]),
     ),
-    swap: macSwapFromSysctl(run("/usr/sbin/sysctl", ["-n", "vm.swapusage"])),
+    ...swapFrom(run("/usr/sbin/sysctl", ["-n", "vm.swapusage"])),
   };
+}
+
+/** Swap in use and configured swap from one `sysctl` answer, as the native read takes both from one. */
+function swapFrom(text: string) {
+  return { swap: macSwapFromSysctl(text), swapTotal: macSwapTotalFromSysctl(text) };
 }
 
 /**
@@ -64,19 +74,26 @@ describe.runIf(process.platform === "darwin")("the Mac's native memory reading",
     expect(native).not.toBeNull();
     const pageBytes = Number(run("/usr/sbin/sysctl", ["-n", "vm.pagesize"]));
     const slack = SLACK_PAGES * pageBytes;
-    const landed = { inactive: 0, speculative: 0, pressure: 0, swap: 0 };
+    const landed = { inactive: 0, speculative: 0, pressure: 0, swap: 0, swapTotal: 0 };
     const seen: unknown[] = [];
     for (let round = 0; round < ROUNDS; round++) {
       const before = commands();
       const pages = await native?.pages();
       const pressure = await native?.pressure();
-      const swap = (await native?.swap())?.usedBytes;
+      const swapRead = await native?.swap();
       const after = commands();
-      seen.push({ pages, pressure, swap, before, after });
+      seen.push({ pages, pressure, swap: swapRead, before, after });
       if (!pages || !before.pages || !after.pages) throw new Error("a page read answered nothing");
-      if (swap === undefined || before.swap === undefined || after.swap === undefined) {
+      if (
+        !swapRead ||
+        before.swap === undefined ||
+        after.swap === undefined ||
+        before.swapTotal === undefined ||
+        after.swapTotal === undefined
+      ) {
         throw new Error("a swap read answered nothing");
       }
+      const swap = swapRead.usedBytes;
       const { inactiveBytes, speculativeBytes } = pages;
       if (between(inactiveBytes, before.pages.inactiveBytes, after.pages.inactiveBytes, slack)) {
         landed.inactive++;
@@ -93,6 +110,10 @@ describe.runIf(process.platform === "darwin")("the Mac's native memory reading",
       }
       if (pressure === before.pressure || pressure === after.pressure) landed.pressure++;
       if (between(swap, before.swap, after.swap, SWAP_ROUNDING_BYTES + slack)) landed.swap++;
+      // The total moves only as macOS adds or removes a swap file, by whole files.
+      if (between(swapRead.totalBytes, before.swapTotal, after.swapTotal, SWAP_ROUNDING_BYTES)) {
+        landed.swapTotal++;
+      }
     }
     const missedMostRounds = Object.entries(landed)
       .filter(([, count]) => count < MOST)
